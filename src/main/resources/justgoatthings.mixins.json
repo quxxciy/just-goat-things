@@ -8,6 +8,7 @@
 		"HurtBySensorMixin",
 		"InstrumentItemMixin",
 		"LightningBoltMixin",
+		"LivingEntityJumpMixin",
 		"ServerExplosionMixin",
 		"SnowballMixin",
 		"TargetingConditionsMixin"

@@ -145,6 +145,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public double startleChance = 0.7;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double startleDamageChance = 0.2;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double startleJumpLandingChance = 0.05;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int startleDurationTicks = 60;
 
@@ -585,6 +593,8 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.wildLeashAirRamTimeoutTicks = Math.max(1, this.wildLeashAirRamTimeoutTicks);
 		this.wildLeashAirRamSpeed = Math.max(0.1, Math.min(2.0, this.wildLeashAirRamSpeed));
 		this.startleChance = Math.max(0.0, Math.min(1.0, this.startleChance));
+		this.startleDamageChance = Math.max(0.0, Math.min(1.0, this.startleDamageChance));
+		this.startleJumpLandingChance = Math.max(0.0, Math.min(1.0, this.startleJumpLandingChance));
 		this.startleDurationTicks = Math.max(1, this.startleDurationTicks);
 		this.startleLightningRadius = Math.max(1.0, this.startleLightningRadius);
 		this.startleExplosionRadius = Math.max(0.0, this.startleExplosionRadius);
@@ -801,6 +811,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double startleChance() {
 		return config().startleChance;
+	}
+
+	public static double startleDamageChance() {
+		return config().startleDamageChance;
+	}
+
+	public static double startleJumpLandingChance() {
+		return config().startleJumpLandingChance;
 	}
 
 	public static int startleDurationTicks() {

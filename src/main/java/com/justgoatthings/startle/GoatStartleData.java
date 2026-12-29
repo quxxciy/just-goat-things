@@ -12,6 +12,10 @@ public final class GoatStartleData {
 	private boolean startling;
 	private long startleUntil;
 	private @Nullable String startleSource;
+	private boolean jumpRolledThisAirborne;
+	private boolean jumpLandingPending;
+	private boolean longJumpActive;
+	private boolean wasOnGround;
 
 	public boolean isStartling() {
 		return this.startling;
@@ -35,5 +39,43 @@ public final class GoatStartleData {
 		this.startling = false;
 		this.startleUntil = 0L;
 		this.startleSource = null;
+	}
+
+	public boolean isJumpRolledThisAirborne() {
+		return this.jumpRolledThisAirborne;
+	}
+
+	public void setJumpRolledThisAirborne(boolean jumpRolledThisAirborne) {
+		this.jumpRolledThisAirborne = jumpRolledThisAirborne;
+	}
+
+	public boolean isJumpLandingPending() {
+		return this.jumpLandingPending;
+	}
+
+	public void setJumpLandingPending(boolean jumpLandingPending) {
+		this.jumpLandingPending = jumpLandingPending;
+	}
+
+	public boolean isLongJumpActive() {
+		return this.longJumpActive;
+	}
+
+	public void setLongJumpActive(boolean longJumpActive) {
+		this.longJumpActive = longJumpActive;
+	}
+
+	public boolean wasOnGround() {
+		return this.wasOnGround;
+	}
+
+	public void setWasOnGround(boolean wasOnGround) {
+		this.wasOnGround = wasOnGround;
+	}
+
+	public void clearJumpState() {
+		this.jumpRolledThisAirborne = false;
+		this.jumpLandingPending = false;
+		this.longJumpActive = false;
 	}
 }
