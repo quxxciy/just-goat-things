@@ -9,6 +9,10 @@
 		"InstrumentItemMixin",
 		"TargetingConditionsMixin"
 	],
+	"client": [
+		"client.GoatClimbRendererMixin",
+		"client.GoatModelMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

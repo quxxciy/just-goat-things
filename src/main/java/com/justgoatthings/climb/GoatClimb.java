@@ -15,6 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.LongJumpUtil;
@@ -44,6 +46,11 @@ import java.util.Optional;
  */
 public final class GoatClimb {
 	public static final Activity CLIMB_ACTIVITY = new Activity("justgoatthings:climbing");
+	/**
+	 * Minecraft has no dedicated climbing pose. CROAKING is unused by goats and by generic entity code, so it is
+	 * reused as a synced marker that tells the renderer and the dimension code that the goat is lying on a wall.
+	 */
+	public static final Pose CLIMB_POSE = Pose.CROAKING;
 	private static final int[] JUMP_ANGLES = {75, 70, 80, 65};
 
 	private GoatClimb() {
@@ -104,6 +111,30 @@ public final class GoatClimb {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Side of the cell that holds the climbable wall. A direction with a full vertical face is preferred; otherwise
+	 * any side that has a climbable block at the same or the next level is used.
+	 */
+	public static @Nullable Direction wallDirection(ServerLevel level, BlockPos pos) {
+		Direction fallback = null;
+
+		for (Direction direction : Direction.Plane.HORIZONTAL) {
+			BlockPos side = pos.relative(direction);
+			boolean sameLevel = isClimbableFace(level, side);
+			boolean above = isClimbableFace(level, side.above());
+
+			if (sameLevel && above) {
+				return direction;
+			}
+
+			if ((sameLevel || above) && fallback == null) {
+				fallback = direction;
+			}
+		}
+
+		return fallback;
 	}
 
 	public static boolean supportIsClimbable(ServerLevel level, BlockPos pos) {
@@ -514,6 +545,7 @@ public final class GoatClimb {
 		GoatClimbData data = data(goat);
 		long now = level.getGameTime();
 		Route route = data.getRoute();
+		updateClimbPose(level, goat, route);
 
 		if (route == null) {
 			if (canClimbWander(goat, now) && now >= data.getNextWanderClimbTick()) {
@@ -593,6 +625,97 @@ public final class GoatClimb {
 		}
 	}
 
+	private static void updateClimbPose(ServerLevel level, Goat goat, @Nullable Route route) {
+		boolean wants = wantsClimbPose(route);
+		boolean poseActive = goat.getPose() == CLIMB_POSE;
+
+		if (wants) {
+			if (!poseActive) {
+				goat.setPose(CLIMB_POSE);
+			}
+
+			Direction wall = route == null ? null : climbWallDirection(level, route);
+
+			if (wall != null) {
+				turnYawToward(goat, wall.toYRot());
+			}
+
+			turnPitchToward(goat, 90.0F);
+		} else if (poseActive) {
+			turnPitchToward(goat, 0.0F);
+
+			if (Math.abs(goat.getXRot()) <= 1.0E-3F) {
+				goat.setXRot(0.0F);
+				goat.setPose(Pose.STANDING);
+			}
+		}
+	}
+
+	/**
+	 * The goat only lies flat while it is actually on a wall or in the air between wall cells. Walking along the
+	 * ground toward a wall stays upright.
+	 */
+	private static boolean wantsClimbPose(@Nullable Route route) {
+		if (route == null) {
+			return false;
+		}
+
+		if (route.action == Action.VERTICAL || route.action == Action.VAULT || route.action == Action.BALLISTIC) {
+			return true;
+		}
+
+		if (route.action == Action.WALK) {
+			return false;
+		}
+
+		if (route.holdingAtGoal) {
+			return true;
+		}
+
+		Step current = route.index > 0 && route.index - 1 < route.steps.size()
+			? route.steps.get(route.index - 1)
+			: null;
+		Step next = route.index < route.steps.size() ? route.steps.get(route.index) : null;
+		return (current != null && current.type() == StepType.HANG)
+			|| (next != null && next.type() == StepType.HANG);
+	}
+
+	private static @Nullable Direction climbWallDirection(ServerLevel level, Route route) {
+		Step current = route.index > 0 && route.index - 1 < route.steps.size()
+			? route.steps.get(route.index - 1)
+			: null;
+		Step next = route.index < route.steps.size() ? route.steps.get(route.index) : null;
+		Step preferred = current != null && current.type() == StepType.HANG
+			? current
+			: next != null && next.type() == StepType.HANG ? next : current != null ? current : next;
+
+		if (preferred == null) {
+			return null;
+		}
+
+		return wallDirection(level, preferred.pos());
+	}
+
+	private static void turnYawToward(Goat goat, float targetYaw) {
+		float step = JustGoatThingsConfig.climbTurnSpeedDegreesPerTick();
+		float target = Mth.wrapDegrees(targetYaw);
+		float delta = Mth.wrapDegrees(target - goat.getYRot());
+		float nextYaw = Math.abs(delta) <= step ? target : goat.getYRot() + Math.copySign(step, delta);
+		goat.setYRot(nextYaw);
+		goat.setYHeadRot(nextYaw);
+	}
+
+	private static void turnPitchToward(Goat goat, float targetPitch) {
+		float step = JustGoatThingsConfig.climbTurnSpeedDegreesPerTick();
+		float delta = targetPitch - goat.getXRot();
+
+		if (Math.abs(delta) <= step) {
+			goat.setXRot(targetPitch);
+		} else {
+			goat.setXRot(goat.getXRot() + Math.copySign(step, delta));
+		}
+	}
+
 	private static boolean isHangGoal(Route route) {
 		return !route.steps.isEmpty() && route.steps.get(route.steps.size() - 1).type() == StepType.HANG;
 	}
@@ -645,6 +768,8 @@ public final class GoatClimb {
 		data.resetTransient();
 		goat.setNoGravity(false);
 		goat.setDiscardFriction(false);
+		goat.setPose(Pose.STANDING);
+		goat.setXRot(0.0F);
 	}
 
 	private static boolean beginAction(

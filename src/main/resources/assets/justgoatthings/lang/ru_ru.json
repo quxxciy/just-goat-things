@@ -148,6 +148,8 @@
   "text.autoconfig.justgoatthings.option.climbWanderIntervalTicks.@Tooltip": "Интервал между самостоятельными попытками залезть выше у козы в CLIMB_WANDER. Минимум: 1.",
   "text.autoconfig.justgoatthings.option.climbWanderGoalAttempts": "Попыток цели самостоятельного лазанья",
   "text.autoconfig.justgoatthings.option.climbWanderGoalAttempts.@Tooltip": "Сколько более высоких опор проверяется при планировании лазанья в CLIMB_WANDER. Диапазон: 1 - 32.",
+  "text.autoconfig.justgoatthings.option.climbTurnSpeedDegreesPerTick": "Скорость разворота при лазанье (град/тик)",
+  "text.autoconfig.justgoatthings.option.climbTurnSpeedDegreesPerTick.@Tooltip": "Как быстро лазающая коза поворачивается к стене и ложится горизонтально. Диапазон: 1 - 90.",
   "text.autoconfig.justgoatthings.option.conflictCheckIntervalTicks": "Интервал проверки драк за блок (тиков)",
   "text.autoconfig.justgoatthings.option.conflictCheckIntervalTicks.@Tooltip": "Интервал проверок драк за блок. Минимум: 1.",
   "text.autoconfig.justgoatthings.option.conflictFightChance": "Шанс драки за соль",

@@ -297,6 +297,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public int climbWanderGoalAttempts = 4;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 90)
+	public int climbTurnSpeedDegreesPerTick = 15;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int conflictCheckIntervalTicks = 40;
 
@@ -411,6 +415,7 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.climbRouteTimeoutTicks = Math.max(20, Math.min(6000, this.climbRouteTimeoutTicks));
 		this.climbWanderIntervalTicks = Math.max(1, this.climbWanderIntervalTicks);
 		this.climbWanderGoalAttempts = Math.max(1, Math.min(32, this.climbWanderGoalAttempts));
+		this.climbTurnSpeedDegreesPerTick = Math.max(1, Math.min(90, this.climbTurnSpeedDegreesPerTick));
 		this.conflictCheckIntervalTicks = Math.max(1, this.conflictCheckIntervalTicks);
 		this.conflictFightChance = Math.max(0.0, Math.min(1.0, this.conflictFightChance));
 		this.calciteConflictFightChance = Math.max(0.0, Math.min(1.0, this.calciteConflictFightChance));
@@ -658,6 +663,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int climbWanderGoalAttempts() {
 		return config().climbWanderGoalAttempts;
+	}
+
+	public static int climbTurnSpeedDegreesPerTick() {
+		return config().climbTurnSpeedDegreesPerTick;
 	}
 
 	public static int conflictCheckIntervalTicks() {

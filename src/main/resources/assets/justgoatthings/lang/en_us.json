@@ -148,6 +148,8 @@
   "text.autoconfig.justgoatthings.option.climbWanderIntervalTicks.@Tooltip": "Interval between self-directed climb attempts of a goat in CLIMB_WANDER. Minimum: 1.",
   "text.autoconfig.justgoatthings.option.climbWanderGoalAttempts": "Climb wander goal attempts",
   "text.autoconfig.justgoatthings.option.climbWanderGoalAttempts.@Tooltip": "How many higher stand cells are tried when planning a CLIMB_WANDER climb. Range: 1 - 32.",
+  "text.autoconfig.justgoatthings.option.climbTurnSpeedDegreesPerTick": "Climb turn speed (degrees/tick)",
+  "text.autoconfig.justgoatthings.option.climbTurnSpeedDegreesPerTick.@Tooltip": "How fast a climbing goat turns toward the wall and lays flat. Range: 1 - 90.",
   "text.autoconfig.justgoatthings.option.conflictCheckIntervalTicks": "Conflict check interval (ticks)",
   "text.autoconfig.justgoatthings.option.conflictCheckIntervalTicks.@Tooltip": "Interval between block-contest fight checks. Minimum: 1.",
   "text.autoconfig.justgoatthings.option.conflictFightChance": "Salt conflict fight chance",

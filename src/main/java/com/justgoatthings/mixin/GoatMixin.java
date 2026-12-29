@@ -19,6 +19,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -86,6 +88,22 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	@Inject(method = "isFood", at = @At("HEAD"), cancellable = true)
 	private void jgt$removeWheatFood(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
 		cir.setReturnValue(false);
+	}
+
+	/**
+	 * While lying on a wall the goat keeps its normal horizontal width but uses that width as its height. This is the
+	 * cross-section of the standing goat: no scale factor is applied, so it fits through a one-block-high opening
+	 * without the tiny long-jump hitbox.
+	 */
+	@Inject(method = "getDefaultDimensions", at = @At("RETURN"), cancellable = true)
+	private void jgt$climbDimensions(Pose pose, CallbackInfoReturnable<EntityDimensions> cir) {
+		if (pose == GoatClimb.CLIMB_POSE) {
+			EntityDimensions base = cir.getReturnValue();
+
+			if (base.height() > 0.0F) {
+				cir.setReturnValue(base.scale(1.0F, base.width() / base.height()));
+			}
+		}
 	}
 
 	@Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
