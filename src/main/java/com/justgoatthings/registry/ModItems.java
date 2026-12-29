@@ -5,8 +5,13 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 
 public final class ModItems {
 	public static final Item SALT_DUST = register(
@@ -16,6 +21,17 @@ public final class ModItems {
 	public static final Item SALTED_WHEAT = register(
 		"salted_wheat",
 		new Item(new Item.Properties().setId(itemKey("salted_wheat")))
+	);
+	public static final Item SALTED_BREAD = register(
+		"salted_bread",
+		new Item(new Item.Properties()
+			.setId(itemKey("salted_bread"))
+			.food(
+				new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build(),
+				Consumables.defaultFood()
+					.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.HUNGER, 200, 0)))
+					.build()
+			))
 	);
 	public static final Item ROCK_SALT = register(
 		"rock_salt",

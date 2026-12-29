@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "#": "justgoatthings:salted_wheat"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "justgoatthings:salted_bread"
+  }
+}

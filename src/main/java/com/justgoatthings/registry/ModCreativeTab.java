@@ -24,6 +24,7 @@ public final class ModCreativeTab {
 			.displayItems((parameters, output) -> {
 				output.accept(ModItems.SALT_DUST);
 				output.accept(ModItems.SALTED_WHEAT);
+				output.accept(ModItems.SALTED_BREAD);
 				output.accept(ModItems.ROCK_SALT);
 				output.accept(ModItems.MOUNTAIN_CALCITE);
 			})

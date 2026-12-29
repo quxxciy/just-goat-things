@@ -125,6 +125,17 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 			return;
 		}
 
+		// Salted bread is deadly to goats, like a cookie to a parrot: any goat that eats it dies at once.
+		if (stack.is(ModItems.SALTED_BREAD)) {
+			if (goat.level() instanceof ServerLevel serverLevel) {
+				stack.consume(1, player);
+				goat.hurtServer(serverLevel, goat.damageSources().playerAttack(player), Float.MAX_VALUE);
+			}
+
+			cir.setReturnValue(InteractionResult.SUCCESS);
+			return;
+		}
+
 		// Stage 2: salted wheat only feeds tamed goats. isFood stays false so it never tempts
 		// and never stops the vanilla ram.
 		if (stack.is(ModItems.SALTED_WHEAT) && GoatTaming.isTamed(goat)) {
