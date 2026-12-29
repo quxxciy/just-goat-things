@@ -213,6 +213,8 @@ public final class GoatTaming {
 	private static void tickTamed(ServerLevel level, Goat goat, GoatTamingData data) {
 		long now = level.getGameTime();
 
+		GoatLeash.reconcilePlayerRam(level, goat);
+
 		if (data.isFollowJumpInProgress() && goat.onGround()) {
 			data.setFollowJumpInProgress(false);
 			goat.getBrain().eraseMemory(MemoryModuleType.LONG_JUMP_MID_JUMP);

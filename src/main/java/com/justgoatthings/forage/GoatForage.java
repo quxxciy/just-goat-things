@@ -9,6 +9,7 @@ import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.registry.ModBlocks;
+import com.justgoatthings.taming.GoatLeash;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
 import net.minecraft.core.BlockPos;
@@ -111,6 +112,10 @@ public final class GoatForage {
 
 		if (data.isFighting()) {
 			tickFight(level, goat, data, now);
+			return;
+		}
+
+		if (tickSprintSaltStrike(level, goat, data, now)) {
 			return;
 		}
 
@@ -848,7 +853,93 @@ public final class GoatForage {
 		level.broadcastEntityEvent(goat, (byte)59);
 	}
 
+	private static boolean tickSprintSaltStrike(ServerLevel level, Goat goat, GoatForageData data, long now) {
+		if (now < data.getNextSprintCheckTick()) {
+			return false;
+		}
+
+		int interval = JustGoatThingsConfig.sprintSaltCheckIntervalTicks();
+		data.setNextSprintCheckTick(now + interval + Math.floorMod(goat.getId(), interval));
+
+		if (!canStartFight(goat, data, now, true, true)) {
+			return false;
+		}
+
+		double radius = JustGoatThingsConfig.sprintSaltTriggerRadius();
+		double radiusSqr = radius * radius;
+		List<Player> players = level.getEntitiesOfClass(
+			Player.class,
+			goat.getBoundingBox().inflate(radius),
+			player -> player.isAlive()
+				&& !player.isRemoved()
+				&& !player.isSpectator()
+				&& player.level() == level
+				&& player.isSprinting()
+				&& GoatTaming.holdsSalt(player)
+				&& player.distanceToSqr(goat) <= radiusSqr
+		);
+
+		if (players.isEmpty()) {
+			return false;
+		}
+
+		Player nearest = null;
+		double bestDistance = Double.MAX_VALUE;
+
+		for (Player player : players) {
+			double distance = player.distanceToSqr(goat);
+
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				nearest = player;
+			}
+		}
+
+		return nearest != null && startSprintStrike(level, goat, nearest, now);
+	}
+
+	/**
+	 * Sprinting at a goat with salt in hand provokes a guaranteed ram. This is a player-facing trigger, so it may
+	 * bypass the shift+salt protection for the duration of this fight. A fence leash is dropped when the ram starts.
+	 */
+	public static boolean startSprintStrike(ServerLevel level, Goat goat, Player player, long now) {
+		GoatForageData data = data(goat);
+
+		if (!canStartFight(goat, data, now, true, true)) {
+			return false;
+		}
+
+		if (player.level() != level || !player.isAlive() || player.isRemoved() || player.isSpectator()) {
+			return false;
+		}
+
+		GoatLeash.breakLeash(level, goat, "sprint_strike");
+		data.clearForage();
+		data.startFight(
+			player.getUUID(),
+			now + JustGoatThingsConfig.fightDurationTicks(),
+			now,
+			JustGoatThingsConfig.sprintSaltCooldownTicks()
+		);
+		data.setSprintStrike(true);
+		data.setIgnorePlayerProtection(true);
+		clearFightBrain(level, goat);
+		log("SPRINT strike start goat=" + GoatTaming.goatDesc(goat)
+			+ " player=" + GoatTaming.playerDesc(player));
+		return true;
+	}
+
 	private static boolean canStartFight(Goat goat, GoatForageData data, long now) {
+		return canStartFight(goat, data, now, false, false);
+	}
+
+	private static boolean canStartFight(
+		Goat goat,
+		GoatForageData data,
+		long now,
+		boolean allowFollowDistance,
+		boolean allowFence
+	) {
 		if (data.isFighting()) {
 			return false;
 		}
@@ -862,15 +953,25 @@ public final class GoatForage {
 			return false;
 		}
 
-		return canContinueFight(goat, data, now);
+		return canContinueFight(goat, data, now, allowFollowDistance, allowFence);
 	}
 
 	private static boolean canContinueFight(Goat goat, GoatForageData data, long now) {
+		return canContinueFight(goat, data, now, data.isSprintStrike(), false);
+	}
+
+	private static boolean canContinueFight(
+		Goat goat,
+		GoatForageData data,
+		long now,
+		boolean allowFollowDistance,
+		boolean allowFence
+	) {
 		if (goat.isBaby() || !goat.isAlive() || goat.isRemoved() || goat.isPassenger()) {
 			return false;
 		}
 
-		if (goat.getLeashHolder() instanceof LeashFenceKnotEntity) {
+		if (!allowFence && goat.getLeashHolder() instanceof LeashFenceKnotEntity) {
 			return false;
 		}
 
@@ -890,7 +991,8 @@ public final class GoatForage {
 			int tamedState = GoatTaming.data(goat).getTamedState();
 
 			if (tamedState != GoatTamingData.TAMED_STATE_WANDER
-				&& tamedState != GoatTamingData.TAMED_STATE_CLIMB_WANDER) {
+				&& tamedState != GoatTamingData.TAMED_STATE_CLIMB_WANDER
+				&& !(allowFollowDistance && tamedState == GoatTamingData.TAMED_STATE_FOLLOW_DISTANCE)) {
 				return false;
 			}
 
@@ -1040,7 +1142,7 @@ public final class GoatForage {
 
 			if (data.isPatienceStrike()) {
 				GoatPatience.onStrikeHit(level, goat, player, now);
-			} else if (data.isIgnorePlayerProtection()) {
+			} else if (data.isIgnorePlayerProtection() && !data.isSprintStrike()) {
 				// The offended state starts when taming fails, but the ram can take longer than the flee window.
 				// Extend it from the actual hit so the goat still flees for the full offended duration afterwards.
 				GoatTamingData taming = GoatTaming.data(goat);

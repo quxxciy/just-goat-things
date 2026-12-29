@@ -93,6 +93,18 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public double shiftSaltRamImmunityRadius = 16.0;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int sprintSaltCheckIntervalTicks = 5;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double sprintSaltTriggerRadius = 6.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int sprintSaltCooldownTicks = 600;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
 	public int offendedDurationTicks = 100;
 
@@ -508,6 +520,9 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.tamingInterestRadius = Math.max(0.5, this.tamingInterestRadius);
 		this.tamingBlockPlaceRadius = Math.max(0.5, this.tamingBlockPlaceRadius);
 		this.shiftSaltRamImmunityRadius = Math.max(0.0, this.shiftSaltRamImmunityRadius);
+		this.sprintSaltCheckIntervalTicks = Math.max(1, this.sprintSaltCheckIntervalTicks);
+		this.sprintSaltTriggerRadius = Math.max(1.0, this.sprintSaltTriggerRadius);
+		this.sprintSaltCooldownTicks = Math.max(0, this.sprintSaltCooldownTicks);
 		this.offendedDurationTicks = Math.max(0, this.offendedDurationTicks);
 		this.offendedButtRadius = Math.max(0.0, this.offendedButtRadius);
 		this.lickIntervalTicks = Math.max(1, this.lickIntervalTicks);
@@ -669,6 +684,18 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double shiftSaltRamImmunityRadius() {
 		return config().shiftSaltRamImmunityRadius;
+	}
+
+	public static int sprintSaltCheckIntervalTicks() {
+		return config().sprintSaltCheckIntervalTicks;
+	}
+
+	public static double sprintSaltTriggerRadius() {
+		return config().sprintSaltTriggerRadius;
+	}
+
+	public static int sprintSaltCooldownTicks() {
+		return config().sprintSaltCooldownTicks;
 	}
 
 	public static int offendedDurationTicks() {

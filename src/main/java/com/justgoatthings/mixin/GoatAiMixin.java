@@ -9,6 +9,7 @@ import com.justgoatthings.forage.GoatForageBehavior;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.herd.GoatHerdBehavior;
 import com.justgoatthings.taming.GoatFollowOwnerBehavior;
+import com.justgoatthings.taming.GoatLeash;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingBehavior;
 import com.justgoatthings.taming.GoatTamingData;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.behavior.AnimalMakeLove;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.behavior.FollowTemptation;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.goat.GoatAi;
 import net.minecraft.world.entity.schedule.Activity;
@@ -114,6 +116,14 @@ public abstract class GoatAiMixin {
 		}
 
 		if (GoatTaming.isTamed(body)) {
+			if (GoatLeash.isTiedToFence(body)) {
+				// The state is kept, so following/pushing/teleport stay suppressed, but the goat roams with its
+				// normal WANDER activities inside the leash radius. Ram targets are filtered separately.
+				body.getBrain().setActiveActivityToFirstValid(jgt$wanderActivities(body));
+				ci.cancel();
+				return;
+			}
+
 			// A self-directed or owner-follow climb owns movement and must not be interrupted by ram/long-jump.
 			// Foraging climbs keep the forage activity because it also performs the licking from a wall cell.
 			GoatClimbData.RoutePurpose climbPurpose = GoatClimb.routePurpose(body);
@@ -135,7 +145,11 @@ public abstract class GoatAiMixin {
 
 			int tamedState = tamedData.getTamedState();
 			List<Activity> activities = switch (tamedState) {
-				case GoatTamingData.TAMED_STATE_FOLLOW_PUSH -> List.of(GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE);
+				case GoatTamingData.TAMED_STATE_FOLLOW_PUSH -> body.getBrain().hasMemoryValue(MemoryModuleType.RAM_TARGET)
+					// Only reachable when a leashed FOLLOW_PUSH goat started a vanilla ram at a player and the
+					// leash snapped. Let that ram finish; ordinary FOLLOW_PUSH still has no ram activity.
+					? List.of(Activity.RAM, GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE)
+					: List.of(GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE);
 				case GoatTamingData.TAMED_STATE_WANDER, GoatTamingData.TAMED_STATE_CLIMB_WANDER ->
 					jgt$wanderActivities(body);
 				default -> List.of(Activity.RAM, GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE);

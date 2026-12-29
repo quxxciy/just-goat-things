@@ -1,6 +1,7 @@
 package com.justgoatthings.mixin;
 
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.taming.GoatLeash;
 import com.justgoatthings.taming.GoatTaming;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,6 +24,12 @@ public abstract class TargetingConditionsMixin {
 	) {
 		if (targeter instanceof Goat goat && GoatTaming.isTamed(goat) && GoatTaming.hornCount(goat) < 2) {
 			// A tamed goat with zero or one horn never picks a ram target. Wild goats keep vanilla behavior.
+			cir.setReturnValue(false);
+			return;
+		}
+
+		if (targeter instanceof Goat goat && GoatLeash.suppressMobRamTarget(goat, target)) {
+			// A tamed goat tied to a fence may still ram players, but never other mobs.
 			cir.setReturnValue(false);
 			return;
 		}

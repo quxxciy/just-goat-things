@@ -24,6 +24,7 @@ public final class GoatForageData {
 
 	private @Nullable UUID fightRival;
 	private boolean patienceStrike;
+	private boolean sprintStrike;
 	private boolean ignorePlayerProtection;
 	private long fightUntil;
 	private long nextFightRamTick;
@@ -31,6 +32,7 @@ public final class GoatForageData {
 	private int fightCooldownTicks;
 	private long nextConflictCheckTick;
 	private long nextRandomFightCheckTick;
+	private long nextSprintCheckTick;
 
 	private final Map<BlockPos, Long> blockCooldownUntil = new HashMap<>();
 
@@ -109,6 +111,7 @@ public final class GoatForageData {
 	public void startFight(UUID rival, long until, long nextRamTick, int cooldownTicks) {
 		this.fightRival = rival;
 		this.patienceStrike = false;
+		this.sprintStrike = false;
 		this.ignorePlayerProtection = false;
 		this.fightUntil = until;
 		this.nextFightRamTick = nextRamTick;
@@ -118,6 +121,7 @@ public final class GoatForageData {
 	public void clearFight() {
 		this.fightRival = null;
 		this.patienceStrike = false;
+		this.sprintStrike = false;
 		this.ignorePlayerProtection = false;
 		this.fightUntil = 0L;
 		this.nextFightRamTick = 0L;
@@ -130,6 +134,14 @@ public final class GoatForageData {
 
 	public void setPatienceStrike(boolean patienceStrike) {
 		this.patienceStrike = patienceStrike;
+	}
+
+	public boolean isSprintStrike() {
+		return this.sprintStrike;
+	}
+
+	public void setSprintStrike(boolean sprintStrike) {
+		this.sprintStrike = sprintStrike;
 	}
 
 	public boolean isIgnorePlayerProtection() {
@@ -180,6 +192,14 @@ public final class GoatForageData {
 		this.nextRandomFightCheckTick = nextRandomFightCheckTick;
 	}
 
+	public long getNextSprintCheckTick() {
+		return this.nextSprintCheckTick;
+	}
+
+	public void setNextSprintCheckTick(long nextSprintCheckTick) {
+		this.nextSprintCheckTick = nextSprintCheckTick;
+	}
+
 	public boolean isBlockOnCooldown(BlockPos pos, long now) {
 		Long until = this.blockCooldownUntil.get(pos);
 
@@ -210,6 +230,7 @@ public final class GoatForageData {
 		this.nextForageSearchTick = 0L;
 		this.nextConflictCheckTick = 0L;
 		this.nextRandomFightCheckTick = 0L;
+		this.nextSprintCheckTick = 0L;
 		this.selfBuriedJumpUntil = 0L;
 	}
 }
