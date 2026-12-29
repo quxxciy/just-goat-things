@@ -13,9 +13,12 @@ import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Keeps a tamed goat as close to its owner as its collision box allows.
- * The walking target uses a zero close-enough distance on purpose: the goat should try to
- * occupy the owner's space and push the player with its collision box.
+ * Follows the owner in one of two modes:
+ * <ul>
+ *     <li>{@code FOLLOW_DISTANCE} - stays at a dog-like distance and stops before touching the player;</li>
+ *     <li>{@code FOLLOW_PUSH} - walks into the player's space on purpose to push with its collision box.</li>
+ * </ul>
+ * Both modes use a zero close-enough distance; the stop distance is chosen from the goat's state.
  */
 public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 	public GoatFollowOwnerBehavior() {
@@ -57,7 +60,24 @@ public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 		Brain<?> brain = goat.getBrain();
 		brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(owner, true));
 
-		double stopDistance = JustGoatThingsConfig.followStopDistance();
+		GoatTamingData data = GoatTaming.data(goat);
+
+		if (data.isFollowPush()) {
+			// Path navigation stops once the target is in the same block as the goat, which is
+			// exactly when the pushing should start. Drive the move control directly instead so
+			// the goat keeps walking into the player's space.
+			goat.getNavigation().stop();
+			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+			goat.getMoveControl().setWantedPosition(
+				owner.getX(),
+				owner.getY(),
+				owner.getZ(),
+				JustGoatThingsConfig.followSpeed()
+			);
+			return;
+		}
+
+		double stopDistance = JustGoatThingsConfig.followDistanceStopDistance();
 
 		if (goat.distanceToSqr(owner) <= stopDistance * stopDistance) {
 			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -72,6 +92,23 @@ public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 	@Override
 	protected void stop(ServerLevel level, Goat goat, long timestamp) {
 		Brain<?> brain = goat.getBrain();
+		GoatTamingData data = GoatTaming.data(goat);
+
+		if (data.getTamedState() == GoatTamingData.TAMED_STATE_WANDER) {
+			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+			brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
+			return;
+		}
+
+		if (data.isFollowPush()) {
+			if (!brain.hasMemoryValue(MemoryModuleType.BREED_TARGET)
+				&& !brain.hasMemoryValue(MemoryModuleType.IS_PANICKING)) {
+				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+				brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
+			}
+
+			return;
+		}
 
 		// Do not erase targets that belong to breeding, panic or the vanilla ram activity.
 		// The follow activity is only supposed to stop setting its own target in those cases.
@@ -90,6 +127,12 @@ public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 			return false;
 		}
 
+		GoatTamingData data = GoatTaming.data(goat);
+
+		if (!data.isFollowingOwner()) {
+			return false;
+		}
+
 		Brain<?> brain = goat.getBrain();
 
 		if (brain.hasMemoryValue(MemoryModuleType.BREED_TARGET)
@@ -97,9 +140,9 @@ public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 			return false;
 		}
 
-		// While the ram activity is available (cooldown absent) vanilla gets to choose a ram
-		// position and has priority over following. When the cooldown is present, following resumes.
-		if (!brain.hasMemoryValue(MemoryModuleType.RAM_COOLDOWN_TICKS)) {
+		// FOLLOW_DISTANCE lets the vanilla ram activity win when its cooldown is over.
+		// FOLLOW_PUSH deliberately has no ram activity and always chases the owner.
+		if (!data.isFollowPush() && !brain.hasMemoryValue(MemoryModuleType.RAM_COOLDOWN_TICKS)) {
 			return false;
 		}
 

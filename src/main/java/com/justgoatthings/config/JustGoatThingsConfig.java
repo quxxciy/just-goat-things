@@ -56,7 +56,11 @@ public final class JustGoatThingsConfig {
 					loaded.offendedDurationTicks = getInt(object, "offendedDurationTicks", loaded.offendedDurationTicks);
 					loaded.offendedButtRadius = getDouble(object, "offendedButtRadius", loaded.offendedButtRadius);
 					loaded.lickIntervalTicks = getInt(object, "lickIntervalTicks", loaded.lickIntervalTicks);
-					loaded.followStopDistance = getDouble(object, "followStopDistance", loaded.followStopDistance);
+					loaded.followDistanceStopDistance = getDouble(object, "followDistanceStopDistance", loaded.followDistanceStopDistance);
+					loaded.followDurationTicks = getInt(object, "followDurationTicks", loaded.followDurationTicks);
+					loaded.pushMoodCheckIntervalTicks = getInt(object, "pushMoodCheckIntervalTicks", loaded.pushMoodCheckIntervalTicks);
+					loaded.pushMoodChance = getDouble(object, "pushMoodChance", loaded.pushMoodChance);
+					loaded.hornCallRadius = getDouble(object, "hornCallRadius", loaded.hornCallRadius);
 					loaded.followSpeed = getDouble(object, "followSpeed", loaded.followSpeed);
 					loaded.followTeleportDistance = getDouble(object, "followTeleportDistance", loaded.followTeleportDistance);
 					loaded.followTeleportAttempts = getInt(object, "followTeleportAttempts", loaded.followTeleportAttempts);
@@ -149,8 +153,24 @@ public final class JustGoatThingsConfig {
 		return values.lickIntervalTicks;
 	}
 
-	public static double followStopDistance() {
-		return values.followStopDistance;
+	public static double followDistanceStopDistance() {
+		return values.followDistanceStopDistance;
+	}
+
+	public static int followDurationTicks() {
+		return values.followDurationTicks;
+	}
+
+	public static int pushMoodCheckIntervalTicks() {
+		return values.pushMoodCheckIntervalTicks;
+	}
+
+	public static double pushMoodChance() {
+		return values.pushMoodChance;
+	}
+
+	public static double hornCallRadius() {
+		return values.hornCallRadius;
 	}
 
 	public static double followSpeed() {
@@ -199,7 +219,11 @@ public final class JustGoatThingsConfig {
 		public int offendedDurationTicks = 100;
 		public double offendedButtRadius = 6.0;
 		public int lickIntervalTicks = 20;
-		public double followStopDistance = 0.6;
+		public double followDistanceStopDistance = 2.5;
+		public int followDurationTicks = 1200;
+		public int pushMoodCheckIntervalTicks = 200;
+		public double pushMoodChance = 0.01;
+		public double hornCallRadius = 64.0;
 		public double followSpeed = 1.25;
 		public double followTeleportDistance = 12.0;
 		public int followTeleportAttempts = 10;
@@ -220,7 +244,11 @@ public final class JustGoatThingsConfig {
 			this.offendedDurationTicks = Math.max(0, this.offendedDurationTicks);
 			this.offendedButtRadius = Math.max(0.0, this.offendedButtRadius);
 			this.lickIntervalTicks = Math.max(1, this.lickIntervalTicks);
-			this.followStopDistance = Math.max(0.0, this.followStopDistance);
+			this.followDistanceStopDistance = Math.max(0.0, this.followDistanceStopDistance);
+			this.followDurationTicks = Math.max(1, this.followDurationTicks);
+			this.pushMoodCheckIntervalTicks = Math.max(1, this.pushMoodCheckIntervalTicks);
+			this.pushMoodChance = Math.max(0.0, Math.min(1.0, this.pushMoodChance));
+			this.hornCallRadius = Math.max(1.0, this.hornCallRadius);
 			this.followSpeed = Math.max(0.1, this.followSpeed);
 			this.followTeleportDistance = Math.max(1.0, this.followTeleportDistance);
 			this.followTeleportAttempts = Math.max(1, this.followTeleportAttempts);

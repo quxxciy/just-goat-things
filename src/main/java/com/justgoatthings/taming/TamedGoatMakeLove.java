@@ -42,7 +42,9 @@ public class TamedGoatMakeLove extends Behavior<Goat> {
 
 	@Override
 	protected boolean checkExtraStartConditions(ServerLevel level, Goat body) {
-		return body.isInLove() && this.findValidBreedPartner(body).isPresent();
+		return body.isInLove()
+			&& !GoatTaming.data(body).isFollowPush()
+			&& this.findValidBreedPartner(body).isPresent();
 	}
 
 	@Override
@@ -62,6 +64,8 @@ public class TamedGoatMakeLove extends Behavior<Goat> {
 
 		Goat partner = this.getBreedTarget(body);
 		return partner.isAlive()
+			&& !GoatTaming.data(body).isFollowPush()
+			&& !GoatTaming.data(partner).isFollowPush()
 			&& body.canMate(partner)
 			&& BehaviorUtils.entityIsVisible(body.getBrain(), partner)
 			&& timestamp <= this.spawnChildAtTime
@@ -105,6 +109,7 @@ public class TamedGoatMakeLove extends Behavior<Goat> {
 			.flatMap(entities -> entities.findClosest(entity ->
 				entity instanceof Goat goat
 					&& GoatTaming.isTamed(goat)
+					&& !GoatTaming.data(goat).isFollowPush()
 					&& body.canMate(goat)
 					&& !goat.isPanicking()
 			))

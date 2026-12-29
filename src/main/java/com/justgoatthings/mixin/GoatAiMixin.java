@@ -3,6 +3,7 @@ package com.justgoatthings.mixin;
 import com.justgoatthings.taming.GoatFollowOwnerBehavior;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingBehavior;
+import com.justgoatthings.taming.GoatTamingData;
 import com.justgoatthings.taming.TamedGoatMakeLove;
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
@@ -36,9 +37,13 @@ public abstract class GoatAiMixin {
 					.filter(pair -> !(pair.getSecond() instanceof AnimalMakeLove)
 						&& !(pair.getSecond() instanceof FollowTemptation))
 					.collect(ImmutableList.toImmutableList());
+				var withTamedBreeding = ImmutableList.<Pair<Integer, ? extends BehaviorControl<? super Goat>>>builder()
+					.add(Pair.of(0, new TamedGoatMakeLove()))
+					.addAll(filtered)
+					.build();
 				data = ActivityData.create(
 					Activity.IDLE,
-					filtered,
+					withTamedBreeding,
 					data.conditions(),
 					data.memoriesToEraseWhenStopped()
 				);
@@ -74,13 +79,15 @@ public abstract class GoatAiMixin {
 		}
 
 		if (GoatTaming.isTamed(body)) {
-			// RAM stays above following so the vanilla ram can walk away and pick a target.
-			// Following replaces idle and long jumps for tamed goats.
-			body.getBrain().setActiveActivityToFirstValid(List.of(
-				Activity.RAM,
-				GoatTaming.FOLLOW_ACTIVITY,
-				Activity.IDLE
-			));
+			int tamedState = GoatTaming.data(body).getTamedState();
+			List<Activity> activities = switch (tamedState) {
+				case GoatTamingData.TAMED_STATE_FOLLOW_PUSH -> List.of(GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE);
+				case GoatTamingData.TAMED_STATE_WANDER, GoatTamingData.TAMED_STATE_CLIMB_WANDER ->
+					List.of(Activity.RAM, Activity.LONG_JUMP, Activity.IDLE);
+				default -> List.of(Activity.RAM, GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE);
+			};
+			// WANDER behaves like a normal goat. FOLLOW_PUSH has no ram/long-jump activity on purpose.
+			body.getBrain().setActiveActivityToFirstValid(activities);
 			ci.cancel();
 		}
 	}

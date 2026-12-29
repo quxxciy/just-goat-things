@@ -6,6 +6,7 @@
 		"GoatAiMixin",
 		"GoatMixin",
 		"HurtBySensorMixin",
+		"InstrumentItemMixin",
 		"TargetingConditionsMixin"
 	],
 	"injectors": {

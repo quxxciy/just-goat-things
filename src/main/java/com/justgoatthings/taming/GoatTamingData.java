@@ -11,6 +11,12 @@ public final class GoatTamingData {
 	public static final int STATE_LICKING = 2;
 	public static final int STATE_OFFENDED = 3;
 
+	public static final int TAMED_STATE_WANDER = 0;
+	public static final int TAMED_STATE_FOLLOW_DISTANCE = 1;
+	public static final int TAMED_STATE_FOLLOW_PUSH = 2;
+	/** Reserved for stage 3: wander with an explicit goal to climb walls. */
+	public static final int TAMED_STATE_CLIMB_WANDER = 3;
+
 	private boolean tamed;
 	private @Nullable UUID owner;
 
@@ -23,10 +29,14 @@ public final class GoatTamingData {
 	private long nextLickTick;
 	private long offendedUntil;
 
-	// Transient follow/teleport bookkeeping. Rebuilt from scratch after a reload.
+	private int tamedState = TAMED_STATE_FOLLOW_DISTANCE;
+	private long followUntil;
+
+	// Transient follow/teleport/mood bookkeeping. Rebuilt from scratch after a reload.
 	private long nextFollowPathCheckTick;
 	private long followUnreachableSince;
 	private long nextTeleportAttemptTick;
+	private long nextPushMoodCheckTick;
 
 	public boolean isTamed() {
 		return this.tamed;
@@ -155,6 +165,56 @@ public final class GoatTamingData {
 		this.owner = owner;
 		this.clearActiveTaming();
 		this.resetFollowTracking();
+		this.tamedState = TAMED_STATE_FOLLOW_DISTANCE;
+		this.followUntil = 0L;
+	}
+
+	public int getTamedState() {
+		return this.tamedState;
+	}
+
+	public void setTamedState(int tamedState) {
+		this.tamedState = tamedState;
+	}
+
+	public long getFollowUntil() {
+		return this.followUntil;
+	}
+
+	public void setFollowUntil(long followUntil) {
+		this.followUntil = followUntil;
+	}
+
+	public boolean isFollowPush() {
+		return this.tamedState == TAMED_STATE_FOLLOW_PUSH;
+	}
+
+	public boolean isFollowingOwner() {
+		return this.tamedState == TAMED_STATE_FOLLOW_DISTANCE
+			|| this.tamedState == TAMED_STATE_FOLLOW_PUSH;
+	}
+
+	public void startFollowDistance(long now, int durationTicks) {
+		this.tamedState = TAMED_STATE_FOLLOW_DISTANCE;
+		this.followUntil = now + durationTicks;
+	}
+
+	public void startPush() {
+		this.tamedState = TAMED_STATE_FOLLOW_PUSH;
+		this.followUntil = 0L;
+	}
+
+	public void startWander() {
+		this.tamedState = TAMED_STATE_WANDER;
+		this.followUntil = 0L;
+	}
+
+	public long getNextPushMoodCheckTick() {
+		return this.nextPushMoodCheckTick;
+	}
+
+	public void setNextPushMoodCheckTick(long nextPushMoodCheckTick) {
+		this.nextPushMoodCheckTick = nextPushMoodCheckTick;
 	}
 
 	public long getNextFollowPathCheckTick() {

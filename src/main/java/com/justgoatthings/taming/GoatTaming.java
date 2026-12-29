@@ -208,6 +208,27 @@ public final class GoatTaming {
 	}
 
 	private static void tickTamed(ServerLevel level, Goat goat, GoatTamingData data) {
+		long now = level.getGameTime();
+		rollPushMood(level, goat, data, now);
+
+		int state = data.getTamedState();
+
+		if (state == GoatTamingData.TAMED_STATE_WANDER || state == GoatTamingData.TAMED_STATE_CLIMB_WANDER) {
+			data.resetFollowTracking();
+			return;
+		}
+
+		if (state == GoatTamingData.TAMED_STATE_FOLLOW_DISTANCE) {
+			if (data.getFollowUntil() == 0L) {
+				data.setFollowUntil(now + JustGoatThingsConfig.followDurationTicks());
+			} else if (now >= data.getFollowUntil()) {
+				data.startWander();
+				data.resetFollowTracking();
+				log("FOLLOW end goat=" + goatDesc(goat) + " reason=timeout");
+				return;
+			}
+		}
+
 		Player owner = findOwner(level, goat);
 
 		if (owner == null || isFollowSuppressed(goat, owner)) {
@@ -221,7 +242,6 @@ public final class GoatTaming {
 			return;
 		}
 
-		long now = level.getGameTime();
 		double teleportDistance = JustGoatThingsConfig.followTeleportDistance();
 		double distanceSqr = goat.distanceToSqr(owner);
 		boolean tooFar = distanceSqr >= teleportDistance * teleportDistance;
@@ -261,6 +281,74 @@ public final class GoatTaming {
 			data.setFollowUnreachableSince(0L);
 			data.setNextFollowPathCheckTick(0L);
 		}
+	}
+
+	private static void rollPushMood(ServerLevel level, Goat goat, GoatTamingData data, long now) {
+		if (data.isFollowPush()) {
+			return;
+		}
+
+		double chance = JustGoatThingsConfig.pushMoodChance();
+
+		if (chance <= 0.0) {
+			return;
+		}
+
+		if (now < data.getNextPushMoodCheckTick()) {
+			return;
+		}
+
+		data.setNextPushMoodCheckTick(now + JustGoatThingsConfig.pushMoodCheckIntervalTicks());
+
+		if (level.getRandom().nextDouble() < chance) {
+			data.startPush();
+			log("MOOD push goat=" + goatDesc(goat) + " now=" + now);
+		}
+	}
+
+	/**
+	 * A goat horn calls the nearest tamed goat owned by the player into FOLLOW_DISTANCE.
+	 * A goat already in FOLLOW_PUSH is ignored: only a fence knot can stop that state.
+	 */
+	public static void callGoats(ServerLevel level, Player player) {
+		double radius = JustGoatThingsConfig.hornCallRadius();
+		List<Goat> goats = level.getEntitiesOfClass(
+			Goat.class,
+			player.getBoundingBox().inflate(radius),
+			goat -> {
+				GoatTamingData data = data(goat);
+				return data.isTamed()
+					&& player.getUUID().equals(data.getOwner())
+					&& !data.isFollowPush()
+					&& goat.distanceToSqr(player) <= radius * radius;
+			}
+		);
+
+		if (goats.isEmpty()) {
+			return;
+		}
+
+		Goat nearest = null;
+		double bestDistance = Double.MAX_VALUE;
+
+		for (Goat goat : goats) {
+			double distance = goat.distanceToSqr(player);
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				nearest = goat;
+			}
+		}
+
+		if (nearest == null) {
+			return;
+		}
+
+		GoatTamingData data = data(nearest);
+		data.startFollowDistance(level.getGameTime(), JustGoatThingsConfig.followDurationTicks());
+		log("CALL goat=" + goatDesc(nearest)
+			+ " player=" + playerDesc(player)
+			+ " distance=" + fmt(Math.sqrt(bestDistance))
+			+ " state=" + data.getTamedState());
 	}
 
 	private static boolean canReachOwner(Goat goat, Player owner) {
@@ -426,6 +514,8 @@ public final class GoatTaming {
 			section.putString("Owner", data.getOwner().toString());
 		}
 
+		section.putInt("TamedState", data.getTamedState());
+		section.putLong("FollowUntil", data.getFollowUntil());
 		section.putInt("TamingState", data.getTamingState());
 
 		if (data.getTamingPlayer() != null) {
@@ -455,6 +545,20 @@ public final class GoatTaming {
 		ValueInput section = input.childOrEmpty("JustGoatThings");
 		data.setTamed(section.getBooleanOr("Tamed", false));
 		data.setOwner(readUuid(section, "Owner"));
+
+		int tamedState = section.getIntOr("TamedState", GoatTamingData.TAMED_STATE_FOLLOW_DISTANCE);
+
+		if (tamedState < GoatTamingData.TAMED_STATE_WANDER || tamedState > GoatTamingData.TAMED_STATE_CLIMB_WANDER) {
+			tamedState = GoatTamingData.TAMED_STATE_FOLLOW_DISTANCE;
+		}
+
+		data.setTamedState(tamedState);
+		data.setFollowUntil(section.getLongOr("FollowUntil", 0L));
+		data.setNextPushMoodCheckTick(0L);
+
+		if (!data.isTamed()) {
+			data.startWander();
+		}
 
 		int state = section.getIntOr("TamingState", GoatTamingData.STATE_NONE);
 		data.setTamingState(state >= GoatTamingData.STATE_NONE && state <= GoatTamingData.STATE_OFFENDED
