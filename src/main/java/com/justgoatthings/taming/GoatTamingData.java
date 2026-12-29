@@ -41,7 +41,7 @@ public final class GoatTamingData {
 	private long nextLeashedRamCheckTick;
 	private long nextFollowClimbPlanTick;
 	private int wildLeashPhase;
-	private long wildLeashPullEndTick;
+	private long wildLeashPhaseEndTick;
 	private @Nullable UUID wildLeashPlayer;
 	private boolean followJumpInProgress;
 	private long followJumpCooldownUntil;
@@ -257,12 +257,12 @@ public final class GoatTamingData {
 		this.wildLeashPhase = wildLeashPhase;
 	}
 
-	public long getWildLeashPullEndTick() {
-		return this.wildLeashPullEndTick;
+	public long getWildLeashPhaseEndTick() {
+		return this.wildLeashPhaseEndTick;
 	}
 
-	public void setWildLeashPullEndTick(long wildLeashPullEndTick) {
-		this.wildLeashPullEndTick = wildLeashPullEndTick;
+	public void setWildLeashPhaseEndTick(long wildLeashPhaseEndTick) {
+		this.wildLeashPhaseEndTick = wildLeashPhaseEndTick;
 	}
 
 	public @Nullable UUID getWildLeashPlayer() {
@@ -275,7 +275,7 @@ public final class GoatTamingData {
 
 	public void clearWildLeash() {
 		this.wildLeashPhase = 0;
-		this.wildLeashPullEndTick = 0L;
+		this.wildLeashPhaseEndTick = 0L;
 		this.wildLeashPlayer = null;
 	}
 

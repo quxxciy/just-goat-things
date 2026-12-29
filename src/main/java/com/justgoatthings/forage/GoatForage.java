@@ -96,7 +96,7 @@ public final class GoatForage {
 		GoatForageData data = data(goat);
 		long now = level.getGameTime();
 
-		if (WildGoatLeash.isPulling(goat)) {
+		if (WildGoatLeash.isActive(goat)) {
 			data.clearForage();
 			return;
 		}
@@ -1160,25 +1160,6 @@ public final class GoatForage {
 		}
 
 		log("TAMING failure ram start goat=" + GoatTaming.goatDesc(goat)
-			+ " player=" + GoatTaming.playerDesc(player));
-		return true;
-	}
-
-	/**
-	 * Starts the scripted ram after a wild goat drags the player by its lead and snaps the lead.
-	 */
-	public static boolean startWildLeashStrike(
-		ServerLevel level,
-		Goat goat,
-		Player player,
-		long now,
-		int durationTicks
-	) {
-		if (!startOffendedPlayerStrike(level, goat, player, now, durationTicks)) {
-			return false;
-		}
-
-		GoatLeash.log("WILD strike start goat=" + GoatTaming.goatDesc(goat)
 			+ " player=" + GoatTaming.playerDesc(player));
 		return true;
 	}

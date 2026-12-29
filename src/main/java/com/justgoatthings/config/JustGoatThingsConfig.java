@@ -117,16 +117,24 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public double leashedRamTriggerRadius = 7.0;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double wildLeashJumpHeight = 10.0;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
-	public int wildLeashPullTicks = 10;
+	public int wildLeashLaunchDelayTicks = 10;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double wildLeashPullStrength = 1.0;
+	public double wildLeashPlayerLaunchMultiplier = 1.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int wildLeashAirRamTimeoutTicks = 60;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double wildLeashJumpForwardSpeed = 0.5;
+	public double wildLeashAirRamSpeed = 0.8;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
@@ -550,9 +558,11 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.leashedRamCheckIntervalTicks = Math.max(1, this.leashedRamCheckIntervalTicks);
 		this.leashedRamChance = Math.max(0.0, Math.min(1.0, this.leashedRamChance));
 		this.leashedRamTriggerRadius = Math.max(1.0, this.leashedRamTriggerRadius);
-		this.wildLeashPullTicks = Math.max(1, this.wildLeashPullTicks);
-		this.wildLeashPullStrength = Math.max(0.0, Math.min(5.0, this.wildLeashPullStrength));
-		this.wildLeashJumpForwardSpeed = Math.max(0.0, Math.min(2.0, this.wildLeashJumpForwardSpeed));
+		this.wildLeashJumpHeight = Math.max(1.0, Math.min(10.0, this.wildLeashJumpHeight));
+		this.wildLeashLaunchDelayTicks = Math.max(1, this.wildLeashLaunchDelayTicks);
+		this.wildLeashPlayerLaunchMultiplier = Math.max(0.0, Math.min(2.0, this.wildLeashPlayerLaunchMultiplier));
+		this.wildLeashAirRamTimeoutTicks = Math.max(1, this.wildLeashAirRamTimeoutTicks);
+		this.wildLeashAirRamSpeed = Math.max(0.1, Math.min(2.0, this.wildLeashAirRamSpeed));
 		this.offendedDurationTicks = Math.max(0, this.offendedDurationTicks);
 		this.offendedButtRadius = Math.max(0.0, this.offendedButtRadius);
 		this.lickIntervalTicks = Math.max(1, this.lickIntervalTicks);
@@ -740,16 +750,24 @@ public final class JustGoatThingsConfig implements ConfigData {
 		return config().leashedRamTriggerRadius;
 	}
 
-	public static int wildLeashPullTicks() {
-		return config().wildLeashPullTicks;
+	public static double wildLeashJumpHeight() {
+		return config().wildLeashJumpHeight;
 	}
 
-	public static double wildLeashPullStrength() {
-		return config().wildLeashPullStrength;
+	public static int wildLeashLaunchDelayTicks() {
+		return config().wildLeashLaunchDelayTicks;
 	}
 
-	public static double wildLeashJumpForwardSpeed() {
-		return config().wildLeashJumpForwardSpeed;
+	public static double wildLeashPlayerLaunchMultiplier() {
+		return config().wildLeashPlayerLaunchMultiplier;
+	}
+
+	public static int wildLeashAirRamTimeoutTicks() {
+		return config().wildLeashAirRamTimeoutTicks;
+	}
+
+	public static double wildLeashAirRamSpeed() {
+		return config().wildLeashAirRamSpeed;
 	}
 
 	public static int offendedDurationTicks() {

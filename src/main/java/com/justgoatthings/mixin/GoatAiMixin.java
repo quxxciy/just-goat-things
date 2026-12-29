@@ -110,8 +110,8 @@ public abstract class GoatAiMixin {
 			return;
 		}
 
-		if (WildGoatLeash.isPulling(body)) {
-			// The scripted jump/pull owns the goat for a few ticks; normal forage, herd and climb activities wait.
+		if (WildGoatLeash.isActive(body)) {
+			// The scripted launch/air ram owns the goat; normal forage, herd and climb activities wait.
 			body.getBrain().setActiveActivityToFirstValid(List.of(WildGoatLeash.ACTIVITY));
 			ci.cancel();
 			return;

@@ -49,7 +49,7 @@ public final class GoatPatience {
 		GoatPatienceData data = data(goat);
 		long now = level.getGameTime();
 
-		if (WildGoatLeash.isPulling(goat)) {
+		if (WildGoatLeash.isActive(goat)) {
 			return;
 		}
 		data.pruneCooldowns(now);
