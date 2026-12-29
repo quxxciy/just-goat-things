@@ -447,3 +447,39 @@
 7. Подтвердить на практике частоты драк и уместность приоритета `FIGHT` над `RAM`.
 8. Проверить полный цикл приручения с `taming2`/`taming_used` после добавления forage/fight (в этом заходе не перепроверялся).
 9. После визуального теста владельца — подстроить цикл поиск/отдых, дистанцию лизка и скорость копания снега; проверить, не слишком ли часто козы «стоят» в поисковой фазе без цели.
+
+## 19. Конфиг на AutoConfig/Cloth Config и экран Mod Menu
+
+Дата: 2026-12-29. Задача — редактировать серверный конфиг из игры через Mod Menu, не меняя дефолты и геттеры.
+
+### 19.1. Версии
+
+- **Cloth Config API `26.3.172+fabric`** — последняя версия для Minecraft 26.3 на Modrinth на 2026-12-29 (опубликована 2026-12-13). Maven: `me.shedaniel.cloth:cloth-config-fabric:26.3.172`, репозиторий `https://maven.shedaniel.me/`.
+- **Mod Menu `21.0.3`** — последняя версия для Minecraft 26.3 на Modrinth на 2026-12-29 (опубликована 2026-12-10). Maven: `com.terraformersmc:modmenu:21.0.3`, репозиторий `https://maven.terraformersmc.com/releases/`.
+- Fabric API остаётся `0.170.0+26.3`.
+- Для MC 26.1+ Mod Menu в README рекомендует `implementation` вместо `modImplementation`; в `build.gradle` использованы `implementation` для Cloth Config и Mod Menu. AutoConfig теперь входит в сам Cloth Config (`me.shedaniel.autoconfig`), отдельной зависимости AutoConfig нет.
+
+### 19.2. Реализация
+
+- `JustGoatThingsConfig` теперь сам является конфигом: реализует `ConfigData`, размечен `@Config(name = "justgoatthings")`; вложенный `Values` удалён, все 45 полей, дефолты и 45 статических геттеров сохранены. Имя файла AutoConfig даёт то же самое: `config/justgoatthings.json`.
+- В `JustGoatThingsConfig.register()` вызывается `AutoConfig.register(JustGoatThingsConfig.class, GsonConfigSerializer::new)`; `register()` по-прежнему вызывается из `JustGoatThings.onInitialize()`.
+- `SERVER_STARTING` и успешный `END_DATA_PACK_RELOAD` вызывают `JustGoatThingsConfig.load()`, который делает `AutoConfig.getConfigHolder(...).load()` (холдер сохранён после регистрации). Сохранение из экрана выполняет сам AutoConfig через `manager::save`.
+- У каждого поля — `@ConfigEntry.Gui.Tooltip`. Для `int` добавлен `@ConfigEntry.BoundedDiscrete` с нижней границей из старого `validate()`; верхняя граница — `Integer.MAX_VALUE`, потому что старый `validate()` не ограничивал int сверху. Для `double` встроенного ограничивающего аннотирования в Cloth Config 26.3 нет (`BoundedFloating` в исходниках закомментирован), поэтому границы остаются в `validatePostLoad()` и показываются через `@ConfigEntry.Gui.PrefixText` и тултипы.
+- `validatePostLoad()` — это старая логика `validate()` без изменений (включая `Math.min(1.0, ...)` для шансов). Аннотация `BoundedDiscrete` в 26.3 влияет только на GUI и не проверяет значения при десериализации.
+- **Отклонение от буквального запроса:** в Cloth Config 26.3 у `AutoConfig` нет `getConfigScreen`; экран создаёт `AutoConfigClient.getConfigScreen(Class, Screen)` (возвращает `Supplier<Screen>`). Интеграция Mod Menu использует его.
+- **GUI для int:** штатный `BoundedDiscrete` рисует слайдер; при `max = Integer.MAX_VALUE` им нельзя выставить точное значение тиков. Поэтому клиент (`JustGoatThingsClient`) регистрирует свой GUI-провайдер для int-полей с `BoundedDiscrete`: те же `min`/`max`, но текстовое поле с проверкой. Аннотации и границы при этом сохранены. Дробные поля — штатные текстовые поля с `PrefixText`.
+- `com.justgoatthings.client.JustGoatThingsModMenuIntegration` реализует `ModMenuApi` и возвращает `AutoConfigClient.getConfigScreen(JustGoatThingsConfig.class, parent).get()`. В `fabric.mod.json` добавлен entrypoint `modmenu`.
+- Mod Menu — клиентская опциональная зависимость (`recommends`, `>=21.0.3`); Cloth Config — обязательная (`depends`, `>=26.3.172`), в том числе на dedicated-сервере.
+- В коде и README зафиксировано: экран Mod Menu клиентский. В одиночной игре/интегрированном сервере он меняет конфиг того же процесса и локальный сервер видит значения; на dedicated-сервере меняется только клиентский `config/justgoatthings.json`, серверный конфиг нужно править на сервере и делать `/reload`/перезапуск.
+- Добавлены ключи локализации экрана (`text.autoconfig.justgoatthings.*`) в `en_us` и `ru_ru`.
+
+### 19.3. Изменения поведения конфига
+
+- Старый самописный парсер при ошибке в одном ключе брал дефолт только для него. AutoConfig/Gson при синтаксической ошибке или ошибке типа сбрасывает весь конфиг на дефолты и пишет ошибку в лог. При удачном чтении отсутствующие поля получают значения инициализаторов (дефолты). Это стандартное поведение AutoConfig; при неудачном `/reload` файл не перезаписывается.
+- Значения по умолчанию не менялись; формат файла и имена ключей прежние, старые конфиги должны читаться.
+
+### 19.4. Проверено
+
+- `.\gradlew.bat build` — успешно, зависимости Cloth Config и Mod Menu разрешились, компиляция main и client прошла.
+- `en_us.json`/`ru_ru.json`/`fabric.mod.json` проверены парсером JSON.
+- `runClient`/`runServer` и ручная проверка экрана в игре **не проводились** — по просьбе владельца он проверяет сборку сам. Ссылка на jar — в отчёте.
