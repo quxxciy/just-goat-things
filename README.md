@@ -157,13 +157,15 @@ build\libs\justgoatthings-1.0.0.jar
 
 ### Поиск и лиз соли/кальцита (этап 3)
 
+- Поиск — **основное занятие** дикой козы: она большую часть времени ищет соль/кальцит, а обычное ванильное блуждание и длинные прыжки считаются редкими перерывами.
+- Цикл поиска: `forageSeekDurationTicks` (600 тиков) активного поиска и `forageRelaxDurationTicks` (100 тиков) отдыха; фазы у разных коз сдвинуты по entity id. В активной фазе без цели коза медленно осматривается и делает короткие поисковые переходы, а не просто слоняется без дела.
 - Козы ищут `minecraft:calcite`, `justgoatthings:depleted_calcite` и `justgoatthings:rock_salt` (у последнего `stage > 0`).
 - Поиск идёт не каждый тик: раз в `forageSearchIntervalTicks` (80 тиков), радиус `forageSearchRadius` (10 блоков), вертикальный радиус 4. Выбирается ближайший подходящий блок; недостижимые/отработанные цели временно исключаются.
 - Ищут и лижут: дикие козы (если не в приручении) и приручённые в `WANDER`/`CLIMB_WANDER`.
 - В `FOLLOW_DISTANCE` и `FOLLOW_PUSH` поиск не запускается, цель сбрасывается.
 - Блок с активной taming-сессией (`TamingSession`) обычным лизом не расходуется.
-- Блок под снегом/снежным ковром считается доступным: коза снимает снег над целью (до `forageMaxSnowDepth` блоков) и только потом лижет. Лёд коза не убирает.
-- Лиз раз в `forageLickIntervalTicks` (20 тиков), на расстоянии до `forageLickDistance` (3 блока).
+- Блок под снегом/снежным ковром считается доступным, но снег убирается **только из-под самой козы**: она должна встать на снег над блоком, затем копает снег по одному блоку под собой с интервалом `forageSnowDigIntervalTicks` (10 тиков) и смотрит вниз на цель. Снег не удаляется с расстояния. Глубина снега ограничена `forageMaxSnowDepth` (4). Лёд коза не убирает.
+- Лиз раз в `forageLickIntervalTicks` (20 тиков), на расстоянии до `forageLickDistance` (1.8 блока; фактически вплотную или сверху), а не с 3 блоков.
 - `rock_salt` теряет 1 стадию за лизок; на stage 0 становится каменным. `calcite`/`depleted_calcite` не меняются.
 - Обычный лиз **не запускает и не продвигает приручение** и не трогает `taming_used`.
 - За один визит коза делает не больше `forageLicksPerVisit` (4) лизков, затем блок получает личный кулдаун `forageVisitCooldownTicks` (600 тиков).
@@ -224,11 +226,13 @@ build\libs\justgoatthings-1.0.0.jar
 | `forageSearchIntervalTicks` | 80 | интервал поиска соли/кальцита |
 | `forageSearchRadius` | 10.0 | радиус поиска |
 | `forageSearchVerticalRadius` | 4 | вертикальный радиус поиска |
-| `forageLickDistance` | 3.0 | дистанция лизка |
+| `forageLickDistance` | 1.8 | дистанция лизка (вплотную/сверху) |
 | `forageLickIntervalTicks` | 20 | интервал между лизками |
 | `forageLicksPerVisit` | 4 | лимит лизков за визит |
 | `forageVisitCooldownTicks` | 600 | личный кулдаун блока после визита/недостижимости |
-| `forageSnowClearDistance` | 6.0 | с какой дистанции коза снимает снег |
+| `forageSeekDurationTicks` | 600 | длительность активного поиска в цикле |
+| `forageRelaxDurationTicks` | 100 | длительность перерыва (обычное блуждание) |
+| `forageSnowDigIntervalTicks` | 10 | интервал копания одного снежного блока |
 | `forageMaxSnowDepth` | 4 | максимальная толща снега над целью |
 | `conflictCheckIntervalTicks` | 40 | интервал проверки драки за блок |
 | `conflictFightChance` | 0.25 | шанс драки за `rock_salt` |
@@ -361,13 +365,14 @@ summon minecraft:goat 3 100 0
 
 ```text
 [forage] FORAGE target ... block=0, 100, 0
-[forage] SNOW clear ... removed=1
+[forage] MOVE start ...
+[forage] SNOW dig ... block=0, 101, 0 ...
 [forage] LICK rock_salt ... stage=4->3
 ...
 [forage] LICK rock_salt ... stage=1->0
 ```
 
-После этого блок — `rock_salt[stage=0,taming_used=false]`, снег над ним — air. Аналогично проверяются `minecraft:calcite` и `depleted_calcite`: блок после лизка не меняется.
+Коза должна сначала **встать на снег** в клетке `0, 101, 0`, затем выкопать его под собой, глядя вниз на блок; снег с дистанции не удаляется. После этого блок — `rock_salt[stage=0,taming_used=false]`, снег над ним — air. Аналогично проверяются `minecraft:calcite` и `depleted_calcite`: блок после лизка не меняется.
 
 Проверка запрета поиска в `FOLLOW_DISTANCE` / `FOLLOW_PUSH`: поставить блок и summon-нуть козу с `TamedState:1` или `TamedState:2`; в логах не должно появляться `FORAGE target` для неё.
 

@@ -77,7 +77,9 @@ public final class JustGoatThingsConfig {
 					loaded.forageLickIntervalTicks = getInt(object, "forageLickIntervalTicks", loaded.forageLickIntervalTicks);
 					loaded.forageLicksPerVisit = getInt(object, "forageLicksPerVisit", loaded.forageLicksPerVisit);
 					loaded.forageVisitCooldownTicks = getInt(object, "forageVisitCooldownTicks", loaded.forageVisitCooldownTicks);
-					loaded.forageSnowClearDistance = getDouble(object, "forageSnowClearDistance", loaded.forageSnowClearDistance);
+					loaded.forageSeekDurationTicks = getInt(object, "forageSeekDurationTicks", loaded.forageSeekDurationTicks);
+					loaded.forageRelaxDurationTicks = getInt(object, "forageRelaxDurationTicks", loaded.forageRelaxDurationTicks);
+					loaded.forageSnowDigIntervalTicks = getInt(object, "forageSnowDigIntervalTicks", loaded.forageSnowDigIntervalTicks);
 					loaded.forageMaxSnowDepth = getInt(object, "forageMaxSnowDepth", loaded.forageMaxSnowDepth);
 					loaded.conflictCheckIntervalTicks = getInt(object, "conflictCheckIntervalTicks", loaded.conflictCheckIntervalTicks);
 					loaded.conflictFightChance = getDouble(object, "conflictFightChance", loaded.conflictFightChance);
@@ -257,8 +259,16 @@ public final class JustGoatThingsConfig {
 		return values.forageVisitCooldownTicks;
 	}
 
-	public static double forageSnowClearDistance() {
-		return values.forageSnowClearDistance;
+	public static int forageSeekDurationTicks() {
+		return values.forageSeekDurationTicks;
+	}
+
+	public static int forageRelaxDurationTicks() {
+		return values.forageRelaxDurationTicks;
+	}
+
+	public static int forageSnowDigIntervalTicks() {
+		return values.forageSnowDigIntervalTicks;
 	}
 
 	public static int forageMaxSnowDepth() {
@@ -336,11 +346,13 @@ public final class JustGoatThingsConfig {
 		public int forageSearchIntervalTicks = 80;
 		public double forageSearchRadius = 10.0;
 		public int forageSearchVerticalRadius = 4;
-		public double forageLickDistance = 3.0;
+		public double forageLickDistance = 1.8;
 		public int forageLickIntervalTicks = 20;
 		public int forageLicksPerVisit = 4;
 		public int forageVisitCooldownTicks = 600;
-		public double forageSnowClearDistance = 6.0;
+		public int forageSeekDurationTicks = 600;
+		public int forageRelaxDurationTicks = 100;
+		public int forageSnowDigIntervalTicks = 10;
 		public int forageMaxSnowDepth = 4;
 		public int conflictCheckIntervalTicks = 40;
 		public double conflictFightChance = 0.25;
@@ -385,7 +397,9 @@ public final class JustGoatThingsConfig {
 			this.forageLickIntervalTicks = Math.max(1, this.forageLickIntervalTicks);
 			this.forageLicksPerVisit = Math.max(1, this.forageLicksPerVisit);
 			this.forageVisitCooldownTicks = Math.max(0, this.forageVisitCooldownTicks);
-			this.forageSnowClearDistance = Math.max(0.0, this.forageSnowClearDistance);
+			this.forageSeekDurationTicks = Math.max(1, this.forageSeekDurationTicks);
+			this.forageRelaxDurationTicks = Math.max(0, this.forageRelaxDurationTicks);
+			this.forageSnowDigIntervalTicks = Math.max(1, this.forageSnowDigIntervalTicks);
 			this.forageMaxSnowDepth = Math.max(0, this.forageMaxSnowDepth);
 			this.conflictCheckIntervalTicks = Math.max(1, this.conflictCheckIntervalTicks);
 			this.conflictFightChance = Math.max(0.0, Math.min(1.0, this.conflictFightChance));

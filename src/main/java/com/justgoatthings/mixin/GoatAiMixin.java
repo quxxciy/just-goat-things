@@ -120,7 +120,8 @@ public abstract class GoatAiMixin {
 
 		activities.add(Activity.RAM);
 
-		if (!fighting && GoatForage.hasForageTarget(body)) {
+		if (!fighting
+			&& (GoatForage.hasForageTarget(body) || GoatForage.isSeeking(body, body.level().getGameTime()))) {
 			activities.add(GoatForage.FORAGE_ACTIVITY);
 		}
 

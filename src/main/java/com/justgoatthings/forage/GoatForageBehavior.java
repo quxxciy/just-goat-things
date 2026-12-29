@@ -10,18 +10,22 @@ import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Moves the goat to a selected salt-bearing block, clears snow above it and licks it.
- * The target itself is chosen by {@link GoatForage} on a timer, so this behavior does not scan the world.
+ * Foraging is the main occupation of a wild goat: it searches for salt-bearing blocks, walks to them,
+ * digs snow from directly above the block while looking down, and licks the block from a short distance.
+ * When no block is in range it performs a slow search stroll instead of idling.
  */
 public class GoatForageBehavior extends Behavior<Goat> {
 	private long nextPathCheckTick;
-	private long nextSnowClearTick;
+	private long nextSnowDigTick;
+	private long nextSearchStrollTick;
+	private long nextSearchLookTick;
 	private int pathFailures;
 	private @Nullable BlockPos lastTarget;
 
@@ -36,18 +40,20 @@ public class GoatForageBehavior extends Behavior<Goat> {
 
 	@Override
 	protected boolean checkExtraStartConditions(ServerLevel level, Goat body) {
-		return GoatForage.hasForageTarget(body);
+		return GoatForage.hasForageTarget(body) || GoatForage.isSeeking(body, level.getGameTime());
 	}
 
 	@Override
 	protected boolean canStillUse(ServerLevel level, Goat body, long timestamp) {
-		return GoatForage.hasForageTarget(body);
+		return GoatForage.hasForageTarget(body) || GoatForage.isSeeking(body, timestamp);
 	}
 
 	@Override
 	protected void start(ServerLevel level, Goat body, long timestamp) {
 		this.nextPathCheckTick = 0L;
-		this.nextSnowClearTick = 0L;
+		this.nextSnowDigTick = 0L;
+		this.nextSearchStrollTick = 0L;
+		this.nextSearchLookTick = 0L;
 		this.pathFailures = 0;
 		this.lastTarget = null;
 		GoatForage.log("MOVE start goat=" + GoatTaming.goatDesc(body)
@@ -59,13 +65,19 @@ public class GoatForageBehavior extends Behavior<Goat> {
 	protected void tick(ServerLevel level, Goat goat, long timestamp) {
 		GoatForageData data = GoatForage.data(goat);
 		BlockPos target = data.getForageBlock();
+		Brain<?> brain = goat.getBrain();
 
 		if (target == null) {
+			if (GoatForage.isSeeking(goat, timestamp)) {
+				this.tickSearchStroll(goat, brain, timestamp);
+			}
+
 			return;
 		}
 
 		if (!GoatForage.isValidTarget(level, goat, data, target, timestamp)) {
 			data.clearForage();
+			this.lastTarget = null;
 			return;
 		}
 
@@ -73,24 +85,42 @@ public class GoatForageBehavior extends Behavior<Goat> {
 			this.lastTarget = target;
 			this.pathFailures = 0;
 			this.nextPathCheckTick = timestamp;
-			this.nextSnowClearTick = timestamp;
+			this.nextSnowDigTick = timestamp;
 		}
 
-		double distanceSqr = goat.distanceToSqr(Vec3.atCenterOf(target));
-		double clearDistance = JustGoatThingsConfig.forageSnowClearDistance();
 		boolean snowAbove = GoatForage.hasSnowAbove(level, target);
 
-		if (timestamp >= this.nextSnowClearTick && distanceSqr <= clearDistance * clearDistance) {
-			this.nextSnowClearTick = timestamp + 10L;
+		if (snowAbove) {
+			BlockPos standingPos = GoatForage.snowStandingPos(level, target);
+			BlockPos topSnow = GoatForage.topSnow(level, target);
 
-			if (snowAbove) {
-				GoatForage.clearSnowAbove(level, goat, target, timestamp);
-				snowAbove = GoatForage.hasSnowAbove(level, target);
+			if (standingPos == null || topSnow == null) {
+				data.clearForage();
+				this.lastTarget = null;
+				return;
 			}
+
+			// The goat looks at the block below the snow while digging, so its head is pointed down.
+			brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(target));
+
+			if (goat.blockPosition().equals(standingPos)) {
+				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+
+				if (timestamp >= this.nextSnowDigTick) {
+					this.nextSnowDigTick = timestamp + JustGoatThingsConfig.forageSnowDigIntervalTicks();
+					GoatForage.clearSnowBlock(level, goat, topSnow, timestamp);
+				}
+
+				return;
+			}
+
+			brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(standingPos), 1.2F, 0));
+			this.checkPath(level, goat, data, target, standingPos, timestamp);
+			return;
 		}
 
-		Brain<?> brain = goat.getBrain();
 		double lickDistance = JustGoatThingsConfig.forageLickDistance();
+		double distanceSqr = goat.distanceToSqr(Vec3.atCenterOf(target));
 
 		if (distanceSqr <= lickDistance * lickDistance) {
 			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -102,41 +132,76 @@ public class GoatForageBehavior extends Behavior<Goat> {
 		BlockPos approach = GoatForage.findApproachPos(level, goat, target);
 
 		if (approach == null) {
-			GoatForage.clearSnowAbove(level, goat, target, timestamp);
 			data.cooldownBlock(target, timestamp + JustGoatThingsConfig.forageVisitCooldownTicks());
 			data.clearForage();
+			this.lastTarget = null;
 			GoatForage.log("MOVE no approach goat=" + GoatTaming.goatDesc(goat)
 				+ " target=" + target.toShortString());
 			return;
 		}
 
 		brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(target));
-		brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(approach), 1.2F, 1));
+		brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(approach), 1.2F, 0));
+		this.checkPath(level, goat, data, target, approach, timestamp);
+	}
 
-		if (timestamp >= this.nextPathCheckTick) {
-			this.nextPathCheckTick = timestamp + 20L;
+	private void tickSearchStroll(Goat goat, Brain<?> brain, long timestamp) {
+		if (timestamp >= this.nextSearchStrollTick) {
+			this.nextSearchStrollTick = timestamp + 50L + goat.getRandom().nextInt(40);
 
-			// Before the snow is cleared the goat may be walking to the top of the snow stack; do not blacklist
-			// the target just because the cells immediately around it are still snowy.
-			if (snowAbove && distanceSqr > clearDistance * clearDistance) {
-				this.pathFailures = 0;
-			} else {
-				Path path = goat.getNavigation().createPath(approach, 0);
+			if (goat.getNavigation().isDone()) {
+				Vec3 pos = DefaultRandomPos.getPos(goat, 6, 3);
 
-				if (path != null && path.canReach()) {
-					this.pathFailures = 0;
-				} else {
-					this.pathFailures++;
-
-					if (this.pathFailures >= 3) {
-						data.cooldownBlock(target, timestamp + JustGoatThingsConfig.forageVisitCooldownTicks());
-						data.clearForage();
-						GoatForage.log("MOVE unreachable goat=" + GoatTaming.goatDesc(goat)
-							+ " target=" + target.toShortString()
-							+ " approach=" + approach.toShortString());
-					}
+				if (pos != null) {
+					brain.setMemory(
+						MemoryModuleType.WALK_TARGET,
+						new WalkTarget(new BlockPosTracker(BlockPos.containing(pos)), 0.8F, 1)
+					);
 				}
 			}
+		}
+
+		if (timestamp >= this.nextSearchLookTick) {
+			this.nextSearchLookTick = timestamp + 30L + goat.getRandom().nextInt(40);
+			double dx = goat.getRandom().nextDouble() * 8.0 - 4.0;
+			double dy = goat.getRandom().nextDouble() * 3.0 - 2.0;
+			double dz = goat.getRandom().nextDouble() * 8.0 - 4.0;
+			brain.setMemory(
+				MemoryModuleType.LOOK_TARGET,
+				new BlockPosTracker(BlockPos.containing(goat.getX() + dx, goat.getY() + dy, goat.getZ() + dz))
+			);
+		}
+	}
+
+	private void checkPath(
+		ServerLevel level,
+		Goat goat,
+		GoatForageData data,
+		BlockPos target,
+		BlockPos approach,
+		long timestamp
+	) {
+		if (timestamp < this.nextPathCheckTick) {
+			return;
+		}
+
+		this.nextPathCheckTick = timestamp + 20L;
+		Path path = goat.getNavigation().createPath(approach, 0);
+
+		if (path != null && path.canReach()) {
+			this.pathFailures = 0;
+			return;
+		}
+
+		this.pathFailures++;
+
+		if (this.pathFailures >= 3) {
+			data.cooldownBlock(target, timestamp + JustGoatThingsConfig.forageVisitCooldownTicks());
+			data.clearForage();
+			this.lastTarget = null;
+			GoatForage.log("MOVE unreachable goat=" + GoatTaming.goatDesc(goat)
+				+ " target=" + target.toShortString()
+				+ " approach=" + approach.toShortString());
 		}
 	}
 

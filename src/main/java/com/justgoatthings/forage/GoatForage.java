@@ -62,6 +62,23 @@ public final class GoatForage {
 		return data(goat).isFighting();
 	}
 
+	/**
+	 * Wild and wandering tamed goats spend most of their time actively seeking salt/calcite.
+	 * A short relax window lets vanilla wandering/long jumps happen occasionally.
+	 */
+	public static boolean isSeeking(Goat goat, long now) {
+		int seek = JustGoatThingsConfig.forageSeekDurationTicks();
+		int relax = JustGoatThingsConfig.forageRelaxDurationTicks();
+
+		if (relax <= 0) {
+			return true;
+		}
+
+		long cycle = (long)seek + relax;
+		long offset = Math.floorMod((long)goat.getId() * 137L, cycle);
+		return Math.floorMod(now + offset, cycle) < seek;
+	}
+
 	public static void tick(ServerLevel level, Goat goat) {
 		GoatForageData data = data(goat);
 		long now = level.getGameTime();
@@ -243,7 +260,7 @@ public final class GoatForage {
 	 * of the snow stack first; the snow is cleared when the goat gets close.
 	 */
 	public static @Nullable BlockPos findApproachPos(ServerLevel level, Goat goat, BlockPos target) {
-		BlockPos snowTop = snowTop(level, target);
+		BlockPos snowTop = topSnow(level, target);
 
 		if (snowTop != null) {
 			BlockPos candidate = level.getBlockState(snowTop).is(Blocks.SNOW) ? snowTop : snowTop.above();
@@ -292,7 +309,7 @@ public final class GoatForage {
 		return goat.getNavigation().isStableDestination(candidate);
 	}
 
-	private static @Nullable BlockPos snowTop(ServerLevel level, BlockPos target) {
+	public static @Nullable BlockPos topSnow(ServerLevel level, BlockPos target) {
 		int maxSnowDepth = JustGoatThingsConfig.forageMaxSnowDepth();
 		BlockPos cursor = target.above();
 		BlockPos top = null;
@@ -311,41 +328,36 @@ public final class GoatForage {
 		return top;
 	}
 
+	/**
+	 * The cell where the goat must stand to dig the snow above the target from above. For a snow layer
+	 * that is the layer cell itself; for a full snow block it is the cell on top of the block.
+	 */
+	public static @Nullable BlockPos snowStandingPos(ServerLevel level, BlockPos target) {
+		BlockPos top = topSnow(level, target);
+
+		if (top == null) {
+			return null;
+		}
+
+		return level.getBlockState(top).is(Blocks.SNOW) ? top : top.above();
+	}
+
 	public static boolean hasSnowAbove(ServerLevel level, BlockPos pos) {
 		return isSnow(level.getBlockState(pos.above()));
 	}
 
 	/**
-	 * Removes consecutive snow blocks/layers above the target, never blocks that are not snow.
-	 * Drops are handled like a normal block break; no custom animation is involved.
+	 * Removes exactly one snow block/layer. The caller must make sure the goat is standing on that snow,
+	 * so digging happens under the goat rather than from a distance.
 	 */
-	public static boolean clearSnowAbove(ServerLevel level, Goat goat, BlockPos pos, long now) {
-		int maxSnowDepth = JustGoatThingsConfig.forageMaxSnowDepth();
-		BlockPos cursor = pos.above();
-		int cleared = 0;
-
-		for (int depth = 0; depth < maxSnowDepth; depth++) {
-			BlockState state = level.getBlockState(cursor);
-
-			if (state.isAir()) {
-				break;
-			}
-
-			if (!isSnow(state)) {
-				break;
-			}
-
-			if (level.destroyBlock(cursor, true, goat, 3)) {
-				cleared++;
-			}
-
-			cursor = cursor.above();
+	public static boolean clearSnowBlock(ServerLevel level, Goat goat, BlockPos snowPos, long now) {
+		if (!isSnow(level.getBlockState(snowPos))) {
+			return false;
 		}
 
-		if (cleared > 0) {
-			log("SNOW clear goat=" + GoatTaming.goatDesc(goat)
-				+ " block=" + pos.toShortString()
-				+ " removed=" + cleared
+		if (level.destroyBlock(snowPos, true, goat, 3)) {
+			log("SNOW dig goat=" + GoatTaming.goatDesc(goat)
+				+ " block=" + snowPos.toShortString()
 				+ " tick=" + now);
 			return true;
 		}
@@ -366,7 +378,6 @@ public final class GoatForage {
 		}
 
 		if (hasSnowAbove(level, pos)) {
-			clearSnowAbove(level, goat, pos, now);
 			return false;
 		}
 
