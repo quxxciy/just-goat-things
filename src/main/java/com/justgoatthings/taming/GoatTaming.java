@@ -1,0 +1,749 @@
+package com.justgoatthings.taming;
+
+import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.block.RockSaltBlock;
+import com.justgoatthings.block.RockSaltBlockEntity;
+import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.registry.ModBlocks;
+import com.justgoatthings.registry.ModItems;
+import com.justgoatthings.registry.ModTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+public final class GoatTaming {
+	public static final Activity TAMING_ACTIVITY = new Activity("justgoatthings:taming");
+	public static final double ACTIVE_TAMING_SCAN_RADIUS = 64.0;
+	private static final double LICK_DISTANCE_SQR = 6.25;
+
+	private GoatTaming() {
+	}
+
+	public static GoatTamingData data(Goat goat) {
+		return ((GoatTamingAccess)(Object)goat).jgt$getTamingData();
+	}
+
+	public static boolean isTamingActive(Goat goat) {
+		GoatTamingData data = data(goat);
+		return !data.isTamed() && data.getTamingState() != GoatTamingData.STATE_NONE;
+	}
+
+	public static boolean isSalt(ItemStack stack) {
+		return stack.is(ModTags.SALT_DUSTS) || stack.is(ModItems.ROCK_SALT);
+	}
+
+	public static boolean holdsSalt(Player player) {
+		return isSalt(player.getMainHandItem()) || isSalt(player.getOffhandItem());
+	}
+
+	public static boolean isProtected(Player player) {
+		return player.isShiftKeyDown() && holdsSalt(player);
+	}
+
+	public static boolean isOwnerHit(Goat goat, DamageSource source) {
+		GoatTamingData data = data(goat);
+
+		if (!data.isTamed() || data.getOwner() == null) {
+			return false;
+		}
+
+		var attacker = source.getEntity();
+		return attacker != null && data.getOwner().equals(attacker.getUUID());
+	}
+
+	static void log(String message) {
+		JustGoatThings.LOGGER.info("[taming] {}", message);
+	}
+
+	static String goatDesc(Goat goat) {
+		return "goat#" + goat.getId() + "/" + goat.getUUID();
+	}
+
+	static String playerDesc(@Nullable Player player) {
+		if (player == null) {
+			return "null";
+		}
+
+		return player.getName().getString()
+			+ "(creative=" + player.isCreative()
+			+ ",shift=" + player.isShiftKeyDown()
+			+ ",salt=" + holdsSalt(player)
+			+ ")";
+	}
+
+	static String fmt(double value) {
+		return String.format(Locale.ROOT, "%.2f", value);
+	}
+
+	public static void tick(ServerLevel level, Goat goat) {
+		GoatTamingData data = data(goat);
+
+		if (data.isTamed()) {
+			if (data.getTamingState() != GoatTamingData.STATE_NONE) {
+				log("TAMED cleanup goat=" + goatDesc(goat) + " staleState=" + data.getTamingState());
+				data.clearActiveTaming();
+			}
+
+			return;
+		}
+
+		long now = level.getGameTime();
+
+		switch (data.getTamingState()) {
+			case GoatTamingData.STATE_NONE -> {
+				if (now < data.getOffendedUntil()) {
+					return;
+				}
+
+				if (now % 5L != Math.floorMod(goat.getId(), 5)) {
+					return;
+				}
+
+				tryStartTaming(level, goat, data, now);
+			}
+			case GoatTamingData.STATE_INTERESTED -> tickInterested(level, goat, data, now);
+			case GoatTamingData.STATE_LICKING -> tickLicking(level, goat, data, now);
+			case GoatTamingData.STATE_OFFENDED -> {
+				if (now >= data.getOffendedUntil()) {
+					log("OFFENDED end goat=" + goatDesc(goat) + " now=" + now);
+					data.clearActiveTaming();
+				}
+			}
+			default -> {
+				log("CLEAR invalid state goat=" + goatDesc(goat) + " state=" + data.getTamingState());
+				data.clearActiveTaming();
+			}
+		}
+	}
+
+	public static void onSaltBlockPlaced(ServerLevel level, Player player, BlockPos pos, BlockState state) {
+		if (!state.is(ModBlocks.ROCK_SALT)) {
+			return;
+		}
+
+		if (state.getValue(RockSaltBlock.TAMING_USED)) {
+			log("PLACE ignored used block pos=" + pos.toShortString() + " player=" + playerDesc(player) + " state=" + state);
+			return;
+		}
+
+		double radius = JustGoatThingsConfig.tamingBlockPlaceRadius();
+		Vec3 center = Vec3.atCenterOf(pos);
+		List<Goat> goats = level.getEntitiesOfClass(
+			Goat.class,
+			new AABB(pos).inflate(radius),
+			goat -> {
+				GoatTamingData data = data(goat);
+				return data.getTamingState() == GoatTamingData.STATE_INTERESTED
+					&& goat.distanceToSqr(center) <= radius * radius;
+			}
+		);
+		log("PLACE salt pos=" + pos.toShortString()
+			+ " player=" + playerDesc(player)
+			+ " state=" + state
+			+ " radius=" + fmt(radius)
+			+ " interested=" + goats.size());
+
+		for (Goat goat : goats) {
+			GoatTamingData data = data(goat);
+			log("PLACE candidate goat=" + goatDesc(goat)
+				+ " state=" + data.getTamingState()
+				+ " target=" + data.getTamingPlayer()
+				+ " dist=" + fmt(Math.sqrt(goat.distanceToSqr(center)))
+				+ " deadline=" + data.getTamingDeadline());
+		}
+
+		if (goats.isEmpty()) {
+			log("PLACE no interested goats within radius");
+			return;
+		}
+
+		Goat chosen = null;
+		double bestDistance = Double.MAX_VALUE;
+
+		for (Goat goat : goats) {
+			GoatTamingData data = data(goat);
+			if (player.getUUID().equals(data.getTamingPlayer())) {
+				double distance = goat.distanceToSqr(center);
+				if (distance < bestDistance) {
+					bestDistance = distance;
+					chosen = goat;
+				}
+			}
+		}
+
+		long now = level.getGameTime();
+
+		for (Goat goat : goats) {
+			if (goat == chosen) {
+				continue;
+			}
+
+			GoatTamingData data = data(goat);
+			boolean targetsPlacer = player.getUUID().equals(data.getTamingPlayer());
+			fail(
+				level,
+				goat,
+				data,
+				getTargetPlayer(level, data),
+				now,
+				targetsPlacer ? "another goat chosen for this player" : "another player placed salt block"
+			);
+		}
+
+		if (chosen == null) {
+			log("PLACE no interested goat targets placer; licking not started");
+			return;
+		}
+
+		GoatTamingData data = data(chosen);
+
+		if (level.getBlockEntity(pos) instanceof RockSaltBlockEntity rockSalt) {
+			UUID session = UUID.randomUUID();
+			rockSalt.setTamingSessionId(session);
+			data.startLicking(pos, session, now + JustGoatThingsConfig.lickIntervalTicks());
+			log("LICKING start goat=" + goatDesc(chosen)
+				+ " player=" + playerDesc(player)
+				+ " block=" + pos.toShortString()
+				+ " session=" + session
+				+ " tick=" + now);
+		} else {
+			fail(level, chosen, data, getTargetPlayer(level, data), now, "block entity missing on placement");
+		}
+	}
+
+	public static void save(Goat goat, ValueOutput output) {
+		GoatTamingData data = data(goat);
+		ValueOutput section = output.child("JustGoatThings");
+		section.putBoolean("Tamed", data.isTamed());
+
+		if (data.getOwner() != null) {
+			section.putString("Owner", data.getOwner().toString());
+		}
+
+		section.putInt("TamingState", data.getTamingState());
+
+		if (data.getTamingPlayer() != null) {
+			section.putString("TamingPlayer", data.getTamingPlayer().toString());
+		}
+
+		if (data.getTamingBlockPos() != null) {
+			section.putLong("TamingBlockPos", data.getTamingBlockPos().asLong());
+		}
+
+		if (data.getTamingBlockSession() != null) {
+			section.putString("TamingBlockSession", data.getTamingBlockSession().toString());
+		}
+
+		section.putLong("TamingDeadline", data.getTamingDeadline());
+		section.putInt("LickCount", data.getLickCount());
+		section.putLong("NextLickTick", data.getNextLickTick());
+		section.putLong("OffendedUntil", data.getOffendedUntil());
+	}
+
+	public static void load(Goat goat, ValueInput input) {
+		GoatTamingData data = data(goat);
+		data.clearActiveTaming();
+		data.setTamed(false);
+		data.setOwner(null);
+
+		ValueInput section = input.childOrEmpty("JustGoatThings");
+		data.setTamed(section.getBooleanOr("Tamed", false));
+		data.setOwner(readUuid(section, "Owner"));
+
+		int state = section.getIntOr("TamingState", GoatTamingData.STATE_NONE);
+		data.setTamingState(state >= GoatTamingData.STATE_NONE && state <= GoatTamingData.STATE_OFFENDED
+			? state
+			: GoatTamingData.STATE_NONE);
+		data.setTamingPlayer(readUuid(section, "TamingPlayer"));
+		data.setTamingBlockPos(section.getLong("TamingBlockPos").map(BlockPos::of).orElse(null));
+		data.setTamingBlockSession(readUuid(section, "TamingBlockSession"));
+		data.setTamingDeadline(section.getLongOr("TamingDeadline", 0L));
+		data.setLickCount(section.getIntOr("LickCount", 0));
+		data.setNextLickTick(section.getLongOr("NextLickTick", 0L));
+		data.setOffendedUntil(section.getLongOr("OffendedUntil", 0L));
+
+		if (data.isTamed()) {
+			goat.setPersistenceRequired();
+			normalizeTamedBrain(goat);
+		}
+	}
+
+	private static void tryStartTaming(ServerLevel level, Goat goat, GoatTamingData data, long now) {
+		double radius = JustGoatThingsConfig.tamingInterestRadius();
+		List<Player> players = level.getEntitiesOfClass(
+			Player.class,
+			goat.getBoundingBox().inflate(radius),
+			player -> isValidTamer(player, goat, radius, level)
+		);
+
+		if (players.isEmpty()) {
+			return;
+		}
+
+		Player target = null;
+		double bestDistance = Double.MAX_VALUE;
+
+		for (Player player : players) {
+			double distance = goat.distanceToSqr(player);
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				target = player;
+			}
+		}
+
+		if (target == null) {
+			return;
+		}
+
+		if (hasActiveGoatFor(level, target, goat)) {
+			return;
+		}
+
+		if (!isNearestEligibleGoat(level, goat, target, radius, now)) {
+			return;
+		}
+
+		long deadline = now + JustGoatThingsConfig.tamingWindowTicks();
+		data.startTaming(target.getUUID(), deadline);
+		log("INTEREST start goat=" + goatDesc(goat)
+			+ " player=" + playerDesc(target)
+			+ " dist=" + fmt(Math.sqrt(bestDistance))
+			+ " window=" + JustGoatThingsConfig.tamingWindowTicks()
+			+ " deadline=" + deadline
+			+ " tick=" + now);
+	}
+
+	private static void tickInterested(ServerLevel level, Goat goat, GoatTamingData data, long now) {
+		Player player = getTargetPlayer(level, data);
+
+		if (player == null) {
+			fail(level, goat, data, null, now, "target player offline/removed (taming1)");
+			return;
+		}
+
+		if (!isUsableTarget(player, level)) {
+			fail(level, goat, data, player, now, "target player unavailable (dead/spectator/other dimension) (taming1)");
+			return;
+		}
+
+		if (!player.isShiftKeyDown()) {
+			fail(level, goat, data, player, now, "player stopped sneaking (taming1)");
+			return;
+		}
+
+		if (!holdsSalt(player)) {
+			fail(level, goat, data, player, now, "player no longer holds salt (taming1)");
+			return;
+		}
+
+		if (now >= data.getTamingDeadline()) {
+			fail(level, goat, data, player, now, "timeout waiting for salt block (taming1)");
+		}
+	}
+
+	private static void tickLicking(ServerLevel level, Goat goat, GoatTamingData data, long now) {
+		Player player = getTargetPlayer(level, data);
+
+		if (player == null) {
+			fail(level, goat, data, null, now, "target player offline/removed (taming2)");
+			return;
+		}
+
+		if (!isUsableTarget(player, level)) {
+			fail(level, goat, data, player, now, "target player unavailable (dead/spectator/other dimension) (taming2)");
+			return;
+		}
+
+		if (!player.isShiftKeyDown()) {
+			fail(level, goat, data, player, now, "player stopped sneaking while licking");
+			return;
+		}
+
+		BlockPos blockPos = data.getTamingBlockPos();
+
+		if (blockPos == null) {
+			fail(level, goat, data, player, now, "block position missing");
+			return;
+		}
+
+		if (!level.isLoaded(blockPos)) {
+			fail(level, goat, data, player, now, "block chunk not loaded");
+			return;
+		}
+
+		BlockState state = level.getBlockState(blockPos);
+
+		if (!state.is(ModBlocks.ROCK_SALT)) {
+			fail(level, goat, data, player, now, "block is no longer rock_salt");
+			return;
+		}
+
+		if (!(level.getBlockEntity(blockPos) instanceof RockSaltBlockEntity rockSalt)) {
+			fail(level, goat, data, player, now, "block entity missing");
+			return;
+		}
+
+		UUID session = data.getTamingBlockSession();
+
+		if (session == null) {
+			fail(level, goat, data, player, now, "block session missing on goat");
+			return;
+		}
+
+		if (!session.equals(rockSalt.getTamingSessionId())) {
+			fail(level, goat, data, player, now, "block session mismatch (block broken/replaced)");
+			return;
+		}
+
+		if (state.getValue(RockSaltBlock.TAMING_USED)) {
+			fail(level, goat, data, player, now, "block already marked taming_used");
+			return;
+		}
+
+		if (state.getValue(RockSaltBlock.STAGE) <= 0) {
+			fail(level, goat, data, player, now, "block became stone before second lick");
+			return;
+		}
+
+		double distanceSqr = goat.distanceToSqr(Vec3.atCenterOf(blockPos));
+
+		if (now >= data.getNextLickTick() && distanceSqr <= LICK_DISTANCE_SQR) {
+			performLick(level, goat, data, player, blockPos, state, now);
+		} else if (now % 20L == 0L && distanceSqr > LICK_DISTANCE_SQR) {
+			log("LICKING wait goat=" + goatDesc(goat)
+				+ " block=" + blockPos.toShortString()
+				+ " dist=" + fmt(Math.sqrt(distanceSqr))
+				+ " licks=" + data.getLickCount()
+				+ " nextLick=" + data.getNextLickTick()
+				+ " tick=" + now);
+		}
+	}
+
+	private static void performLick(
+		ServerLevel level,
+		Goat goat,
+		GoatTamingData data,
+		Player player,
+		BlockPos blockPos,
+		BlockState state,
+		long now
+	) {
+		int stage = state.getValue(RockSaltBlock.STAGE);
+		int nextLick = data.getLickCount() + 1;
+		int nextStage = stage - 1;
+		boolean success = nextLick >= 2;
+
+		if (!success && nextStage <= 0) {
+			log("LICK first lick turns block to stone: goat=" + goatDesc(goat)
+				+ " block=" + blockPos.toShortString()
+				+ " stage=" + stage + "->0 licks=" + nextLick + " (failure)");
+			level.setBlock(blockPos, state.setValue(RockSaltBlock.STAGE, 0), 3);
+			playLickSound(level, blockPos);
+
+			if (level.getBlockEntity(blockPos) instanceof RockSaltBlockEntity rockSalt) {
+				rockSalt.setTamingSessionId(null);
+				rockSalt.startStoneTimer(now);
+			}
+
+			fail(level, goat, data, player, now, "block became stone on first lick");
+			return;
+		}
+
+		BlockState nextState = state.setValue(RockSaltBlock.STAGE, Math.max(0, nextStage));
+
+		if (success) {
+			nextState = nextState.setValue(RockSaltBlock.TAMING_USED, true);
+		}
+
+		level.setBlock(blockPos, nextState, 3);
+		playLickSound(level, blockPos);
+
+		if (success) {
+			if (level.getBlockEntity(blockPos) instanceof RockSaltBlockEntity rockSalt) {
+				rockSalt.setTamingSessionId(null);
+
+				if (nextState.getValue(RockSaltBlock.STAGE) == 0) {
+					rockSalt.startStoneTimer(now);
+				} else {
+					rockSalt.clearStoneTimer();
+				}
+			}
+
+			log("LICK success goat=" + goatDesc(goat)
+				+ " player=" + playerDesc(player)
+				+ " block=" + blockPos.toShortString()
+				+ " stage=" + stage + "->" + nextStage
+				+ " licks=" + nextLick
+				+ " used=true");
+			data.setLickCount(nextLick);
+			data.setNextLickTick(now + JustGoatThingsConfig.lickIntervalTicks());
+			data.markTamed(player.getUUID());
+			goat.setPersistenceRequired();
+			spawnTamingHearts(level, goat);
+			normalizeTamedBrain(goat);
+			log("TAMED goat=" + goatDesc(goat) + " owner=" + player.getUUID() + " player=" + playerDesc(player));
+		} else {
+			// Keep the block session alive: this was only the first of two licks.
+			data.setLickCount(nextLick);
+			data.setNextLickTick(now + JustGoatThingsConfig.lickIntervalTicks());
+			log("LICK intermediate goat=" + goatDesc(goat)
+				+ " block=" + blockPos.toShortString()
+				+ " stage=" + stage + "->" + nextStage
+				+ " licks=" + nextLick
+				+ " nextLick=" + data.getNextLickTick()
+				+ " session=" + data.getTamingBlockSession());
+		}
+	}
+
+	private static void fail(ServerLevel level, Goat goat, GoatTamingData data, @Nullable Player target, long now, String reason) {
+		BlockPos blockPos = data.getTamingBlockPos();
+		String blockInfo = "none";
+
+		if (blockPos != null) {
+			if (level.isLoaded(blockPos)) {
+				blockInfo = blockPos.toShortString() + " " + level.getBlockState(blockPos);
+			} else {
+				blockInfo = blockPos.toShortString() + " (not loaded)";
+			}
+		}
+
+		log("FAIL reason=\"" + reason + "\""
+			+ " goat=" + goatDesc(goat)
+			+ " state=" + data.getTamingState()
+			+ " target=" + playerDesc(target)
+			+ " targetDist=" + (target == null ? "n/a" : fmt(Math.sqrt(goat.distanceToSqr(target))))
+			+ " block=" + blockInfo
+			+ " session=" + data.getTamingBlockSession()
+			+ " licks=" + data.getLickCount()
+			+ " deadline=" + data.getTamingDeadline()
+			+ " now=" + now);
+
+		clearBlockSession(level, data);
+
+		if (target != null && isUsableTarget(target, level)) {
+			double radius = JustGoatThingsConfig.offendedButtRadius();
+			double distanceSqr = goat.distanceToSqr(target);
+
+			if (radius > 0.0 && distanceSqr <= radius * radius) {
+				log("FAIL butt goat=" + goatDesc(goat)
+					+ " target=" + playerDesc(target)
+					+ " dist=" + fmt(Math.sqrt(distanceSqr))
+					+ " radius=" + fmt(radius));
+				butt(level, goat, target);
+			} else {
+				log("FAIL no butt: target too far goat=" + goatDesc(goat)
+					+ " dist=" + fmt(Math.sqrt(distanceSqr))
+					+ " radius=" + fmt(radius));
+			}
+		} else if (target != null) {
+			log("FAIL no butt: target unusable goat=" + goatDesc(goat) + " target=" + playerDesc(target));
+		} else {
+			log("FAIL no butt: target null goat=" + goatDesc(goat));
+		}
+
+		data.startOffended(now + JustGoatThingsConfig.offendedDurationTicks());
+		log("OFFENDED start goat=" + goatDesc(goat)
+			+ " until=" + data.getOffendedUntil()
+			+ " target=" + data.getTamingPlayer()
+			+ " now=" + now);
+	}
+
+	private static void butt(ServerLevel level, Goat goat, Player target) {
+		float damage = (float)goat.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		float healthBefore = target.getHealth();
+		DamageSource hurtSource = level.damageSources().noAggroMobAttack(goat);
+		boolean hurt = target.hurtServer(level, hurtSource, damage);
+
+		if (hurt) {
+			EnchantmentHelper.doPostAttackEffects(level, target, hurtSource);
+		}
+
+		DamageSource knockbackSource = level.damageSources().mobAttack(goat);
+		float blocked = target.applyItemBlocking(level, knockbackSource, damage);
+		float factor = blocked > 0.0F ? 0.5F : 1.0F;
+		Vec3 direction = goat.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
+
+		if (direction.lengthSqr() < 1.0E-4) {
+			direction = goat.getLookAngle().multiply(1.0, 0.0, 1.0);
+		}
+
+		double strength = 0.0;
+
+		if (direction.lengthSqr() > 1.0E-4) {
+			direction = direction.normalize();
+			float force = goat.isBaby() ? 1.0F : 2.5F;
+			strength = factor * force;
+			target.knockback(strength, direction.x, direction.z, knockbackSource, damage);
+		}
+
+		level.playSound(null, goat, SoundEvents.GOAT_RAM_IMPACT, SoundSource.NEUTRAL, 1.0F, 1.0F);
+		log("BUTT result goat=" + goatDesc(goat)
+			+ " target=" + playerDesc(target)
+			+ " dist=" + fmt(Math.sqrt(goat.distanceToSqr(target)))
+			+ " hurt=" + hurt
+			+ " healthBefore=" + fmt(healthBefore)
+			+ " healthAfter=" + fmt(target.getHealth())
+			+ " blocked=" + fmt(blocked)
+			+ " knockback=" + fmt(strength));
+	}
+
+	private static void clearBlockSession(ServerLevel level, GoatTamingData data) {
+		BlockPos blockPos = data.getTamingBlockPos();
+		UUID session = data.getTamingBlockSession();
+
+		if (blockPos == null || session == null || !level.isLoaded(blockPos)) {
+			return;
+		}
+
+		if (level.getBlockEntity(blockPos) instanceof RockSaltBlockEntity rockSalt
+			&& session.equals(rockSalt.getTamingSessionId())) {
+			rockSalt.setTamingSessionId(null);
+		}
+	}
+
+	private static boolean hasActiveGoatFor(ServerLevel level, Player player, Goat current) {
+		List<Goat> goats = level.getEntitiesOfClass(
+			Goat.class,
+			player.getBoundingBox().inflate(ACTIVE_TAMING_SCAN_RADIUS),
+			goat -> goat != current && isActivelyTamingWith(goat, player)
+		);
+		return !goats.isEmpty();
+	}
+
+	private static boolean isActivelyTamingWith(Goat goat, Player player) {
+		GoatTamingData data = data(goat);
+		int state = data.getTamingState();
+		return (state == GoatTamingData.STATE_INTERESTED || state == GoatTamingData.STATE_LICKING)
+			&& player.getUUID().equals(data.getTamingPlayer());
+	}
+
+	private static boolean isNearestEligibleGoat(
+		ServerLevel level,
+		Goat current,
+		Player player,
+		double radius,
+		long now
+	) {
+		List<Goat> goats = level.getEntitiesOfClass(
+			Goat.class,
+			player.getBoundingBox().inflate(radius),
+			goat -> isEligibleWildGoat(goat, now) && goat.distanceToSqr(player) <= radius * radius
+		);
+
+		Goat nearest = null;
+		double bestDistance = Double.MAX_VALUE;
+
+		for (Goat goat : goats) {
+			double distance = goat.distanceToSqr(player);
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				nearest = goat;
+			}
+		}
+
+		return nearest == current;
+	}
+
+	private static boolean isEligibleWildGoat(Goat goat, long now) {
+		GoatTamingData data = data(goat);
+		return !data.isTamed()
+			&& data.getTamingState() == GoatTamingData.STATE_NONE
+			&& now >= data.getOffendedUntil();
+	}
+
+	private static boolean isValidTamer(Player player, Goat goat, double radius, ServerLevel level) {
+		return isUsableTarget(player, level)
+			&& isProtected(player)
+			&& goat.distanceToSqr(player) <= radius * radius;
+	}
+
+	private static boolean isUsableTarget(Player player, @Nullable ServerLevel level) {
+		return level != null
+			&& player.level() == level
+			&& player.isAlive()
+			&& !player.isRemoved()
+			&& !player.isSpectator();
+	}
+
+	private static @Nullable Player getTargetPlayer(ServerLevel level, GoatTamingData data) {
+		UUID uuid = data.getTamingPlayer();
+		if (uuid == null) {
+			return null;
+		}
+
+		Player player = level.getServer().getPlayerList().getPlayer(uuid);
+		if (player == null || player.level() != level) {
+			return null;
+		}
+
+		return player;
+	}
+
+	private static @Nullable UUID readUuid(ValueInput input, String key) {
+		return input.getString(key)
+			.map(value -> {
+				try {
+					return UUID.fromString(value);
+				} catch (IllegalArgumentException e) {
+					return null;
+				}
+			})
+			.orElse(null);
+	}
+
+	private static void playLickSound(ServerLevel level, BlockPos pos) {
+		level.playSound(null, pos, SoundEvents.GOAT_EAT, SoundSource.NEUTRAL, 1.0F, 1.0F);
+	}
+
+	private static void spawnTamingHearts(ServerLevel level, Goat goat) {
+		Vec3 center = goat.getBoundingBox().getCenter();
+		level.sendParticles(
+			ParticleTypes.HEART,
+			center.x,
+			center.y + 0.3,
+			center.z,
+			7,
+			0.4,
+			0.4,
+			0.4,
+			0.02
+		);
+	}
+
+	private static void normalizeTamedBrain(Goat goat) {
+		var brain = goat.getBrain();
+		String before = String.valueOf(brain.getActiveActivities());
+		brain.eraseMemory(MemoryModuleType.TEMPTING_PLAYER);
+		brain.eraseMemory(MemoryModuleType.BREED_TARGET);
+		brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+		brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
+		brain.setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, 600);
+		brain.setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, 600);
+		brain.useDefaultActivity();
+		log("TAMED brain reset goat=" + goatDesc(goat)
+			+ " before=" + before
+			+ " after=" + brain.getActiveActivities()
+			+ " ramCooldown=" + brain.hasMemoryValue(MemoryModuleType.RAM_COOLDOWN_TICKS)
+			+ " longJumpCooldown=" + brain.hasMemoryValue(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS));
+	}
+}

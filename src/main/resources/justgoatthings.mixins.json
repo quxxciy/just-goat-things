@@ -1,9 +1,12 @@
 {
 	"required": true,
-	"package": "quxxciy.justgoatthings.mixin",
+	"package": "com.justgoatthings.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"ExampleMixin"
+		"GoatAiMixin",
+		"GoatMixin",
+		"HurtBySensorMixin",
+		"TargetingConditionsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

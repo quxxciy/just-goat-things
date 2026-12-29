@@ -3,31 +3,24 @@
 	"id": "justgoatthings",
 	"version": "${version}",
 	"name": "Just Goat Things",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "Mountain goats, rock salt and a careful taming ritual.",
 	"authors": [
-		"Me!"
+		"Just Goat Things"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
+	"contact": {},
 	"license": "CC0-1.0",
 	"icon": "assets/justgoatthings/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"quxxciy.justgoatthings.JustGoatThings"
+			"com.justgoatthings.JustGoatThings"
 		],
 		"client": [
-			"quxxciy.justgoatthings.client.JustGoatThingsClient"
+			"com.justgoatthings.client.JustGoatThingsClient"
 		]
 	},
 	"mixins": [
-		"justgoatthings.mixins.json",
-		{
-			"config": "justgoatthings.client.mixins.json",
-			"environment": "client"
-		}
+		"justgoatthings.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "justgoatthings:block/rock_salt_stage_2"
+  }
+}

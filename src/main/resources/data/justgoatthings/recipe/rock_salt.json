@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "#c:dusts/salt",
+    "#c:dusts/salt",
+    "#c:dusts/salt",
+    "#c:dusts/salt",
+    "minecraft:stone",
+    "minecraft:stone",
+    "minecraft:stone",
+    "minecraft:stone"
+  ],
+  "result": {
+    "id": "justgoatthings:rock_salt"
+  }
+}
