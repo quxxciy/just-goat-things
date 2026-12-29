@@ -1,5 +1,6 @@
 package com.justgoatthings.taming;
 
+import com.justgoatthings.GoatHealing;
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
@@ -743,6 +744,7 @@ public final class GoatTaming {
 		BlockState state,
 		long now
 	) {
+		GoatHealing.tryHealFromLick(level, goat);
 		int stage = state.getValue(RockSaltBlock.STAGE);
 		int nextLick = data.getLickCount() + 1;
 		int nextStage = stage - 1;

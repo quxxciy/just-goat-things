@@ -233,6 +233,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public double forageCenterSpeed = 0.6;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double lickHealChance = 0.5;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double healAmount = 1.0;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int climbBurstIntervalTicks = 10;
 
@@ -363,6 +371,8 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.forageVeinCooldownTicks = Math.max(0, this.forageVeinCooldownTicks);
 		this.forageCenterTolerance = Math.max(0.01, Math.min(0.45, this.forageCenterTolerance));
 		this.forageCenterSpeed = Math.max(0.1, Math.min(2.0, this.forageCenterSpeed));
+		this.lickHealChance = Math.max(0.0, Math.min(1.0, this.lickHealChance));
+		this.healAmount = Math.max(0.0, Math.min(20.0, this.healAmount));
 		this.climbBurstIntervalTicks = Math.max(1, this.climbBurstIntervalTicks);
 		this.climbMaxJumpBlocks = Math.max(1, Math.min(8, this.climbMaxJumpBlocks));
 		this.climbSearchRadius = Math.max(1, Math.min(32, this.climbSearchRadius));
@@ -554,6 +564,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double forageCenterSpeed() {
 		return config().forageCenterSpeed;
+	}
+
+	public static double lickHealChance() {
+		return config().lickHealChance;
+	}
+
+	public static double healAmount() {
+		return config().healAmount;
 	}
 
 	public static int climbBurstIntervalTicks() {

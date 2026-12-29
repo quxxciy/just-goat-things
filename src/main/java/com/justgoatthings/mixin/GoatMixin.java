@@ -1,5 +1,6 @@
 package com.justgoatthings.mixin;
 
+import com.justgoatthings.GoatHealing;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.climb.GoatClimbAccess;
 import com.justgoatthings.climb.GoatClimbData;
@@ -128,10 +129,11 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		// and never stops the vanilla ram.
 		if (stack.is(ModItems.SALTED_WHEAT) && GoatTaming.isTamed(goat)) {
 			if (goat.isBaby()) {
-				if (!goat.level().isClientSide()) {
+				if (goat.level() instanceof ServerLevel serverLevel) {
 					stack.consume(1, player);
 					goat.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(-goat.getAge()), true);
 					this.playEatingSound();
+					GoatHealing.heal(serverLevel, goat, "salted_wheat");
 				}
 
 				cir.setReturnValue(InteractionResult.SUCCESS);
@@ -139,9 +141,22 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 			}
 
 			if (goat.canFallInLove()) {
-				if (player instanceof ServerPlayer serverPlayer) {
+				if (player instanceof ServerPlayer serverPlayer && goat.level() instanceof ServerLevel serverLevel) {
 					stack.consume(1, player);
 					goat.setInLove(serverPlayer);
+					this.playEatingSound();
+					GoatHealing.heal(serverLevel, goat, "salted_wheat");
+				}
+
+				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+				return;
+			}
+
+			// A tamed goat can also be fed salted wheat just to heal, like feeding a dog steak.
+			if (goat.getHealth() < goat.getMaxHealth()) {
+				if (goat.level() instanceof ServerLevel serverLevel) {
+					stack.consume(1, player);
+					GoatHealing.heal(serverLevel, goat, "salted_wheat");
 					this.playEatingSound();
 				}
 

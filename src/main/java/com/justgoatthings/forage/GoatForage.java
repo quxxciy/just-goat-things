@@ -1,5 +1,6 @@
 package com.justgoatthings.forage;
 
+import com.justgoatthings.GoatHealing;
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
@@ -484,6 +485,7 @@ public final class GoatForage {
 		playLickSound(level, pos, goat);
 		data.setNextForageLickTick(now + JustGoatThingsConfig.forageLickIntervalTicks());
 		data.incrementForageLicksThisVisit();
+		GoatHealing.tryHealFromLick(level, goat);
 
 		int lickLimit = data.getForageVisitLickLimit();
 
