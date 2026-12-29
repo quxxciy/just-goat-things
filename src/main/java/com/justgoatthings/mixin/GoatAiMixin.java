@@ -1,5 +1,8 @@
 package com.justgoatthings.mixin;
 
+import com.justgoatthings.forage.GoatFightBehavior;
+import com.justgoatthings.forage.GoatForage;
+import com.justgoatthings.forage.GoatForageBehavior;
 import com.justgoatthings.taming.GoatFollowOwnerBehavior;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingBehavior;
@@ -62,6 +65,16 @@ public abstract class GoatAiMixin {
 			0,
 			ImmutableList.of(new TamedGoatMakeLove(), new GoatFollowOwnerBehavior())
 		));
+		modified.add(ActivityData.create(
+			GoatForage.FORAGE_ACTIVITY,
+			0,
+			ImmutableList.of(new GoatForageBehavior())
+		));
+		modified.add(ActivityData.create(
+			GoatForage.FIGHT_ACTIVITY,
+			0,
+			ImmutableList.of(new GoatFightBehavior())
+		));
 		cir.setReturnValue(modified);
 	}
 
@@ -83,12 +96,36 @@ public abstract class GoatAiMixin {
 			List<Activity> activities = switch (tamedState) {
 				case GoatTamingData.TAMED_STATE_FOLLOW_PUSH -> List.of(GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE);
 				case GoatTamingData.TAMED_STATE_WANDER, GoatTamingData.TAMED_STATE_CLIMB_WANDER ->
-					List.of(Activity.RAM, Activity.LONG_JUMP, Activity.IDLE);
+					jgt$wanderActivities(body);
 				default -> List.of(Activity.RAM, GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE);
 			};
 			// WANDER behaves like a normal goat. FOLLOW_PUSH has no ram/long-jump activity on purpose.
 			body.getBrain().setActiveActivityToFirstValid(activities);
 			ci.cancel();
+			return;
 		}
+
+		// Wild goat, not taming. Stage 3 adds optional fight/forage activities to the vanilla wandering order.
+		body.getBrain().setActiveActivityToFirstValid(jgt$wanderActivities(body));
+		ci.cancel();
+	}
+
+	private static List<Activity> jgt$wanderActivities(Goat body) {
+		List<Activity> activities = new ArrayList<>(5);
+		boolean fighting = GoatForage.isFighting(body);
+
+		if (fighting) {
+			activities.add(GoatForage.FIGHT_ACTIVITY);
+		}
+
+		activities.add(Activity.RAM);
+
+		if (!fighting && GoatForage.hasForageTarget(body)) {
+			activities.add(GoatForage.FORAGE_ACTIVITY);
+		}
+
+		activities.add(Activity.LONG_JUMP);
+		activities.add(Activity.IDLE);
+		return activities;
 	}
 }

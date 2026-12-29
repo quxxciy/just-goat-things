@@ -1,5 +1,8 @@
 package com.justgoatthings.mixin;
 
+import com.justgoatthings.forage.GoatForage;
+import com.justgoatthings.forage.GoatForageAccess;
+import com.justgoatthings.forage.GoatForageData;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingAccess;
@@ -28,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -43,6 +46,9 @@ public abstract class GoatMixin implements GoatTamingAccess {
 	@Unique
 	private GoatTamingData jgt$tamingData;
 
+	@Unique
+	private GoatForageData jgt$forageData;
+
 	@Override
 	public GoatTamingData jgt$getTamingData() {
 		if (this.jgt$tamingData == null) {
@@ -50,6 +56,15 @@ public abstract class GoatMixin implements GoatTamingAccess {
 		}
 
 		return this.jgt$tamingData;
+	}
+
+	@Override
+	public GoatForageData jgt$getForageData() {
+		if (this.jgt$forageData == null) {
+			this.jgt$forageData = new GoatForageData();
+		}
+
+		return this.jgt$forageData;
 	}
 
 	@Inject(method = "isFood", at = @At("HEAD"), cancellable = true)
@@ -136,6 +151,7 @@ public abstract class GoatMixin implements GoatTamingAccess {
 	@Inject(method = "customServerAiStep", at = @At("TAIL"))
 	private void jgt$tickTaming(ServerLevel level, CallbackInfo ci) {
 		GoatTaming.tick(level, (Goat)(Object)this);
+		GoatForage.tick(level, (Goat)(Object)this);
 	}
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))

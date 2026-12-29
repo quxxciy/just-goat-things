@@ -14,6 +14,10 @@ public final class ModWorldgen {
 		Registries.PLACED_FEATURE,
 		JustGoatThings.id("calcite_ore")
 	);
+	private static final ResourceKey<PlacedFeature> ROCK_SALT_ORE = ResourceKey.create(
+		Registries.PLACED_FEATURE,
+		JustGoatThings.id("rock_salt_ore")
+	);
 
 	private ModWorldgen() {
 	}
@@ -23,6 +27,11 @@ public final class ModWorldgen {
 			BiomeSelectors.includeByKey(Biomes.FROZEN_PEAKS, Biomes.JAGGED_PEAKS, Biomes.SNOWY_SLOPES),
 			GenerationStep.Decoration.UNDERGROUND_ORES,
 			CALCITE_ORE
+		);
+		BiomeModifications.addFeature(
+			BiomeSelectors.includeByKey(Biomes.FROZEN_PEAKS, Biomes.JAGGED_PEAKS, Biomes.SNOWY_SLOPES),
+			GenerationStep.Decoration.UNDERGROUND_ORES,
+			ROCK_SALT_ORE
 		);
 	}
 }

@@ -4,6 +4,7 @@ import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.registry.ModTags;
@@ -161,7 +162,7 @@ public final class GoatTaming {
 			+ ")";
 	}
 
-	static String fmt(double value) {
+	public static String fmt(double value) {
 		return String.format(Locale.ROOT, "%.2f", value);
 	}
 
@@ -534,6 +535,8 @@ public final class GoatTaming {
 		section.putInt("LickCount", data.getLickCount());
 		section.putLong("NextLickTick", data.getNextLickTick());
 		section.putLong("OffendedUntil", data.getOffendedUntil());
+		ValueOutput forage = output.child("JustGoatForaging");
+		GoatForage.save(goat, forage);
 	}
 
 	public static void load(Goat goat, ValueInput input) {
@@ -576,6 +579,8 @@ public final class GoatTaming {
 			goat.setPersistenceRequired();
 			normalizeTamedBrain(goat);
 		}
+
+		GoatForage.load(goat, input.childOrEmpty("JustGoatForaging"));
 	}
 
 	private static void tryStartTaming(ServerLevel level, Goat goat, GoatTamingData data, long now) {

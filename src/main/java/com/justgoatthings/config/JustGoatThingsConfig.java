@@ -70,6 +70,25 @@ public final class JustGoatThingsConfig {
 					loaded.followPathCheckIntervalTicks = getInt(object, "followPathCheckIntervalTicks", loaded.followPathCheckIntervalTicks);
 					loaded.followUnreachableTeleportTicks = getInt(object, "followUnreachableTeleportTicks", loaded.followUnreachableTeleportTicks);
 					loaded.followPathTeleportMinDistance = getDouble(object, "followPathTeleportMinDistance", loaded.followPathTeleportMinDistance);
+					loaded.forageSearchIntervalTicks = getInt(object, "forageSearchIntervalTicks", loaded.forageSearchIntervalTicks);
+					loaded.forageSearchRadius = getDouble(object, "forageSearchRadius", loaded.forageSearchRadius);
+					loaded.forageSearchVerticalRadius = getInt(object, "forageSearchVerticalRadius", loaded.forageSearchVerticalRadius);
+					loaded.forageLickDistance = getDouble(object, "forageLickDistance", loaded.forageLickDistance);
+					loaded.forageLickIntervalTicks = getInt(object, "forageLickIntervalTicks", loaded.forageLickIntervalTicks);
+					loaded.forageLicksPerVisit = getInt(object, "forageLicksPerVisit", loaded.forageLicksPerVisit);
+					loaded.forageVisitCooldownTicks = getInt(object, "forageVisitCooldownTicks", loaded.forageVisitCooldownTicks);
+					loaded.forageSnowClearDistance = getDouble(object, "forageSnowClearDistance", loaded.forageSnowClearDistance);
+					loaded.forageMaxSnowDepth = getInt(object, "forageMaxSnowDepth", loaded.forageMaxSnowDepth);
+					loaded.conflictCheckIntervalTicks = getInt(object, "conflictCheckIntervalTicks", loaded.conflictCheckIntervalTicks);
+					loaded.conflictFightChance = getDouble(object, "conflictFightChance", loaded.conflictFightChance);
+					loaded.conflictFightCooldownTicks = getInt(object, "conflictFightCooldownTicks", loaded.conflictFightCooldownTicks);
+					loaded.randomFightCheckIntervalTicks = getInt(object, "randomFightCheckIntervalTicks", loaded.randomFightCheckIntervalTicks);
+					loaded.randomFightChance = getDouble(object, "randomFightChance", loaded.randomFightChance);
+					loaded.randomFightRadius = getDouble(object, "randomFightRadius", loaded.randomFightRadius);
+					loaded.randomFightCooldownTicks = getInt(object, "randomFightCooldownTicks", loaded.randomFightCooldownTicks);
+					loaded.fightDurationTicks = getInt(object, "fightDurationTicks", loaded.fightDurationTicks);
+					loaded.fightBreakDistance = getDouble(object, "fightBreakDistance", loaded.fightBreakDistance);
+					loaded.fightRamCooldownTicks = getInt(object, "fightRamCooldownTicks", loaded.fightRamCooldownTicks);
 				}
 			}
 
@@ -209,6 +228,82 @@ public final class JustGoatThingsConfig {
 		return values.followPathTeleportMinDistance;
 	}
 
+	public static int forageSearchIntervalTicks() {
+		return values.forageSearchIntervalTicks;
+	}
+
+	public static double forageSearchRadius() {
+		return values.forageSearchRadius;
+	}
+
+	public static int forageSearchVerticalRadius() {
+		return values.forageSearchVerticalRadius;
+	}
+
+	public static double forageLickDistance() {
+		return values.forageLickDistance;
+	}
+
+	public static int forageLickIntervalTicks() {
+		return values.forageLickIntervalTicks;
+	}
+
+	public static int forageLicksPerVisit() {
+		return values.forageLicksPerVisit;
+	}
+
+	public static int forageVisitCooldownTicks() {
+		return values.forageVisitCooldownTicks;
+	}
+
+	public static double forageSnowClearDistance() {
+		return values.forageSnowClearDistance;
+	}
+
+	public static int forageMaxSnowDepth() {
+		return values.forageMaxSnowDepth;
+	}
+
+	public static int conflictCheckIntervalTicks() {
+		return values.conflictCheckIntervalTicks;
+	}
+
+	public static double conflictFightChance() {
+		return values.conflictFightChance;
+	}
+
+	public static int conflictFightCooldownTicks() {
+		return values.conflictFightCooldownTicks;
+	}
+
+	public static int randomFightCheckIntervalTicks() {
+		return values.randomFightCheckIntervalTicks;
+	}
+
+	public static double randomFightChance() {
+		return values.randomFightChance;
+	}
+
+	public static double randomFightRadius() {
+		return values.randomFightRadius;
+	}
+
+	public static int randomFightCooldownTicks() {
+		return values.randomFightCooldownTicks;
+	}
+
+	public static int fightDurationTicks() {
+		return values.fightDurationTicks;
+	}
+
+	public static double fightBreakDistance() {
+		return values.fightBreakDistance;
+	}
+
+	public static int fightRamCooldownTicks() {
+		return values.fightRamCooldownTicks;
+	}
+
 	public static final class Values {
 		public int rainRestoreIntervalTicks = 2400;
 		public int stoneRestoreDelayTicks = 24000;
@@ -233,6 +328,25 @@ public final class JustGoatThingsConfig {
 		public int followPathCheckIntervalTicks = 20;
 		public int followUnreachableTeleportTicks = 60;
 		public double followPathTeleportMinDistance = 3.0;
+		public int forageSearchIntervalTicks = 80;
+		public double forageSearchRadius = 10.0;
+		public int forageSearchVerticalRadius = 4;
+		public double forageLickDistance = 3.0;
+		public int forageLickIntervalTicks = 20;
+		public int forageLicksPerVisit = 4;
+		public int forageVisitCooldownTicks = 600;
+		public double forageSnowClearDistance = 6.0;
+		public int forageMaxSnowDepth = 4;
+		public int conflictCheckIntervalTicks = 40;
+		public double conflictFightChance = 0.25;
+		public int conflictFightCooldownTicks = 1200;
+		public int randomFightCheckIntervalTicks = 200;
+		public double randomFightChance = 0.005;
+		public double randomFightRadius = 8.0;
+		public int randomFightCooldownTicks = 2400;
+		public int fightDurationTicks = 200;
+		public double fightBreakDistance = 12.0;
+		public int fightRamCooldownTicks = 80;
 
 		private void validate() {
 			this.rainRestoreIntervalTicks = Math.max(1, this.rainRestoreIntervalTicks);
@@ -258,6 +372,25 @@ public final class JustGoatThingsConfig {
 			this.followPathCheckIntervalTicks = Math.max(1, this.followPathCheckIntervalTicks);
 			this.followUnreachableTeleportTicks = Math.max(1, this.followUnreachableTeleportTicks);
 			this.followPathTeleportMinDistance = Math.max(0.0, this.followPathTeleportMinDistance);
+			this.forageSearchIntervalTicks = Math.max(1, this.forageSearchIntervalTicks);
+			this.forageSearchRadius = Math.max(1.0, this.forageSearchRadius);
+			this.forageSearchVerticalRadius = Math.max(0, this.forageSearchVerticalRadius);
+			this.forageLickDistance = Math.max(0.5, this.forageLickDistance);
+			this.forageLickIntervalTicks = Math.max(1, this.forageLickIntervalTicks);
+			this.forageLicksPerVisit = Math.max(1, this.forageLicksPerVisit);
+			this.forageVisitCooldownTicks = Math.max(0, this.forageVisitCooldownTicks);
+			this.forageSnowClearDistance = Math.max(0.0, this.forageSnowClearDistance);
+			this.forageMaxSnowDepth = Math.max(0, this.forageMaxSnowDepth);
+			this.conflictCheckIntervalTicks = Math.max(1, this.conflictCheckIntervalTicks);
+			this.conflictFightChance = Math.max(0.0, Math.min(1.0, this.conflictFightChance));
+			this.conflictFightCooldownTicks = Math.max(0, this.conflictFightCooldownTicks);
+			this.randomFightCheckIntervalTicks = Math.max(1, this.randomFightCheckIntervalTicks);
+			this.randomFightChance = Math.max(0.0, Math.min(1.0, this.randomFightChance));
+			this.randomFightRadius = Math.max(1.0, this.randomFightRadius);
+			this.randomFightCooldownTicks = Math.max(0, this.randomFightCooldownTicks);
+			this.fightDurationTicks = Math.max(1, this.fightDurationTicks);
+			this.fightBreakDistance = Math.max(1.0, this.fightBreakDistance);
+			this.fightRamCooldownTicks = Math.max(0, this.fightRamCooldownTicks);
 		}
 	}
 }
