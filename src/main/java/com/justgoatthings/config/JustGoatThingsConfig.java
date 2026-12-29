@@ -225,6 +225,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public int forageVeinCooldownTicks = 600;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double forageCenterTolerance = 0.12;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double forageCenterSpeed = 0.6;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int climbBurstIntervalTicks = 10;
 
@@ -353,6 +361,8 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.forageVeinBlocks = Math.max(1, Math.min(16, this.forageVeinBlocks));
 		this.forageVeinRadius = Math.max(0.5, Math.min(16.0, this.forageVeinRadius));
 		this.forageVeinCooldownTicks = Math.max(0, this.forageVeinCooldownTicks);
+		this.forageCenterTolerance = Math.max(0.01, Math.min(0.45, this.forageCenterTolerance));
+		this.forageCenterSpeed = Math.max(0.1, Math.min(2.0, this.forageCenterSpeed));
 		this.climbBurstIntervalTicks = Math.max(1, this.climbBurstIntervalTicks);
 		this.climbMaxJumpBlocks = Math.max(1, Math.min(8, this.climbMaxJumpBlocks));
 		this.climbSearchRadius = Math.max(1, Math.min(32, this.climbSearchRadius));
@@ -536,6 +546,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int forageVeinCooldownTicks() {
 		return config().forageVeinCooldownTicks;
+	}
+
+	public static double forageCenterTolerance() {
+		return config().forageCenterTolerance;
+	}
+
+	public static double forageCenterSpeed() {
+		return config().forageCenterSpeed;
 	}
 
 	public static int climbBurstIntervalTicks() {

@@ -123,6 +123,10 @@ public class GoatForageBehavior extends Behavior<Goat> {
 			if (goat.blockPosition().equals(standingPos)) {
 				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
 
+				if (!alignToBlockCenter(goat, standingPos)) {
+					return;
+				}
+
 				if (timestamp >= this.nextSnowDigTick) {
 					this.nextSnowDigTick = timestamp + JustGoatThingsConfig.forageSnowDigIntervalTicks();
 					GoatForage.clearSnowBlock(level, goat, topSnow, timestamp);
@@ -140,8 +144,13 @@ public class GoatForageBehavior extends Behavior<Goat> {
 		double distanceSqr = goat.distanceToSqr(Vec3.atCenterOf(target));
 
 		if (distanceSqr <= lickDistance * lickDistance) {
-			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
 			brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(target));
+
+			if (isStandingOverTarget(goat, target) && !alignToBlockCenter(goat, target)) {
+				return;
+			}
+
+			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
 			GoatForage.tryLick(level, goat, target, timestamp);
 			return;
 		}
@@ -255,6 +264,47 @@ public class GoatForageBehavior extends Behavior<Goat> {
 				+ " target=" + target.toShortString()
 				+ " approach=" + approach.toShortString());
 		}
+	}
+
+	private static boolean isStandingOverTarget(Goat goat, BlockPos target) {
+		BlockPos pos = goat.blockPosition();
+		return pos.getX() == target.getX()
+			&& pos.getZ() == target.getZ()
+			&& goat.getY() >= target.getY() + 1.0;
+	}
+
+	/**
+	 * Lines the goat up on the exact horizontal center of the block before digging snow or licking from above.
+	 * Digging while straddling two blocks (or licking from an edge) is no longer allowed.
+	 */
+	private static boolean alignToBlockCenter(Goat goat, BlockPos pos) {
+		if (!goat.onGround()) {
+			return false;
+		}
+
+		double centerX = pos.getX() + 0.5;
+		double centerZ = pos.getZ() + 0.5;
+		double dx = goat.getX() - centerX;
+		double dz = goat.getZ() - centerZ;
+		double tolerance = JustGoatThingsConfig.forageCenterTolerance();
+
+		if (dx * dx + dz * dz <= tolerance * tolerance) {
+			goat.setPos(centerX, goat.getY(), centerZ);
+			goat.getMoveControl().setWait();
+			goat.getNavigation().stop();
+			goat.setDeltaMovement(0.0, goat.getDeltaMovement().y, 0.0);
+			return true;
+		}
+
+		goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+		goat.getNavigation().stop();
+		goat.getMoveControl().setWantedPosition(
+			centerX,
+			goat.getY(),
+			centerZ,
+			JustGoatThingsConfig.forageCenterSpeed()
+		);
+		return false;
 	}
 
 	@Override
