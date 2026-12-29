@@ -218,7 +218,7 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double forageVeinRadius = 3.0;
+	public double forageVeinRadius = 5.0;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)

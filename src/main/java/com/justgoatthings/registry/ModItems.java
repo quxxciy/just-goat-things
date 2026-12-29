@@ -24,6 +24,13 @@ public final class ModItems {
 			new Item.Properties().setId(itemKey("rock_salt")).useBlockDescriptionPrefix()
 		)
 	);
+	public static final Item MOUNTAIN_CALCITE = register(
+		"mountain_calcite",
+		new BlockItem(
+			ModBlocks.MOUNTAIN_CALCITE,
+			new Item.Properties().setId(itemKey("mountain_calcite")).useBlockDescriptionPrefix()
+		)
+	);
 	public static final Item DEPLETED_CALCITE = register(
 		"depleted_calcite",
 		new BlockItem(

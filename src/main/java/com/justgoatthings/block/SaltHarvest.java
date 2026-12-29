@@ -13,12 +13,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Right-clicking calcite or rock salt with any pickaxe yields salt dust.
+ * Right-clicking mountain calcite or rock salt with any pickaxe yields salt dust. Ordinary calcite is not salted.
  */
 public final class SaltHarvest {
 	private SaltHarvest() {
@@ -37,7 +36,7 @@ public final class SaltHarvest {
 			return InteractionResult.PASS;
 		}
 
-		if (state.getBlock() == Blocks.CALCITE) {
+		if (state.getBlock() == ModBlocks.MOUNTAIN_CALCITE) {
 			if (!(level instanceof ServerLevel serverLevel)) {
 				return InteractionResult.SUCCESS;
 			}

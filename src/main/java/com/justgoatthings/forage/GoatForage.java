@@ -190,11 +190,11 @@ public final class GoatForage {
 
 			BlockState state = level.getBlockState(pos);
 
-			if (!state.is(Blocks.CALCITE) && !state.is(ModBlocks.ROCK_SALT)) {
+			if (!state.is(ModBlocks.MOUNTAIN_CALCITE) && !state.is(ModBlocks.ROCK_SALT)) {
 				continue;
 			}
 
-			if (data.isVeinOnCooldown(pos, now, JustGoatThingsConfig.forageVeinRadius())) {
+			if (ForageVeinLocks.isLocked(level, pos, now, JustGoatThingsConfig.forageVeinRadius())) {
 				continue;
 			}
 
@@ -220,11 +220,11 @@ public final class GoatForage {
 
 		BlockState state = level.getBlockState(pos);
 
-		if (data.isVeinOnCooldown(pos, now, JustGoatThingsConfig.forageVeinRadius())) {
+		if (ForageVeinLocks.isLocked(level, pos, now, JustGoatThingsConfig.forageVeinRadius())) {
 			return false;
 		}
 
-		if (state.is(Blocks.CALCITE)) {
+		if (state.is(ModBlocks.MOUNTAIN_CALCITE)) {
 			return isAccessible(level, pos);
 		}
 
@@ -462,17 +462,17 @@ public final class GoatForage {
 			if (nextStage <= minStage) {
 				visitEnded = true;
 			}
-		} else if (state.is(Blocks.CALCITE)) {
+		} else if (state.is(ModBlocks.MOUNTAIN_CALCITE)) {
 			boolean depleted = level.getRandom().nextDouble() < JustGoatThingsConfig.calciteDepleteChance();
 
 			if (depleted) {
 				level.setBlock(pos, ModBlocks.DEPLETED_CALCITE.defaultBlockState(), 3);
-				log("LICK calcite goat=" + GoatTaming.goatDesc(goat)
+				log("LICK mountain_calcite goat=" + GoatTaming.goatDesc(goat)
 					+ " block=" + pos.toShortString()
 					+ " depleted=true");
 				visitEnded = true;
 			} else {
-				log("LICK calcite goat=" + GoatTaming.goatDesc(goat)
+				log("LICK mountain_calcite goat=" + GoatTaming.goatDesc(goat)
 					+ " block=" + pos.toShortString()
 					+ " depleted=false");
 			}
@@ -496,24 +496,27 @@ public final class GoatForage {
 		}
 
 		if (visitEnded) {
-			finishForageVisit(data, pos, now);
+			finishForageVisit(level, data, pos, now);
 		}
 
 		return true;
 	}
 
-	private static void finishForageVisit(GoatForageData data, BlockPos pos, long now) {
+	private static void finishForageVisit(ServerLevel level, GoatForageData data, BlockPos pos, long now) {
 		data.cooldownBlock(pos, now + JustGoatThingsConfig.forageVisitCooldownTicks());
 		data.clearForage();
 
-		if (data.recordVeinVisit(
+		BlockPos lockedCenter = ForageVeinLocks.recordVisit(
+			level,
 			pos,
 			now,
 			JustGoatThingsConfig.forageVeinRadius(),
 			JustGoatThingsConfig.forageVeinBlocks(),
 			JustGoatThingsConfig.forageVeinCooldownTicks()
-		)) {
-			log("VEIN cooldown block=" + pos.toShortString()
+		);
+
+		if (lockedCenter != null) {
+			log("VEIN lock center=" + lockedCenter.toShortString()
 				+ " radius=" + GoatTaming.fmt(JustGoatThingsConfig.forageVeinRadius())
 				+ " blocks=" + JustGoatThingsConfig.forageVeinBlocks()
 				+ " ticks=" + JustGoatThingsConfig.forageVeinCooldownTicks());
@@ -535,7 +538,7 @@ public final class GoatForage {
 		if (targetState.is(ModBlocks.ROCK_SALT)) {
 			fightChance = JustGoatThingsConfig.conflictFightChance();
 			reason = "salt contest";
-		} else if (targetState.is(Blocks.CALCITE)) {
+		} else if (targetState.is(ModBlocks.MOUNTAIN_CALCITE)) {
 			fightChance = JustGoatThingsConfig.calciteConflictFightChance();
 			reason = "calcite contest";
 		} else {

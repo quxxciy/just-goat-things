@@ -4,7 +4,7 @@
   "size": 24,
   "targets": [
     {
-      "state": "minecraft:calcite",
+      "state": "justgoatthings:mountain_calcite",
       "target": {
         "predicate_type": "minecraft:tag_match",
         "tag": "minecraft:base_stone_overworld"

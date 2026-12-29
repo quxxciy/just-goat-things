@@ -31,6 +31,24 @@ public final class ModBlocks {
 		)
 	);
 
+	public static final ResourceKey<Block> MOUNTAIN_CALCITE_KEY = ResourceKey.create(
+		Registries.BLOCK,
+		JustGoatThings.id("mountain_calcite")
+	);
+	public static final Block MOUNTAIN_CALCITE = Registry.register(
+		BuiltInRegistries.BLOCK,
+		MOUNTAIN_CALCITE_KEY,
+		new Block(
+			BlockBehaviour.Properties.of()
+				.mapColor(MapColor.TERRACOTTA_WHITE)
+				.instrument(NoteBlockInstrument.BASEDRUM)
+				.sound(SoundType.CALCITE)
+				.requiresCorrectToolForDrops()
+				.strength(0.75F)
+				.setId(MOUNTAIN_CALCITE_KEY)
+		)
+	);
+
 	public static final ResourceKey<Block> ROCK_SALT_KEY = ResourceKey.create(
 		Registries.BLOCK,
 		JustGoatThings.id("rock_salt")
