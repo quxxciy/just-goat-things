@@ -259,6 +259,39 @@ public final class GoatTaming {
 			return;
 		}
 
+		if (data.getFollowJumpStart() != null) {
+			BlockPos start = data.getFollowJumpStart();
+
+			if (now >= data.getFollowJumpStartUntil()) {
+				data.setFollowJumpStart(null);
+				data.setFollowJumpStartUntil(0L);
+				data.setNextFollowClimbPlanTick(now + JustGoatThingsConfig.followUnreachableTeleportTicks());
+				log("FOLLOW jump approach timeout goat=" + goatDesc(goat) + " start=" + start.toShortString());
+			} else {
+				double startDx = goat.getX() - (start.getX() + 0.5);
+				double startDz = goat.getZ() - (start.getZ() + 0.5);
+				boolean atStart = goat.onGround()
+					&& startDx * startDx + startDz * startDz <= 2.25
+					&& Math.abs(goat.getY() - start.getY()) <= 1.0;
+
+				if (atStart) {
+					if (GoatFollowJump.tryJumpToOwner(level, goat, owner, now)) {
+						data.setFollowUnreachableSince(0L);
+						return;
+					}
+
+					data.setFollowJumpStart(null);
+					data.setFollowJumpStartUntil(0L);
+					data.setNextFollowClimbPlanTick(now + JustGoatThingsConfig.followUnreachableTeleportTicks());
+					log("FOLLOW jump approach failed goat=" + goatDesc(goat) + " start=" + start.toShortString());
+				} else {
+					// Let the follow activity walk to the chosen launch point instead of teleporting.
+					data.setFollowUnreachableSince(0L);
+					return;
+				}
+			}
+		}
+
 		// While a climb route is active the goat is making its own way up to the owner. Do not teleport it out of
 		// the route and do not count those ticks as a stuck/unreachable path. GoatClimb cancels the route itself if
 		// the owner or the goat's state stops justifying it.
@@ -286,9 +319,24 @@ public final class GoatTaming {
 				return;
 			}
 
-			if (!canReachOwner(goat, owner) && GoatFollowJump.tryJumpToOwner(level, goat, owner, now)) {
-				data.setFollowUnreachableSince(0L);
-				return;
+			if (now >= data.getFollowJumpCooldownUntil()) {
+				if (GoatFollowJump.tryJumpToOwner(level, goat, owner, now)) {
+					data.setFollowUnreachableSince(0L);
+					return;
+				}
+
+				BlockPos jumpStart = GoatFollowJump.findApproachStart(level, goat, owner);
+
+				if (jumpStart != null) {
+					data.setFollowJumpStart(jumpStart);
+					data.setFollowJumpStartUntil(now + JustGoatThingsConfig.followJumpApproachTicks());
+					data.setFollowUnreachableSince(0L);
+					log("FOLLOW jump approach goat=" + goatDesc(goat)
+						+ " start=" + jumpStart.toShortString()
+						+ " until=" + data.getFollowJumpStartUntil()
+						+ " tick=" + now);
+					return;
+				}
 			}
 		}
 

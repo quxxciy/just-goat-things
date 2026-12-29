@@ -124,7 +124,16 @@ public abstract class GoatAiMixin {
 				return;
 			}
 
-			int tamedState = GoatTaming.data(body).getTamedState();
+			GoatTamingData tamedData = GoatTaming.data(body);
+
+			if (tamedData.getFollowJumpStart() != null || tamedData.isFollowJumpInProgress()) {
+				// Approach/launch must not be preempted by the vanilla ram activity.
+				body.getBrain().setActiveActivityToFirstValid(List.of(GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE));
+				ci.cancel();
+				return;
+			}
+
+			int tamedState = tamedData.getTamedState();
 			List<Activity> activities = switch (tamedState) {
 				case GoatTamingData.TAMED_STATE_FOLLOW_PUSH -> List.of(GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE);
 				case GoatTamingData.TAMED_STATE_WANDER, GoatTamingData.TAMED_STATE_CLIMB_WANDER ->

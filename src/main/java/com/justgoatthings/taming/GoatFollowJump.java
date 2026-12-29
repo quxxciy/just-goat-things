@@ -12,7 +12,9 @@ import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.goat.GoatAi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,18 +25,18 @@ import java.util.Optional;
  * exists. The jump uses the vanilla long-jump velocity and trajectory calculation, limited by config height/range.
  */
 public final class GoatFollowJump {
-	private static final int[] JUMP_ANGLES = {65, 70, 75, 80};
+	private static final int MIN_JUMP_ANGLE = 65;
+	private static final int MAX_JUMP_ANGLE = 90;
 
 	private GoatFollowJump() {
 	}
 
 	public static boolean tryJumpToOwner(ServerLevel level, Goat goat, Player owner, long now) {
-		if (!goat.onGround() || !owner.onGround()) {
-			return false;
-		}
+		GoatTamingData data = GoatTaming.data(goat);
 
-		if (goat.getBrain().hasMemoryValue(MemoryModuleType.LONG_JUMP_MID_JUMP)
-			|| goat.getBrain().hasMemoryValue(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS)) {
+		if (!goat.onGround()
+			|| goat.getBrain().hasMemoryValue(MemoryModuleType.LONG_JUMP_MID_JUMP)
+			|| now < data.getFollowJumpCooldownUntil()) {
 			return false;
 		}
 
@@ -47,15 +49,16 @@ public final class GoatFollowJump {
 		double dx = owner.getX() - goat.getX();
 		double dz = owner.getZ() - goat.getZ();
 		double horizontalDistance = Math.sqrt(dx * dx + dz * dz);
-		double maxHorizontal = JustGoatThingsConfig.followJumpMaxHorizontalDistance();
 
-		if (horizontalDistance > maxHorizontal) {
+		if (horizontalDistance > JustGoatThingsConfig.followJumpMaxHorizontalDistance()) {
 			return false;
 		}
 
-		List<BlockPos> landingSpots = findLandingSpots(level, owner);
+		List<BlockPos> landingSpots = findLandingSpots(level, owner, goat);
 
 		if (landingSpots.isEmpty()) {
+			GoatTaming.log("FOLLOW jump skip goat=" + GoatTaming.goatDesc(goat)
+				+ " reason=no landing spot owner=" + GoatTaming.playerDesc(owner));
 			return false;
 		}
 
@@ -63,7 +66,7 @@ public final class GoatFollowJump {
 			* GoatAi.MAX_JUMP_VELOCITY_MULTIPLIER);
 
 		for (BlockPos landing : landingSpots) {
-			for (int angle : JUMP_ANGLES) {
+			for (int angle = MIN_JUMP_ANGLE; angle <= MAX_JUMP_ANGLE; angle++) {
 				Optional<Vec3> vector = LongJumpUtil.calculateJumpVectorForAngle(
 					goat,
 					Vec3.atCenterOf(landing),
@@ -76,11 +79,11 @@ public final class GoatFollowJump {
 					continue;
 				}
 
-				GoatTamingData data = GoatTaming.data(goat);
 				goat.setDiscardFriction(true);
 				goat.getNavigation().stop();
 				goat.setDeltaMovement(vector.get());
 				goat.getBrain().setMemory(MemoryModuleType.LONG_JUMP_MID_JUMP, true);
+				data.setFollowJumpCooldownUntil(now + JustGoatThingsConfig.followJumpCooldownTicks());
 
 				if (JustGoatThingsConfig.followJumpCooldownTicks() > 0) {
 					goat.getBrain().setMemory(
@@ -91,6 +94,8 @@ public final class GoatFollowJump {
 
 				goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 				data.setFollowJumpInProgress(true);
+				data.setFollowJumpStart(null);
+				data.setFollowJumpStartUntil(0L);
 				data.setFollowUnreachableSince(0L);
 				level.playSound(
 					null,
@@ -105,15 +110,74 @@ public final class GoatFollowJump {
 					+ " dy=" + GoatTaming.fmt(verticalGap)
 					+ " dxz=" + GoatTaming.fmt(horizontalDistance)
 					+ " landing=" + landing.toShortString()
+					+ " angle=" + angle
 					+ " tick=" + now);
 				return true;
 			}
 		}
 
+		GoatTaming.log("FOLLOW jump skip goat=" + GoatTaming.goatDesc(goat)
+			+ " reason=no trajectory owner=" + GoatTaming.playerDesc(owner)
+			+ " dy=" + GoatTaming.fmt(verticalGap)
+			+ " dxz=" + GoatTaming.fmt(horizontalDistance));
 		return false;
 	}
 
-	private static List<BlockPos> findLandingSpots(ServerLevel level, Player owner) {
+	/**
+	 * Finds a reachable ground cell near the owner's horizontal position from which the long jump can be attempted.
+	 * Cells directly under the owner's platform are skipped: the goat would hit the platform from below.
+	 */
+	public static @Nullable BlockPos findApproachStart(ServerLevel level, Goat goat, Player owner) {
+		BlockPos ownerBase = owner.blockPosition();
+		int groundY = goat.blockPosition().getY();
+
+		for (int radius = 2; radius <= 4; radius++) {
+			List<BlockPos> candidates = new ArrayList<>();
+
+			for (int x = -radius; x <= radius; x++) {
+				for (int z = -radius; z <= radius; z++) {
+					if (Math.max(Math.abs(x), Math.abs(z)) != radius) {
+						continue;
+					}
+
+					BlockPos pos = new BlockPos(ownerBase.getX() + x, groundY, ownerBase.getZ() + z);
+
+					if (pos.equals(goat.blockPosition()) || !isStandable(level, pos)) {
+						continue;
+					}
+
+					BlockPos overhead = new BlockPos(pos.getX(), ownerBase.getY() - 1, pos.getZ());
+
+					if (level.isLoaded(overhead) && level.getBlockState(overhead).isSolid()) {
+						continue;
+					}
+
+					if (!canWalkTo(goat, pos)) {
+						continue;
+					}
+
+					candidates.add(pos);
+				}
+			}
+
+			if (!candidates.isEmpty()) {
+				candidates.sort((first, second) -> Double.compare(
+					Vec3.atCenterOf(first).distanceToSqr(goat.position()),
+					Vec3.atCenterOf(second).distanceToSqr(goat.position())
+				));
+				return candidates.get(0);
+			}
+		}
+
+		return null;
+	}
+
+	private static boolean canWalkTo(Goat goat, BlockPos pos) {
+		Path path = goat.getNavigation().createPath(pos, 0);
+		return path != null && path.canReach();
+	}
+
+	private static List<BlockPos> findLandingSpots(ServerLevel level, Player owner, Goat goat) {
 		BlockPos base = owner.blockPosition();
 		List<BlockPos> spots = new ArrayList<>();
 
@@ -134,10 +198,14 @@ public final class GoatFollowJump {
 			}
 		}
 
-		if (isStandable(level, base)) {
+		if (spots.isEmpty() && isStandable(level, base)) {
 			spots.add(base);
 		}
 
+		spots.sort((first, second) -> Double.compare(
+			Vec3.atCenterOf(first).distanceToSqr(goat.position()),
+			Vec3.atCenterOf(second).distanceToSqr(goat.position())
+		));
 		return spots;
 	}
 

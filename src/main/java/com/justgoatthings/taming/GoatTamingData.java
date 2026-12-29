@@ -39,6 +39,9 @@ public final class GoatTamingData {
 	private long nextPushMoodCheckTick;
 	private long nextFollowClimbPlanTick;
 	private boolean followJumpInProgress;
+	private long followJumpCooldownUntil;
+	private @Nullable BlockPos followJumpStart;
+	private long followJumpStartUntil;
 
 	public boolean isTamed() {
 		return this.tamed;
@@ -259,10 +262,37 @@ public final class GoatTamingData {
 		this.followJumpInProgress = followJumpInProgress;
 	}
 
+	public long getFollowJumpCooldownUntil() {
+		return this.followJumpCooldownUntil;
+	}
+
+	public void setFollowJumpCooldownUntil(long followJumpCooldownUntil) {
+		this.followJumpCooldownUntil = followJumpCooldownUntil;
+	}
+
+	public @Nullable BlockPos getFollowJumpStart() {
+		return this.followJumpStart;
+	}
+
+	public void setFollowJumpStart(@Nullable BlockPos followJumpStart) {
+		this.followJumpStart = followJumpStart;
+	}
+
+	public long getFollowJumpStartUntil() {
+		return this.followJumpStartUntil;
+	}
+
+	public void setFollowJumpStartUntil(long followJumpStartUntil) {
+		this.followJumpStartUntil = followJumpStartUntil;
+	}
+
 	public void resetFollowTracking() {
 		this.nextFollowPathCheckTick = 0L;
 		this.followUnreachableSince = 0L;
 		this.nextTeleportAttemptTick = 0L;
 		this.nextFollowClimbPlanTick = 0L;
+		this.followJumpCooldownUntil = 0L;
+		this.followJumpStart = null;
+		this.followJumpStartUntil = 0L;
 	}
 }

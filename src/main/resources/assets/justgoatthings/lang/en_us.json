@@ -90,6 +90,8 @@
   "text.autoconfig.justgoatthings.option.followJumpMaxHorizontalDistance.@PrefixText": "Minimum: 0.5",
   "text.autoconfig.justgoatthings.option.followJumpCooldownTicks": "Follow jump cooldown (ticks)",
   "text.autoconfig.justgoatthings.option.followJumpCooldownTicks.@Tooltip": "Pause after a jump before the goat tries again. Minimum: 0.",
+  "text.autoconfig.justgoatthings.option.followJumpApproachTicks": "Follow jump approach time (ticks)",
+  "text.autoconfig.justgoatthings.option.followJumpApproachTicks.@Tooltip": "How many ticks the goat may walk to the chosen jump start before the normal teleport takes over. Range: 20 - 1200.",
   "text.autoconfig.justgoatthings.option.forageSearchIntervalTicks": "Forage search interval (ticks)",
   "text.autoconfig.justgoatthings.option.forageSearchIntervalTicks.@Tooltip": "Interval between salt/calcite searches. Minimum: 1.",
   "text.autoconfig.justgoatthings.option.forageSearchRadius": "Forage search radius",

@@ -90,6 +90,8 @@
   "text.autoconfig.justgoatthings.option.followJumpMaxHorizontalDistance.@PrefixText": "Минимум: 0.5",
   "text.autoconfig.justgoatthings.option.followJumpCooldownTicks": "Кулдаун прыжка к владельцу (тиков)",
   "text.autoconfig.justgoatthings.option.followJumpCooldownTicks.@Tooltip": "Пауза после прыжка, прежде чем коза попробует снова. Минимум: 0.",
+  "text.autoconfig.justgoatthings.option.followJumpApproachTicks": "Время подхода к точке прыжка (тиков)",
+  "text.autoconfig.justgoatthings.option.followJumpApproachTicks.@Tooltip": "Сколько тиков коза может идти к выбранной точке разбега, прежде чем сработает обычный телепорт. Диапазон: 20 - 1200.",
   "text.autoconfig.justgoatthings.option.forageSearchIntervalTicks": "Интервал поиска соли (тиков)",
   "text.autoconfig.justgoatthings.option.forageSearchIntervalTicks.@Tooltip": "Интервал между поисками соли/кальцита. Минимум: 1.",
   "text.autoconfig.justgoatthings.option.forageSearchRadius": "Радиус поиска соли",

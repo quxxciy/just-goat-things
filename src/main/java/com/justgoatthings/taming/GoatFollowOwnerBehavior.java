@@ -3,9 +3,11 @@ package com.justgoatthings.taming;
 import com.google.common.collect.ImmutableMap;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -70,6 +72,16 @@ public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 
 		if (data.isFollowJumpInProgress()) {
 			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+			return;
+		}
+
+		BlockPos jumpStart = data.getFollowJumpStart();
+
+		if (jumpStart != null) {
+			brain.setMemory(
+				MemoryModuleType.WALK_TARGET,
+				new WalkTarget(new BlockPosTracker(jumpStart), (float) JustGoatThingsConfig.followSpeed(), 0)
+			);
 			return;
 		}
 
@@ -179,7 +191,10 @@ public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 
 		// FOLLOW_DISTANCE lets the vanilla ram activity win when its cooldown is over.
 		// FOLLOW_PUSH deliberately has no ram activity and always chases the owner.
-		if (!data.isFollowPush() && !brain.hasMemoryValue(MemoryModuleType.RAM_COOLDOWN_TICKS)) {
+		if (!data.isFollowPush()
+			&& !brain.hasMemoryValue(MemoryModuleType.RAM_COOLDOWN_TICKS)
+			&& data.getFollowJumpStart() == null
+			&& !data.isFollowJumpInProgress()) {
 			return false;
 		}
 

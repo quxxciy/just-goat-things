@@ -189,6 +189,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public int followJumpCooldownTicks = 40;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 20, max = 1200)
+	public int followJumpApproachTicks = 120;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int forageSearchIntervalTicks = 80;
 
@@ -520,6 +524,7 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.followJumpMaxHeight = Math.max(1, Math.min(10, this.followJumpMaxHeight));
 		this.followJumpMaxHorizontalDistance = Math.max(0.5, this.followJumpMaxHorizontalDistance);
 		this.followJumpCooldownTicks = Math.max(0, this.followJumpCooldownTicks);
+		this.followJumpApproachTicks = Math.max(20, Math.min(1200, this.followJumpApproachTicks));
 		this.forageSearchIntervalTicks = Math.max(1, this.forageSearchIntervalTicks);
 		this.forageSearchRadius = Math.max(1.0, this.forageSearchRadius);
 		this.forageSearchVerticalRadius = Math.max(0, this.forageSearchVerticalRadius);
@@ -750,6 +755,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int followJumpCooldownTicks() {
 		return config().followJumpCooldownTicks;
+	}
+
+	public static int followJumpApproachTicks() {
+		return config().followJumpApproachTicks;
 	}
 
 	public static int forageSearchIntervalTicks() {
