@@ -56,6 +56,16 @@ public final class JustGoatThingsConfig {
 					loaded.offendedDurationTicks = getInt(object, "offendedDurationTicks", loaded.offendedDurationTicks);
 					loaded.offendedButtRadius = getDouble(object, "offendedButtRadius", loaded.offendedButtRadius);
 					loaded.lickIntervalTicks = getInt(object, "lickIntervalTicks", loaded.lickIntervalTicks);
+					loaded.followStopDistance = getDouble(object, "followStopDistance", loaded.followStopDistance);
+					loaded.followSpeed = getDouble(object, "followSpeed", loaded.followSpeed);
+					loaded.followTeleportDistance = getDouble(object, "followTeleportDistance", loaded.followTeleportDistance);
+					loaded.followTeleportAttempts = getInt(object, "followTeleportAttempts", loaded.followTeleportAttempts);
+					loaded.followTeleportHorizontalRange = getInt(object, "followTeleportHorizontalRange", loaded.followTeleportHorizontalRange);
+					loaded.followTeleportVerticalRange = getInt(object, "followTeleportVerticalRange", loaded.followTeleportVerticalRange);
+					loaded.followTeleportIntervalTicks = getInt(object, "followTeleportIntervalTicks", loaded.followTeleportIntervalTicks);
+					loaded.followPathCheckIntervalTicks = getInt(object, "followPathCheckIntervalTicks", loaded.followPathCheckIntervalTicks);
+					loaded.followUnreachableTeleportTicks = getInt(object, "followUnreachableTeleportTicks", loaded.followUnreachableTeleportTicks);
+					loaded.followPathTeleportMinDistance = getDouble(object, "followPathTeleportMinDistance", loaded.followPathTeleportMinDistance);
 				}
 			}
 
@@ -139,6 +149,46 @@ public final class JustGoatThingsConfig {
 		return values.lickIntervalTicks;
 	}
 
+	public static double followStopDistance() {
+		return values.followStopDistance;
+	}
+
+	public static double followSpeed() {
+		return values.followSpeed;
+	}
+
+	public static double followTeleportDistance() {
+		return values.followTeleportDistance;
+	}
+
+	public static int followTeleportAttempts() {
+		return values.followTeleportAttempts;
+	}
+
+	public static int followTeleportHorizontalRange() {
+		return values.followTeleportHorizontalRange;
+	}
+
+	public static int followTeleportVerticalRange() {
+		return values.followTeleportVerticalRange;
+	}
+
+	public static int followTeleportIntervalTicks() {
+		return values.followTeleportIntervalTicks;
+	}
+
+	public static int followPathCheckIntervalTicks() {
+		return values.followPathCheckIntervalTicks;
+	}
+
+	public static int followUnreachableTeleportTicks() {
+		return values.followUnreachableTeleportTicks;
+	}
+
+	public static double followPathTeleportMinDistance() {
+		return values.followPathTeleportMinDistance;
+	}
+
 	public static final class Values {
 		public int rainRestoreIntervalTicks = 2400;
 		public int stoneRestoreDelayTicks = 24000;
@@ -149,6 +199,16 @@ public final class JustGoatThingsConfig {
 		public int offendedDurationTicks = 100;
 		public double offendedButtRadius = 6.0;
 		public int lickIntervalTicks = 20;
+		public double followStopDistance = 0.6;
+		public double followSpeed = 1.25;
+		public double followTeleportDistance = 12.0;
+		public int followTeleportAttempts = 10;
+		public int followTeleportHorizontalRange = 3;
+		public int followTeleportVerticalRange = 1;
+		public int followTeleportIntervalTicks = 20;
+		public int followPathCheckIntervalTicks = 20;
+		public int followUnreachableTeleportTicks = 60;
+		public double followPathTeleportMinDistance = 3.0;
 
 		private void validate() {
 			this.rainRestoreIntervalTicks = Math.max(1, this.rainRestoreIntervalTicks);
@@ -160,6 +220,16 @@ public final class JustGoatThingsConfig {
 			this.offendedDurationTicks = Math.max(0, this.offendedDurationTicks);
 			this.offendedButtRadius = Math.max(0.0, this.offendedButtRadius);
 			this.lickIntervalTicks = Math.max(1, this.lickIntervalTicks);
+			this.followStopDistance = Math.max(0.0, this.followStopDistance);
+			this.followSpeed = Math.max(0.1, this.followSpeed);
+			this.followTeleportDistance = Math.max(1.0, this.followTeleportDistance);
+			this.followTeleportAttempts = Math.max(1, this.followTeleportAttempts);
+			this.followTeleportHorizontalRange = Math.max(1, this.followTeleportHorizontalRange);
+			this.followTeleportVerticalRange = Math.max(0, this.followTeleportVerticalRange);
+			this.followTeleportIntervalTicks = Math.max(1, this.followTeleportIntervalTicks);
+			this.followPathCheckIntervalTicks = Math.max(1, this.followPathCheckIntervalTicks);
+			this.followUnreachableTeleportTicks = Math.max(1, this.followUnreachableTeleportTicks);
+			this.followPathTeleportMinDistance = Math.max(0.0, this.followPathTeleportMinDistance);
 		}
 	}
 }

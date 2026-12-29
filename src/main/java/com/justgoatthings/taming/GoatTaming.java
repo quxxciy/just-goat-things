@@ -13,14 +13,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -33,6 +40,7 @@ import java.util.UUID;
 
 public final class GoatTaming {
 	public static final Activity TAMING_ACTIVITY = new Activity("justgoatthings:taming");
+	public static final Activity FOLLOW_ACTIVITY = new Activity("justgoatthings:following");
 	public static final double ACTIVE_TAMING_SCAN_RADIUS = 64.0;
 	private static final double LICK_DISTANCE_SQR = 6.25;
 
@@ -46,6 +54,68 @@ public final class GoatTaming {
 	public static boolean isTamingActive(Goat goat) {
 		GoatTamingData data = data(goat);
 		return !data.isTamed() && data.getTamingState() != GoatTamingData.STATE_NONE;
+	}
+
+	public static boolean isTamed(Goat goat) {
+		return data(goat).isTamed();
+	}
+
+	public static int hornCount(Goat goat) {
+		return (goat.hasLeftHorn() ? 1 : 0) + (goat.hasRightHorn() ? 1 : 0);
+	}
+
+	/**
+	 * Finds the tamed goat's owner when that player is online in the same dimension.
+	 * The owner is stored server-side in NBT; no synced owner field is required for stage 2.
+	 */
+	public static @Nullable Player findOwner(ServerLevel level, Goat goat) {
+		UUID owner = data(goat).getOwner();
+
+		if (owner == null) {
+			return null;
+		}
+
+		Player player = level.getServer().getPlayerList().getPlayer(owner);
+
+		if (player == null || player.level() != level || !player.isAlive() || player.isRemoved()) {
+			return null;
+		}
+
+		return player;
+	}
+
+	public static boolean isFollowSuppressed(Goat goat, Player owner) {
+		return goat.isPassenger()
+			|| goat.getLeashHolder() instanceof LeashFenceKnotEntity
+			|| owner.isSpectator();
+	}
+
+	/**
+	 * Offspring inherits taming and the owner of the tamed parent that produced it.
+	 * If the producing parent is somehow not tamed, the other tamed parent is used.
+	 */
+	public static void inheritOwnership(Goat child, Goat parent, AgeableMob partner) {
+		UUID owner = null;
+		GoatTamingData parentData = data(parent);
+
+		if (parentData.isTamed()) {
+			owner = parentData.getOwner();
+		}
+
+		if (owner == null && partner instanceof Goat other && data(other).isTamed()) {
+			owner = data(other).getOwner();
+		}
+
+		if (owner == null) {
+			return;
+		}
+
+		data(child).markTamed(owner);
+		child.setPersistenceRequired();
+		normalizeTamedBrain(child);
+		log("INHERIT owner=" + owner + " child=" + goatDesc(child)
+			+ " parent=" + goatDesc(parent)
+			+ " partner=" + (partner instanceof Goat other ? goatDesc(other) : "non-goat"));
 	}
 
 	public static boolean isSalt(ItemStack stack) {
@@ -71,15 +141,15 @@ public final class GoatTaming {
 		return attacker != null && data.getOwner().equals(attacker.getUUID());
 	}
 
-	static void log(String message) {
+	public static void log(String message) {
 		JustGoatThings.LOGGER.info("[taming] {}", message);
 	}
 
-	static String goatDesc(Goat goat) {
+	public static String goatDesc(Goat goat) {
 		return "goat#" + goat.getId() + "/" + goat.getUUID();
 	}
 
-	static String playerDesc(@Nullable Player player) {
+	public static String playerDesc(@Nullable Player player) {
 		if (player == null) {
 			return "null";
 		}
@@ -104,6 +174,7 @@ public final class GoatTaming {
 				data.clearActiveTaming();
 			}
 
+			tickTamed(level, goat, data);
 			return;
 		}
 
@@ -134,6 +205,121 @@ public final class GoatTaming {
 				data.clearActiveTaming();
 			}
 		}
+	}
+
+	private static void tickTamed(ServerLevel level, Goat goat, GoatTamingData data) {
+		Player owner = findOwner(level, goat);
+
+		if (owner == null || isFollowSuppressed(goat, owner)) {
+			data.resetFollowTracking();
+			return;
+		}
+
+		// A goat busy with breeding should not abandon its partner by teleporting to the owner.
+		if (goat.isInLove() || goat.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET)) {
+			data.resetFollowTracking();
+			return;
+		}
+
+		long now = level.getGameTime();
+		double teleportDistance = JustGoatThingsConfig.followTeleportDistance();
+		double distanceSqr = goat.distanceToSqr(owner);
+		boolean tooFar = distanceSqr >= teleportDistance * teleportDistance;
+		boolean unreachableLongEnough = false;
+		double pathMinDistance = JustGoatThingsConfig.followPathTeleportMinDistance();
+
+		if (!tooFar && distanceSqr > pathMinDistance * pathMinDistance) {
+			long checkInterval = JustGoatThingsConfig.followPathCheckIntervalTicks();
+
+			if (now >= data.getNextFollowPathCheckTick()) {
+				data.setNextFollowPathCheckTick(now + checkInterval);
+
+				if (canReachOwner(goat, owner)) {
+					data.setFollowUnreachableSince(0L);
+				} else if (data.getFollowUnreachableSince() == 0L) {
+					data.setFollowUnreachableSince(now);
+				}
+			}
+
+			unreachableLongEnough = data.getFollowUnreachableSince() != 0L
+				&& now - data.getFollowUnreachableSince() >= JustGoatThingsConfig.followUnreachableTeleportTicks();
+		} else {
+			data.setFollowUnreachableSince(0L);
+		}
+
+		if (!tooFar && !unreachableLongEnough) {
+			return;
+		}
+
+		if (now < data.getNextTeleportAttemptTick()) {
+			return;
+		}
+
+		data.setNextTeleportAttemptTick(now + JustGoatThingsConfig.followTeleportIntervalTicks());
+
+		if (teleportToOwner(level, goat, owner)) {
+			data.setFollowUnreachableSince(0L);
+			data.setNextFollowPathCheckTick(0L);
+		}
+	}
+
+	private static boolean canReachOwner(Goat goat, Player owner) {
+		Path path = goat.getNavigation().createPath(owner.blockPosition(), 0);
+		return path != null && path.canReach();
+	}
+
+	private static boolean teleportToOwner(ServerLevel level, Goat goat, Player owner) {
+		BlockPos targetPos = owner.blockPosition();
+		int attempts = JustGoatThingsConfig.followTeleportAttempts();
+		int horizontalRange = JustGoatThingsConfig.followTeleportHorizontalRange();
+		int verticalRange = JustGoatThingsConfig.followTeleportVerticalRange();
+
+		for (int attempt = 0; attempt < attempts; attempt++) {
+			int xOffset = goat.getRandom().nextIntBetweenInclusive(-horizontalRange, horizontalRange);
+			int zOffset = goat.getRandom().nextIntBetweenInclusive(-horizontalRange, horizontalRange);
+
+			// Keep the same minimum separation as TamableAnimal: do not land on the owner's block.
+			if (Math.abs(xOffset) < 2 && Math.abs(zOffset) < 2) {
+				continue;
+			}
+
+			int yOffset = goat.getRandom().nextIntBetweenInclusive(-verticalRange, verticalRange);
+			int x = targetPos.getX() + xOffset;
+			int y = targetPos.getY() + yOffset;
+			int z = targetPos.getZ() + zOffset;
+
+			if (canTeleportTo(level, goat, new BlockPos(x, y, z))) {
+				Vec3 from = goat.position();
+				goat.snapTo(x + 0.5, y, z + 0.5, goat.getYRot(), goat.getXRot());
+				goat.getNavigation().stop();
+				Brain<?> brain = goat.getBrain();
+				brain.eraseMemory(MemoryModuleType.RAM_TARGET);
+				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+				brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
+				brain.eraseMemory(MemoryModuleType.PATH);
+				log("TELEPORT goat=" + goatDesc(goat)
+					+ " owner=" + playerDesc(owner)
+					+ " from=" + fmt(from.x) + "," + fmt(from.y) + "," + fmt(from.z)
+					+ " to=" + x + "," + y + "," + z
+					+ " distance=" + fmt(Math.sqrt(goat.distanceToSqr(owner))));
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static boolean canTeleportTo(ServerLevel level, Goat goat, BlockPos pos) {
+		if (WalkNodeEvaluator.getPathTypeStatic(goat, pos) != PathType.WALKABLE) {
+			return false;
+		}
+
+		if (level.getBlockState(pos.below()).getBlock() instanceof LeavesBlock) {
+			return false;
+		}
+
+		BlockPos delta = pos.subtract(goat.blockPosition());
+		return level.noCollision(goat, goat.getBoundingBox().move(delta));
 	}
 
 	public static void onSaltBlockPlaced(ServerLevel level, Player player, BlockPos pos, BlockState state) {
@@ -730,7 +916,7 @@ public final class GoatTaming {
 		);
 	}
 
-	private static void normalizeTamedBrain(Goat goat) {
+	public static void normalizeTamedBrain(Goat goat) {
 		var brain = goat.getBrain();
 		String before = String.valueOf(brain.getActiveActivities());
 		brain.eraseMemory(MemoryModuleType.TEMPTING_PLAYER);

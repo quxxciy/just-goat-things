@@ -21,6 +21,12 @@ public abstract class TargetingConditionsMixin {
 		LivingEntity target,
 		CallbackInfoReturnable<Boolean> cir
 	) {
+		if (targeter instanceof Goat goat && GoatTaming.isTamed(goat) && GoatTaming.hornCount(goat) < 2) {
+			// A tamed goat with zero or one horn never picks a ram target. Wild goats keep vanilla behavior.
+			cir.setReturnValue(false);
+			return;
+		}
+
 		if (targeter instanceof Goat && target instanceof Player player && GoatTaming.isProtected(player)) {
 			double radius = JustGoatThingsConfig.shiftSaltRamImmunityRadius();
 

@@ -1,14 +1,26 @@
 package com.justgoatthings.mixin;
 
+import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingAccess;
 import com.justgoatthings.taming.GoatTamingData;
+import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,6 +29,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
 public abstract class GoatMixin implements GoatTamingAccess {
+	@Shadow
+	@Final
+	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
+
+	@Shadow
+	@Final
+	private static EntityDataAccessor<Boolean> DATA_HAS_RIGHT_HORN;
+
+	@Shadow
+	protected abstract void playEatingSound();
+
 	@Unique
 	private GoatTamingData jgt$tamingData;
 
@@ -32,6 +55,82 @@ public abstract class GoatMixin implements GoatTamingAccess {
 	@Inject(method = "isFood", at = @At("HEAD"), cancellable = true)
 	private void jgt$removeWheatFood(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
 		cir.setReturnValue(false);
+	}
+
+	@Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
+	private void jgt$mobInteract(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+		Goat goat = (Goat)(Object)this;
+		ItemStack stack = player.getItemInHand(hand);
+
+		// Stage 2: put a missing horn back with a goat horn. A goat with two horns is left alone.
+		if (stack.is(Items.GOAT_HORN) && GoatTaming.hornCount(goat) < 2) {
+			if (!goat.level().isClientSide()) {
+				boolean left = goat.hasLeftHorn();
+				boolean right = goat.hasRightHorn();
+
+				if (!left && !right) {
+					if (goat.getRandom().nextBoolean()) {
+						left = true;
+					} else {
+						right = true;
+					}
+				} else if (!left) {
+					left = true;
+				} else {
+					right = true;
+				}
+
+				goat.getEntityData().set(DATA_HAS_LEFT_HORN, left);
+				goat.getEntityData().set(DATA_HAS_RIGHT_HORN, right);
+				stack.consume(1, player);
+				goat.level().playSound(null, goat, SoundEvents.GOAT_HORN_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
+				GoatTaming.log("HORN install goat=" + GoatTaming.goatDesc(goat)
+					+ " player=" + GoatTaming.playerDesc(player)
+					+ " left=" + left + " right=" + right
+					+ " remaining=" + stack.getCount());
+			}
+
+			cir.setReturnValue(InteractionResult.SUCCESS);
+			return;
+		}
+
+		// Stage 2: salted wheat only feeds tamed goats. isFood stays false so it never tempts
+		// and never stops the vanilla ram.
+		if (stack.is(ModItems.SALTED_WHEAT) && GoatTaming.isTamed(goat)) {
+			if (goat.isBaby()) {
+				if (!goat.level().isClientSide()) {
+					stack.consume(1, player);
+					goat.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(-goat.getAge()), true);
+					this.playEatingSound();
+				}
+
+				cir.setReturnValue(InteractionResult.SUCCESS);
+				return;
+			}
+
+			if (goat.canFallInLove()) {
+				if (player instanceof ServerPlayer serverPlayer) {
+					stack.consume(1, player);
+					goat.setInLove(serverPlayer);
+					this.playEatingSound();
+				}
+
+				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+				return;
+			}
+
+			cir.setReturnValue(goat.level().isClientSide() ? InteractionResult.CONSUME : InteractionResult.PASS);
+			return;
+		}
+	}
+
+	@Inject(method = "getBreedOffspring", at = @At("RETURN"))
+	private void jgt$inheritOwner(ServerLevel level, AgeableMob partner, CallbackInfoReturnable<Goat> cir) {
+		Goat child = cir.getReturnValue();
+
+		if (child != null) {
+			GoatTaming.inheritOwnership(child, (Goat)(Object)this, partner);
+		}
 	}
 
 	@Inject(method = "customServerAiStep", at = @At("TAIL"))

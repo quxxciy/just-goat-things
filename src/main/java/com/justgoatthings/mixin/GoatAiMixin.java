@@ -1,7 +1,9 @@
 package com.justgoatthings.mixin;
 
+import com.justgoatthings.taming.GoatFollowOwnerBehavior;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingBehavior;
+import com.justgoatthings.taming.TamedGoatMakeLove;
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.entity.ai.ActivityData;
@@ -50,6 +52,11 @@ public abstract class GoatAiMixin {
 			0,
 			ImmutableList.of(new GoatTamingBehavior())
 		));
+		modified.add(ActivityData.create(
+			GoatTaming.FOLLOW_ACTIVITY,
+			0,
+			ImmutableList.of(new TamedGoatMakeLove(), new GoatFollowOwnerBehavior())
+		));
 		cir.setReturnValue(modified);
 	}
 
@@ -60,6 +67,18 @@ public abstract class GoatAiMixin {
 				GoatTaming.TAMING_ACTIVITY,
 				Activity.RAM,
 				Activity.LONG_JUMP,
+				Activity.IDLE
+			));
+			ci.cancel();
+			return;
+		}
+
+		if (GoatTaming.isTamed(body)) {
+			// RAM stays above following so the vanilla ram can walk away and pick a target.
+			// Following replaces idle and long jumps for tamed goats.
+			body.getBrain().setActiveActivityToFirstValid(List.of(
+				Activity.RAM,
+				GoatTaming.FOLLOW_ACTIVITY,
 				Activity.IDLE
 			));
 			ci.cancel();

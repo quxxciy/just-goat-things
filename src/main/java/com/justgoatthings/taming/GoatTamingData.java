@@ -23,6 +23,11 @@ public final class GoatTamingData {
 	private long nextLickTick;
 	private long offendedUntil;
 
+	// Transient follow/teleport bookkeeping. Rebuilt from scratch after a reload.
+	private long nextFollowPathCheckTick;
+	private long followUnreachableSince;
+	private long nextTeleportAttemptTick;
+
 	public boolean isTamed() {
 		return this.tamed;
 	}
@@ -149,5 +154,36 @@ public final class GoatTamingData {
 		this.tamed = true;
 		this.owner = owner;
 		this.clearActiveTaming();
+		this.resetFollowTracking();
+	}
+
+	public long getNextFollowPathCheckTick() {
+		return this.nextFollowPathCheckTick;
+	}
+
+	public void setNextFollowPathCheckTick(long nextFollowPathCheckTick) {
+		this.nextFollowPathCheckTick = nextFollowPathCheckTick;
+	}
+
+	public long getFollowUnreachableSince() {
+		return this.followUnreachableSince;
+	}
+
+	public void setFollowUnreachableSince(long followUnreachableSince) {
+		this.followUnreachableSince = followUnreachableSince;
+	}
+
+	public long getNextTeleportAttemptTick() {
+		return this.nextTeleportAttemptTick;
+	}
+
+	public void setNextTeleportAttemptTick(long nextTeleportAttemptTick) {
+		this.nextTeleportAttemptTick = nextTeleportAttemptTick;
+	}
+
+	public void resetFollowTracking() {
+		this.nextFollowPathCheckTick = 0L;
+		this.followUnreachableSince = 0L;
+		this.nextTeleportAttemptTick = 0L;
 	}
 }
