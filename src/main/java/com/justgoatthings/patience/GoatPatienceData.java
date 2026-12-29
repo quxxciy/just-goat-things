@@ -11,6 +11,7 @@ import java.util.UUID;
  */
 public final class GoatPatienceData {
 	private int patienceTicks;
+	private int deadlineTicks;
 	private @Nullable UUID trackedPlayer;
 	private final Map<UUID, Long> cooldownUntil = new HashMap<>();
 	private long nextCheckTick;
@@ -22,6 +23,14 @@ public final class GoatPatienceData {
 
 	public void setPatienceTicks(int patienceTicks) {
 		this.patienceTicks = patienceTicks;
+	}
+
+	public int getDeadlineTicks() {
+		return this.deadlineTicks;
+	}
+
+	public void setDeadlineTicks(int deadlineTicks) {
+		this.deadlineTicks = deadlineTicks;
 	}
 
 	public @Nullable UUID getTrackedPlayer() {
@@ -77,6 +86,7 @@ public final class GoatPatienceData {
 
 	public void reset() {
 		this.patienceTicks = 0;
+		this.deadlineTicks = 0;
 		this.trackedPlayer = null;
 		this.nextCheckTick = 0L;
 		this.nextAlertSoundTick = 0L;

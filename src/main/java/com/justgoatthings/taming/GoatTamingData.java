@@ -38,6 +38,7 @@ public final class GoatTamingData {
 	private long nextTeleportAttemptTick;
 	private long nextPushMoodCheckTick;
 	private long nextFollowClimbPlanTick;
+	private boolean followJumpInProgress;
 
 	public boolean isTamed() {
 		return this.tamed;
@@ -248,6 +249,14 @@ public final class GoatTamingData {
 
 	public void setNextFollowClimbPlanTick(long nextFollowClimbPlanTick) {
 		this.nextFollowClimbPlanTick = nextFollowClimbPlanTick;
+	}
+
+	public boolean isFollowJumpInProgress() {
+		return this.followJumpInProgress;
+	}
+
+	public void setFollowJumpInProgress(boolean followJumpInProgress) {
+		this.followJumpInProgress = followJumpInProgress;
 	}
 
 	public void resetFollowTracking() {

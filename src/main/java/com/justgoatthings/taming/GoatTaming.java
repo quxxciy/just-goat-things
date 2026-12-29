@@ -20,14 +20,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ai.Brain;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
@@ -214,6 +212,14 @@ public final class GoatTaming {
 
 	private static void tickTamed(ServerLevel level, Goat goat, GoatTamingData data) {
 		long now = level.getGameTime();
+
+		if (data.isFollowJumpInProgress() && goat.onGround()) {
+			data.setFollowJumpInProgress(false);
+			goat.getBrain().eraseMemory(MemoryModuleType.LONG_JUMP_MID_JUMP);
+			goat.setDiscardFriction(false);
+			log("FOLLOW jump end goat=" + goatDesc(goat) + " tick=" + now);
+		}
+
 		rollPushMood(level, goat, data, now);
 
 		int state = data.getTamedState();
@@ -247,6 +253,12 @@ public final class GoatTaming {
 			return;
 		}
 
+		if (data.isFollowJumpInProgress()) {
+			// The long jump owns movement until landing; do not plan a climb or teleport out of it.
+			data.setFollowUnreachableSince(0L);
+			return;
+		}
+
 		// While a climb route is active the goat is making its own way up to the owner. Do not teleport it out of
 		// the route and do not count those ticks as a stuck/unreachable path. GoatClimb cancels the route itself if
 		// the owner or the goat's state stops justifying it.
@@ -270,6 +282,11 @@ public final class GoatTaming {
 			data.setNextFollowClimbPlanTick(now + JustGoatThingsConfig.followClimbPlanIntervalTicks());
 
 			if (GoatClimb.tryPlanFollowToOwner(level, goat, owner, now)) {
+				data.setFollowUnreachableSince(0L);
+				return;
+			}
+
+			if (!canReachOwner(goat, owner) && GoatFollowJump.tryJumpToOwner(level, goat, owner, now)) {
 				data.setFollowUnreachableSince(0L);
 				return;
 			}
@@ -881,72 +898,42 @@ public final class GoatTaming {
 			+ " now=" + now);
 
 		clearBlockSession(level, data);
+		data.startOffended(now + JustGoatThingsConfig.offendedDurationTicks());
 
 		if (target != null && isUsableTarget(target, level)) {
 			double radius = JustGoatThingsConfig.offendedButtRadius();
 			double distanceSqr = goat.distanceToSqr(target);
 
 			if (radius > 0.0 && distanceSqr <= radius * radius) {
-				log("FAIL butt goat=" + goatDesc(goat)
+				log("FAIL ram goat=" + goatDesc(goat)
 					+ " target=" + playerDesc(target)
 					+ " dist=" + fmt(Math.sqrt(distanceSqr))
 					+ " radius=" + fmt(radius));
-				butt(level, goat, target);
+
+				if (!GoatForage.startTamingFailureStrike(
+					level,
+					goat,
+					target,
+					now,
+					JustGoatThingsConfig.fightDurationTicks()
+				)) {
+					log("FAIL ram not started goat=" + goatDesc(goat) + " target=" + playerDesc(target));
+				}
 			} else {
-				log("FAIL no butt: target too far goat=" + goatDesc(goat)
+				log("FAIL no ram: target too far goat=" + goatDesc(goat)
 					+ " dist=" + fmt(Math.sqrt(distanceSqr))
 					+ " radius=" + fmt(radius));
 			}
 		} else if (target != null) {
-			log("FAIL no butt: target unusable goat=" + goatDesc(goat) + " target=" + playerDesc(target));
+			log("FAIL no ram: target unusable goat=" + goatDesc(goat) + " target=" + playerDesc(target));
 		} else {
-			log("FAIL no butt: target null goat=" + goatDesc(goat));
+			log("FAIL no ram: target null goat=" + goatDesc(goat));
 		}
 
-		data.startOffended(now + JustGoatThingsConfig.offendedDurationTicks());
 		log("OFFENDED start goat=" + goatDesc(goat)
 			+ " until=" + data.getOffendedUntil()
 			+ " target=" + data.getTamingPlayer()
 			+ " now=" + now);
-	}
-
-	private static void butt(ServerLevel level, Goat goat, Player target) {
-		float damage = (float)goat.getAttributeValue(Attributes.ATTACK_DAMAGE);
-		float healthBefore = target.getHealth();
-		DamageSource hurtSource = level.damageSources().noAggroMobAttack(goat);
-		boolean hurt = target.hurtServer(level, hurtSource, damage);
-
-		if (hurt) {
-			EnchantmentHelper.doPostAttackEffects(level, target, hurtSource);
-		}
-
-		DamageSource knockbackSource = level.damageSources().mobAttack(goat);
-		float blocked = target.applyItemBlocking(level, knockbackSource, damage);
-		float factor = blocked > 0.0F ? 0.5F : 1.0F;
-		Vec3 direction = goat.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
-
-		if (direction.lengthSqr() < 1.0E-4) {
-			direction = goat.getLookAngle().multiply(1.0, 0.0, 1.0);
-		}
-
-		double strength = 0.0;
-
-		if (direction.lengthSqr() > 1.0E-4) {
-			direction = direction.normalize();
-			float force = goat.isBaby() ? 1.0F : 2.5F;
-			strength = factor * force;
-			target.knockback(strength, direction.x, direction.z, knockbackSource, damage);
-		}
-
-		level.playSound(null, goat, SoundEvents.GOAT_RAM_IMPACT, SoundSource.NEUTRAL, 1.0F, 1.0F);
-		log("BUTT result goat=" + goatDesc(goat)
-			+ " target=" + playerDesc(target)
-			+ " dist=" + fmt(Math.sqrt(goat.distanceToSqr(target)))
-			+ " hurt=" + hurt
-			+ " healthBefore=" + fmt(healthBefore)
-			+ " healthAfter=" + fmt(target.getHealth())
-			+ " blocked=" + fmt(blocked)
-			+ " knockback=" + fmt(strength));
 	}
 
 	private static void clearBlockSession(ServerLevel level, GoatTamingData data) {

@@ -177,6 +177,18 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public int followClimbGoalVerticalRange = 1;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 10)
+	public int followJumpMaxHeight = 10;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double followJumpMaxHorizontalDistance = 10.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int followJumpCooldownTicks = 40;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int forageSearchIntervalTicks = 80;
 
@@ -374,7 +386,15 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
-	public int patienceDeadlineTicks = 800;
+	public int patienceDeadlineMinTicks = 400;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int patienceDeadlineMaxTicks = 600;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double patienceJumpTickMultiplier = 2.0;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
@@ -497,6 +517,9 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.followClimbGoalAttempts = Math.max(1, Math.min(32, this.followClimbGoalAttempts));
 		this.followClimbGoalHorizontalRange = Math.max(1, Math.min(16, this.followClimbGoalHorizontalRange));
 		this.followClimbGoalVerticalRange = Math.max(0, Math.min(8, this.followClimbGoalVerticalRange));
+		this.followJumpMaxHeight = Math.max(1, Math.min(10, this.followJumpMaxHeight));
+		this.followJumpMaxHorizontalDistance = Math.max(0.5, this.followJumpMaxHorizontalDistance);
+		this.followJumpCooldownTicks = Math.max(0, this.followJumpCooldownTicks);
 		this.forageSearchIntervalTicks = Math.max(1, this.forageSearchIntervalTicks);
 		this.forageSearchRadius = Math.max(1.0, this.forageSearchRadius);
 		this.forageSearchVerticalRadius = Math.max(0, this.forageSearchVerticalRadius);
@@ -553,7 +576,16 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.patienceTriggerRadius = Math.max(0.0, this.patienceTriggerRadius);
 		this.patienceCheckIntervalTicks = Math.max(1, this.patienceCheckIntervalTicks);
 		this.patienceAlertThresholdTicks = Math.max(1, this.patienceAlertThresholdTicks);
-		this.patienceDeadlineTicks = Math.max(1, this.patienceDeadlineTicks);
+		this.patienceDeadlineMinTicks = Math.max(1, this.patienceDeadlineMinTicks);
+		this.patienceDeadlineMaxTicks = Math.max(1, this.patienceDeadlineMaxTicks);
+
+		if (this.patienceDeadlineMinTicks > this.patienceDeadlineMaxTicks) {
+			int swap = this.patienceDeadlineMinTicks;
+			this.patienceDeadlineMinTicks = this.patienceDeadlineMaxTicks;
+			this.patienceDeadlineMaxTicks = swap;
+		}
+
+		this.patienceJumpTickMultiplier = Math.max(1.0, this.patienceJumpTickMultiplier);
 		this.patienceAlertSoundIntervalTicks = Math.max(0, this.patienceAlertSoundIntervalTicks);
 		this.patienceCooldownTicks = Math.max(0, this.patienceCooldownTicks);
 		this.herdMotherSpawnChance = Math.max(0.0, Math.min(1.0, this.herdMotherSpawnChance));
@@ -583,8 +615,12 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.herdDisbandDistance = Math.max(0.5, this.herdDisbandDistance);
 		this.herdCohesionDistance = Math.min(this.herdCohesionDistance, this.herdDisbandDistance);
 
-		if (this.patienceDeadlineTicks < this.patienceAlertThresholdTicks) {
-			this.patienceDeadlineTicks = this.patienceAlertThresholdTicks;
+		if (this.patienceDeadlineMinTicks < this.patienceAlertThresholdTicks) {
+			this.patienceDeadlineMinTicks = this.patienceAlertThresholdTicks;
+		}
+
+		if (this.patienceDeadlineMaxTicks < this.patienceDeadlineMinTicks) {
+			this.patienceDeadlineMaxTicks = this.patienceDeadlineMinTicks;
 		}
 	}
 
@@ -702,6 +738,18 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int followClimbGoalVerticalRange() {
 		return config().followClimbGoalVerticalRange;
+	}
+
+	public static int followJumpMaxHeight() {
+		return config().followJumpMaxHeight;
+	}
+
+	public static double followJumpMaxHorizontalDistance() {
+		return config().followJumpMaxHorizontalDistance;
+	}
+
+	public static int followJumpCooldownTicks() {
+		return config().followJumpCooldownTicks;
 	}
 
 	public static int forageSearchIntervalTicks() {
@@ -900,8 +948,16 @@ public final class JustGoatThingsConfig implements ConfigData {
 		return config().patienceAlertThresholdTicks;
 	}
 
-	public static int patienceDeadlineTicks() {
-		return config().patienceDeadlineTicks;
+	public static int patienceDeadlineMinTicks() {
+		return config().patienceDeadlineMinTicks;
+	}
+
+	public static int patienceDeadlineMaxTicks() {
+		return config().patienceDeadlineMaxTicks;
+	}
+
+	public static double patienceJumpTickMultiplier() {
+		return config().patienceJumpTickMultiplier;
 	}
 
 	public static int patienceAlertSoundIntervalTicks() {

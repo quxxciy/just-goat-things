@@ -777,7 +777,7 @@ public final class GoatForage {
 				return;
 			}
 
-			if (GoatTaming.isProtected(player)) {
+			if (GoatTaming.isProtected(player) && !data.isIgnorePlayerProtection()) {
 				finishFight(level, goat, "player protected", now);
 				return;
 			}
@@ -945,8 +945,40 @@ public final class GoatForage {
 
 		data.clearForage();
 		data.startFight(player.getUUID(), now + durationTicks, now, 0);
+		data.setPatienceStrike(true);
 		clearFightBrain(level, goat);
 		log("PATIENCE strike start goat=" + GoatTaming.goatDesc(goat)
+			+ " player=" + GoatTaming.playerDesc(player));
+		return true;
+	}
+
+	/**
+	 * Starts the offended-butts-player ram after a failed taming attempt. The goat is already in the offended taming
+	 * state, so the normal taming eligibility checks do not apply; the fight activity takes over until the hit.
+	 */
+	public static boolean startTamingFailureStrike(
+		ServerLevel level,
+		Goat goat,
+		Player player,
+		long now,
+		int durationTicks
+	) {
+		GoatForageData data = data(goat);
+
+		if (data.isFighting()) {
+			return false;
+		}
+
+		if (player.level() != level || !player.isAlive() || player.isRemoved() || player.isSpectator()) {
+			return false;
+		}
+
+		data.clearForage();
+		data.startFight(player.getUUID(), now + durationTicks, now, 0);
+		data.setPatienceStrike(false);
+		data.setIgnorePlayerProtection(true);
+		clearFightBrain(level, goat);
+		log("TAMING failure ram start goat=" + GoatTaming.goatDesc(goat)
 			+ " player=" + GoatTaming.playerDesc(player));
 		return true;
 	}
@@ -955,7 +987,9 @@ public final class GoatForage {
 	 * Approximate vanilla ram hit (damage, blocking, knockback, effects, sound) for a fight between goats.
 	 */
 	public static void performFightRam(ServerLevel level, Goat goat, LivingEntity target, long now) {
-		if (target instanceof Player player && GoatTaming.isProtected(player)) {
+		if (target instanceof Player player
+			&& GoatTaming.isProtected(player)
+			&& !data(goat).isIgnorePlayerProtection()) {
 			abortFight(level, goat, now, "player protected");
 			return;
 		}
@@ -1002,8 +1036,21 @@ public final class GoatForage {
 			+ " tick=" + now);
 
 		if (target instanceof Player player) {
-			GoatPatience.onStrikeHit(level, goat, player, now);
-			abortFight(level, goat, now, "patience strike");
+			GoatForageData data = data(goat);
+
+			if (data.isPatienceStrike()) {
+				GoatPatience.onStrikeHit(level, goat, player, now);
+			} else if (data.isIgnorePlayerProtection()) {
+				// The offended state starts when taming fails, but the ram can take longer than the flee window.
+				// Extend it from the actual hit so the goat still flees for the full offended duration afterwards.
+				GoatTamingData taming = GoatTaming.data(goat);
+				taming.setOffendedUntil(Math.max(
+					taming.getOffendedUntil(),
+					now + JustGoatThingsConfig.offendedDurationTicks()
+				));
+			}
+
+			abortFight(level, goat, now, "player strike");
 		}
 	}
 

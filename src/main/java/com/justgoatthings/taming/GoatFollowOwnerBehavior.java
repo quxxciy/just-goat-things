@@ -65,10 +65,15 @@ public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 		}
 
 		Brain<?> brain = goat.getBrain();
-		brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(owner, true));
-		jumpTowardOwnerIfNeeded(goat, owner);
-
 		GoatTamingData data = GoatTaming.data(goat);
+		brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(owner, true));
+
+		if (data.isFollowJumpInProgress()) {
+			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+			return;
+		}
+
+		jumpTowardOwnerIfNeeded(goat, owner);
 
 		if (data.isFollowPush()) {
 			// Path navigation stops once the target is in the same block as the goat, which is

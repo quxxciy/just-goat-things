@@ -23,6 +23,8 @@ public final class GoatForageData {
 	private long selfBuriedJumpUntil;
 
 	private @Nullable UUID fightRival;
+	private boolean patienceStrike;
+	private boolean ignorePlayerProtection;
 	private long fightUntil;
 	private long nextFightRamTick;
 	private long fightCooldownUntil;
@@ -106,6 +108,8 @@ public final class GoatForageData {
 
 	public void startFight(UUID rival, long until, long nextRamTick, int cooldownTicks) {
 		this.fightRival = rival;
+		this.patienceStrike = false;
+		this.ignorePlayerProtection = false;
 		this.fightUntil = until;
 		this.nextFightRamTick = nextRamTick;
 		this.fightCooldownTicks = cooldownTicks;
@@ -113,9 +117,27 @@ public final class GoatForageData {
 
 	public void clearFight() {
 		this.fightRival = null;
+		this.patienceStrike = false;
+		this.ignorePlayerProtection = false;
 		this.fightUntil = 0L;
 		this.nextFightRamTick = 0L;
 		this.fightCooldownTicks = 0;
+	}
+
+	public boolean isPatienceStrike() {
+		return this.patienceStrike;
+	}
+
+	public void setPatienceStrike(boolean patienceStrike) {
+		this.patienceStrike = patienceStrike;
+	}
+
+	public boolean isIgnorePlayerProtection() {
+		return this.ignorePlayerProtection;
+	}
+
+	public void setIgnorePlayerProtection(boolean ignorePlayerProtection) {
+		this.ignorePlayerProtection = ignorePlayerProtection;
 	}
 
 	public long getFightUntil() {

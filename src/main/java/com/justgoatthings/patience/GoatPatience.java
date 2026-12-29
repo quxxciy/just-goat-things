@@ -7,6 +7,7 @@ import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.Brain;
@@ -89,16 +90,13 @@ public final class GoatPatience {
 		}
 
 		// A target can disappear after a visit or a self-buried jump. Those are normal parts of the forage cycle,
-		// so the timer freezes instead of resetting. This is what makes the 40-second deadline reachable in play.
+		// so the timer freezes instead of resetting. This is what makes the deadline reachable in play.
 		boolean busy = GoatForage.hasForageTarget(goat)
 			|| (GoatForage.isSeeking(goat, now) && !GoatForage.isSelfBuriedJumpActive(goat, now));
 
 		double radius = GoatHerd.isMother(goat)
 			? JustGoatThingsConfig.herdMotherPatienceTriggerRadius()
 			: JustGoatThingsConfig.patienceTriggerRadius();
-		int deadline = GoatHerd.isMother(goat)
-			? JustGoatThingsConfig.herdMotherPatienceDeadlineTicks()
-			: JustGoatThingsConfig.patienceDeadlineTicks();
 		UUID trackedId = data.getTrackedPlayer();
 		Player tracked = trackedId == null ? null : level.getServer().getPlayerList().getPlayer(trackedId);
 
@@ -127,6 +125,7 @@ public final class GoatPatience {
 
 				data.setTrackedPlayer(nearestId);
 				data.setPatienceTicks(0);
+				data.setDeadlineTicks(rollDeadline(level, goat));
 				data.setNextCheckTick(now + JustGoatThingsConfig.patienceCheckIntervalTicks());
 				return;
 			}
@@ -134,9 +133,19 @@ public final class GoatPatience {
 			data.setNextCheckTick(now + JustGoatThingsConfig.patienceCheckIntervalTicks());
 			tracked = nearest;
 
+			if (data.getDeadlineTicks() <= 0) {
+				data.setDeadlineTicks(rollDeadline(level, goat));
+			}
+
 			if (busy && !GoatTaming.isProtected(tracked)) {
 				int previous = data.getPatienceTicks();
-				int next = Math.min(deadline, previous + JustGoatThingsConfig.patienceCheckIntervalTicks());
+				int step = JustGoatThingsConfig.patienceCheckIntervalTicks();
+
+				if (isPlayerJumping(tracked)) {
+					step = Math.max(1, (int)Math.round(step * JustGoatThingsConfig.patienceJumpTickMultiplier()));
+				}
+
+				int next = Math.min(currentDeadline(goat, data), previous + step);
 				data.setPatienceTicks(next);
 
 				if (previous < JustGoatThingsConfig.patienceAlertThresholdTicks()
@@ -175,7 +184,7 @@ public final class GoatPatience {
 			}
 		}
 
-		if (ticks >= deadline && !GoatTaming.isProtected(tracked)) {
+		if (ticks >= currentDeadline(goat, data) && !GoatTaming.isProtected(tracked)) {
 			if (GoatForage.startPlayerStrike(level, goat, tracked, now, JustGoatThingsConfig.fightDurationTicks())) {
 				log("STRIKE goat=" + goat.getUUID() + " player=" + tracked.getName().getString());
 				data.reset();
@@ -224,6 +233,14 @@ public final class GoatPatience {
 		return nearest;
 	}
 
+	private static boolean isPlayerJumping(Player player) {
+		if (player instanceof ServerPlayer serverPlayer) {
+			return serverPlayer.getLastClientInput() != null && serverPlayer.getLastClientInput().jump();
+		}
+
+		return player.isJumping();
+	}
+
 	private static boolean isUsableTarget(ServerLevel level, Player player) {
 		return player.level() == level
 			&& player.isAlive()
@@ -261,9 +278,30 @@ public final class GoatPatience {
 		log("RESET goat=" + goat.getUUID() + " player=" + playerName + " reason=" + reason);
 	}
 
+	private static int rollDeadline(ServerLevel level, Goat goat) {
+		if (GoatHerd.isMother(goat)) {
+			return JustGoatThingsConfig.herdMotherPatienceDeadlineTicks();
+		}
+
+		return level.getRandom().nextIntBetweenInclusive(
+			JustGoatThingsConfig.patienceDeadlineMinTicks(),
+			JustGoatThingsConfig.patienceDeadlineMaxTicks()
+		);
+	}
+
+	private static int currentDeadline(Goat goat, GoatPatienceData data) {
+		if (GoatHerd.isMother(goat)) {
+			return JustGoatThingsConfig.herdMotherPatienceDeadlineTicks();
+		}
+
+		int deadline = data.getDeadlineTicks();
+		return deadline > 0 ? deadline : JustGoatThingsConfig.patienceDeadlineMinTicks();
+	}
+
 	public static void save(Goat goat, ValueOutput output) {
 		GoatPatienceData data = data(goat);
 		output.putInt("PatienceTicks", data.getPatienceTicks());
+		output.putInt("DeadlineTicks", data.getDeadlineTicks());
 
 		if (data.getTrackedPlayer() != null) {
 			output.putString("PatiencePlayer", data.getTrackedPlayer().toString());
@@ -283,6 +321,15 @@ public final class GoatPatience {
 		data.reset();
 		data.getCooldowns().clear();
 		data.setPatienceTicks(input.getIntOr("PatienceTicks", 0));
+
+		int deadline = input.getIntOr("DeadlineTicks", 0);
+
+		if (deadline < JustGoatThingsConfig.patienceDeadlineMinTicks()
+			|| deadline > JustGoatThingsConfig.patienceDeadlineMaxTicks()) {
+			deadline = 0;
+		}
+
+		data.setDeadlineTicks(deadline);
 		data.setTrackedPlayer(readUuid(input.getString("PatiencePlayer")).orElse(null));
 
 		for (ValueInput child : input.childrenListOrEmpty("Cooldowns")) {

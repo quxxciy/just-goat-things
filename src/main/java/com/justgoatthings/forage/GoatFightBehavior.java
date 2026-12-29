@@ -16,7 +16,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.goat.GoatAi;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import org.jspecify.annotations.Nullable;
@@ -122,13 +121,6 @@ public class GoatFightBehavior extends Behavior<Goat> {
 				this.startFailures++;
 
 				if (this.startFailures >= 3) {
-					if (rival instanceof Player) {
-						this.ramStartPos = goat.blockPosition();
-						this.startFailures = 0;
-						this.reachedStartSince = 0L;
-						return;
-					}
-
 					GoatForage.abortFight(level, goat, timestamp, "no ram start position");
 					return;
 				}
@@ -178,13 +170,6 @@ public class GoatFightBehavior extends Behavior<Goat> {
 				this.startFailures++;
 
 				if (this.startFailures >= 3) {
-					if (rival instanceof Player) {
-						this.ramStartPos = goat.blockPosition();
-						this.reachedStartSince = 0L;
-						this.startFailures = 0;
-						return;
-					}
-
 					GoatForage.abortFight(level, goat, timestamp, "ram start unreachable");
 					return;
 				}

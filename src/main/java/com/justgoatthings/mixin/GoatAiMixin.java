@@ -95,6 +95,13 @@ public abstract class GoatAiMixin {
 
 	@Inject(method = "updateActivity", at = @At("HEAD"), cancellable = true)
 	private static void jgt$prioritizeTaming(Goat body, CallbackInfo ci) {
+		if (GoatForage.isFighting(body)) {
+			// Includes the offended-taming butt: the ram activity must win over the taming/offended activity.
+			body.getBrain().setActiveActivityToFirstValid(List.of(GoatForage.FIGHT_ACTIVITY));
+			ci.cancel();
+			return;
+		}
+
 		if (GoatTaming.isTamingActive(body)) {
 			body.getBrain().setActiveActivityToFirstValid(List.of(
 				GoatTaming.TAMING_ACTIVITY,
