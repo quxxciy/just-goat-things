@@ -197,6 +197,34 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public int forageMaxSnowDepth = 4;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double calciteDepleteChance = 0.33;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 3)
+	public int forageSaltLicksMin = 1;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 3)
+	public int forageSaltLicksMax = 3;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = 4)
+	public int forageSaltMinStage = 1;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 16)
+	public int forageVeinBlocks = 2;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double forageVeinRadius = 3.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int forageVeinCooldownTicks = 600;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int climbBurstIntervalTicks = 10;
 
@@ -311,6 +339,20 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.forageRelaxDurationTicks = Math.max(0, this.forageRelaxDurationTicks);
 		this.forageSnowDigIntervalTicks = Math.max(1, this.forageSnowDigIntervalTicks);
 		this.forageMaxSnowDepth = Math.max(0, this.forageMaxSnowDepth);
+		this.calciteDepleteChance = Math.max(0.0, Math.min(1.0, this.calciteDepleteChance));
+		this.forageSaltLicksMin = Math.max(1, Math.min(3, this.forageSaltLicksMin));
+		this.forageSaltLicksMax = Math.max(1, Math.min(3, this.forageSaltLicksMax));
+
+		if (this.forageSaltLicksMin > this.forageSaltLicksMax) {
+			int swap = this.forageSaltLicksMin;
+			this.forageSaltLicksMin = this.forageSaltLicksMax;
+			this.forageSaltLicksMax = swap;
+		}
+
+		this.forageSaltMinStage = Math.max(0, Math.min(4, this.forageSaltMinStage));
+		this.forageVeinBlocks = Math.max(1, Math.min(16, this.forageVeinBlocks));
+		this.forageVeinRadius = Math.max(0.5, Math.min(16.0, this.forageVeinRadius));
+		this.forageVeinCooldownTicks = Math.max(0, this.forageVeinCooldownTicks);
 		this.climbBurstIntervalTicks = Math.max(1, this.climbBurstIntervalTicks);
 		this.climbMaxJumpBlocks = Math.max(1, Math.min(8, this.climbMaxJumpBlocks));
 		this.climbSearchRadius = Math.max(1, Math.min(32, this.climbSearchRadius));
@@ -466,6 +508,34 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int forageMaxSnowDepth() {
 		return config().forageMaxSnowDepth;
+	}
+
+	public static double calciteDepleteChance() {
+		return config().calciteDepleteChance;
+	}
+
+	public static int forageSaltLicksMin() {
+		return config().forageSaltLicksMin;
+	}
+
+	public static int forageSaltLicksMax() {
+		return config().forageSaltLicksMax;
+	}
+
+	public static int forageSaltMinStage() {
+		return config().forageSaltMinStage;
+	}
+
+	public static int forageVeinBlocks() {
+		return config().forageVeinBlocks;
+	}
+
+	public static double forageVeinRadius() {
+		return config().forageVeinRadius;
+	}
+
+	public static int forageVeinCooldownTicks() {
+		return config().forageVeinCooldownTicks;
 	}
 
 	public static int climbBurstIntervalTicks() {

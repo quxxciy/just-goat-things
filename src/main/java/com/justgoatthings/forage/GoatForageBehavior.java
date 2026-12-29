@@ -92,6 +92,16 @@ public class GoatForageBehavior extends Behavior<Goat> {
 		if (GoatClimb.isDriving(goat)) {
 			// The climb route owns movement (and may hold the goat on a wall between bursts).
 			brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(target));
+
+			if (GoatClimb.isHoldingAtGoal(goat)) {
+				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+				double lickDistance = JustGoatThingsConfig.forageLickDistance();
+
+				if (goat.distanceToSqr(Vec3.atCenterOf(target)) <= lickDistance * lickDistance) {
+					GoatForage.tryLick(level, goat, target, timestamp);
+				}
+			}
+
 			return;
 		}
 
@@ -139,6 +149,11 @@ public class GoatForageBehavior extends Behavior<Goat> {
 		BlockPos approach = GoatForage.findApproachPos(level, goat, target);
 
 		if (approach == null) {
+			if (GoatClimb.tryPlanHangToTarget(level, goat, target, timestamp)) {
+				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+				return;
+			}
+
 			BlockPos top = target.above();
 
 			if (top.getY() > goat.blockPosition().getY()
@@ -219,6 +234,13 @@ public class GoatForageBehavior extends Behavior<Goat> {
 				}
 
 				if (GoatClimb.tryPlanTo(level, goat, approach, target, timestamp)) {
+					this.pathFailures = 0;
+					this.lastTarget = null;
+					goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+					return;
+				}
+
+				if (GoatClimb.tryPlanHangToTarget(level, goat, target, timestamp)) {
 					this.pathFailures = 0;
 					this.lastTarget = null;
 					goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);

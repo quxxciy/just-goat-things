@@ -34,8 +34,18 @@ public final class ClimbPathPlanner {
 	private ClimbPathPlanner() {
 	}
 
-	public static @Nullable List<Step> findPath(ServerLevel level, Goat goat, BlockPos start, BlockPos goal) {
-		if (!GoatClimb.isStandable(level, start) || !GoatClimb.isStandable(level, goal)) {
+	public static @Nullable List<Step> findPath(
+		ServerLevel level,
+		Goat goat,
+		BlockPos start,
+		BlockPos goal,
+		boolean goalHang
+	) {
+		if (!GoatClimb.isStandable(level, start)) {
+			return null;
+		}
+
+		if (goalHang ? !GoatClimb.isHangable(level, goal) : !GoatClimb.isStandable(level, goal)) {
 			return null;
 		}
 
@@ -72,7 +82,7 @@ public final class ClimbPathPlanner {
 
 			visited++;
 
-			if (!current.key.hang && current.key.pos.equals(goal)) {
+			if (current.key.hang == goalHang && current.key.pos.equals(goal)) {
 				return reconstruct(current);
 			}
 

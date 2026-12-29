@@ -3,6 +3,7 @@ package com.justgoatthings.forage;
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
+import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.taming.GoatTaming;
@@ -39,9 +40,11 @@ import java.util.UUID;
 /**
  * Stage 3: wild and wandering tamed goats seek salt-bearing blocks, lick them and sometimes fight over them.
  *
- * <p>Ordinary licking consumes rock salt stages (calcite stays untouched), but never touches taming state or
- * {@code taming_used}. Taming still happens only through the taming activity. A separate fight activity uses a custom
- * ram implementation with vanilla numbers so the vanilla goat ram target conditions (which exclude goats) stay untouched.</p>
+ * <p>Ordinary licking consumes rock salt stages but leaves at least {@code forageSaltMinStage} stages, rolls a chance
+ * to deplete calcite, and never touches taming state or {@code taming_used}. A vein area is put on a personal cooldown
+ * after a few blocks so the goat moves on. Taming still happens only through the taming activity. A separate fight
+ * activity uses a custom ram implementation with vanilla numbers so the vanilla goat ram target conditions (which
+ * exclude goats) stay untouched.</p>
  */
 public final class GoatForage {
 	public static final Activity FORAGE_ACTIVITY = new Activity("justgoatthings:foraging");
@@ -115,11 +118,19 @@ public final class GoatForage {
 			BlockPos found = findNearestTarget(level, goat, data, now);
 
 			if (found != null) {
-				data.startForage(found);
+				int lickLimit = level.getBlockState(found).is(ModBlocks.ROCK_SALT)
+					? Mth.nextInt(
+						level.getRandom(),
+						JustGoatThingsConfig.forageSaltLicksMin(),
+						JustGoatThingsConfig.forageSaltLicksMax()
+					)
+					: JustGoatThingsConfig.forageLicksPerVisit();
+				data.startForage(found, lickLimit);
 				target = found;
 				log("FORAGE target goat=" + GoatTaming.goatDesc(goat)
 					+ " block=" + found.toShortString()
-					+ " dist=" + GoatTaming.fmt(Math.sqrt(goat.distanceToSqr(Vec3.atCenterOf(found)))));
+					+ " dist=" + GoatTaming.fmt(Math.sqrt(goat.distanceToSqr(Vec3.atCenterOf(found))))
+					+ " visitLimit=" + lickLimit);
 			}
 		}
 
@@ -179,7 +190,11 @@ public final class GoatForage {
 
 			BlockState state = level.getBlockState(pos);
 
-			if (!state.is(Blocks.CALCITE) && !state.is(ModBlocks.DEPLETED_CALCITE) && !state.is(ModBlocks.ROCK_SALT)) {
+			if (!state.is(Blocks.CALCITE) && !state.is(ModBlocks.ROCK_SALT)) {
+				continue;
+			}
+
+			if (data.isVeinOnCooldown(pos, now, JustGoatThingsConfig.forageVeinRadius())) {
 				continue;
 			}
 
@@ -205,7 +220,11 @@ public final class GoatForage {
 
 		BlockState state = level.getBlockState(pos);
 
-		if (state.is(Blocks.CALCITE) || state.is(ModBlocks.DEPLETED_CALCITE)) {
+		if (data.isVeinOnCooldown(pos, now, JustGoatThingsConfig.forageVeinRadius())) {
+			return false;
+		}
+
+		if (state.is(Blocks.CALCITE)) {
 			return isAccessible(level, pos);
 		}
 
@@ -213,7 +232,7 @@ public final class GoatForage {
 			return false;
 		}
 
-		if (state.getValue(RockSaltBlock.STAGE) <= 0) {
+		if (state.getValue(RockSaltBlock.STAGE) <= JustGoatThingsConfig.forageSaltMinStage()) {
 			return false;
 		}
 
@@ -227,10 +246,19 @@ public final class GoatForage {
 	}
 
 	/**
-	 * A block is accessible when it is at the surface or covered only by snow/snow layers. Goats clear that snow
-	 * themselves before licking; solid blocks above make the target unreachable for them.
+	 * A block is accessible when it is exposed from above (air or snow only) or when the goat can lick it from a
+	 * side: a standable or hangable cell next to it within lick distance. Solid blocks above no longer make a target
+	 * unreachable when a side cell is available (for example salt embedded in a wall).
 	 */
 	public static boolean isAccessible(ServerLevel level, BlockPos pos) {
+		if (hasTopAccess(level, pos)) {
+			return true;
+		}
+
+		return hasSideLickSpot(level, pos);
+	}
+
+	private static boolean hasTopAccess(ServerLevel level, BlockPos pos) {
 		int maxSnowDepth = JustGoatThingsConfig.forageMaxSnowDepth();
 		BlockPos above = pos.above();
 
@@ -249,6 +277,28 @@ public final class GoatForage {
 		}
 
 		return level.getBlockState(above).isAir();
+	}
+
+	private static boolean hasSideLickSpot(ServerLevel level, BlockPos pos) {
+		double lickDistance = JustGoatThingsConfig.forageLickDistance();
+		double lickDistanceSqr = lickDistance * lickDistance;
+		Vec3 targetCenter = Vec3.atCenterOf(pos);
+
+		for (Direction direction : Direction.Plane.HORIZONTAL) {
+			BlockPos candidate = pos.relative(direction);
+
+			if (!GoatClimb.isStandable(level, candidate) && !GoatClimb.isHangable(level, candidate)) {
+				continue;
+			}
+
+			Vec3 feet = new Vec3(candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5);
+
+			if (feet.distanceToSqr(targetCenter) <= lickDistanceSqr) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	public static boolean isSnow(BlockState state) {
@@ -366,8 +416,9 @@ public final class GoatForage {
 	}
 
 	/**
-	 * Performs one ordinary lick. Rock salt loses one stage; calcite/depleted calcite stay unchanged.
-	 * Never modifies taming state or taming_used.
+	 * Performs one ordinary lick. Rock salt loses one stage but ordinary foraging never lowers it below
+	 * {@code forageSaltMinStage} (default 1, leaving one stage for the player). Calcite has a configurable chance per
+	 * lick to become depleted calcite. Never modifies taming state or taming_used.
 	 */
 	public static boolean tryLick(ServerLevel level, Goat goat, BlockPos pos, long now) {
 		GoatForageData data = data(goat);
@@ -386,11 +437,13 @@ public final class GoatForage {
 		}
 
 		BlockState state = level.getBlockState(pos);
+		boolean visitEnded = false;
 
 		if (state.is(ModBlocks.ROCK_SALT)) {
 			int stage = state.getValue(RockSaltBlock.STAGE);
+			int minStage = JustGoatThingsConfig.forageSaltMinStage();
 
-			if (stage <= 0) {
+			if (stage <= minStage) {
 				data.clearForage();
 				return false;
 			}
@@ -406,24 +459,65 @@ public final class GoatForage {
 				+ " block=" + pos.toShortString()
 				+ " stage=" + stage + "->" + nextStage);
 
-			if (nextStage <= 0) {
-				data.clearForage();
+			if (nextStage <= minStage) {
+				visitEnded = true;
+			}
+		} else if (state.is(Blocks.CALCITE)) {
+			boolean depleted = level.getRandom().nextDouble() < JustGoatThingsConfig.calciteDepleteChance();
+
+			if (depleted) {
+				level.setBlock(pos, ModBlocks.DEPLETED_CALCITE.defaultBlockState(), 3);
+				log("LICK calcite goat=" + GoatTaming.goatDesc(goat)
+					+ " block=" + pos.toShortString()
+					+ " depleted=true");
+				visitEnded = true;
+			} else {
+				log("LICK calcite goat=" + GoatTaming.goatDesc(goat)
+					+ " block=" + pos.toShortString()
+					+ " depleted=false");
 			}
 		} else {
-			log("LICK calcite goat=" + GoatTaming.goatDesc(goat)
-				+ " block=" + pos.toShortString());
+			data.clearForage();
+			return false;
 		}
 
 		playLickSound(level, pos, goat);
 		data.setNextForageLickTick(now + JustGoatThingsConfig.forageLickIntervalTicks());
 		data.incrementForageLicksThisVisit();
 
-		if (data.getForageLicksThisVisit() >= JustGoatThingsConfig.forageLicksPerVisit()) {
-			data.cooldownBlock(pos, now + JustGoatThingsConfig.forageVisitCooldownTicks());
-			data.clearForage();
+		int lickLimit = data.getForageVisitLickLimit();
+
+		if (lickLimit <= 0) {
+			lickLimit = JustGoatThingsConfig.forageLicksPerVisit();
+		}
+
+		if (!visitEnded && data.getForageLicksThisVisit() >= lickLimit) {
+			visitEnded = true;
+		}
+
+		if (visitEnded) {
+			finishForageVisit(data, pos, now);
 		}
 
 		return true;
+	}
+
+	private static void finishForageVisit(GoatForageData data, BlockPos pos, long now) {
+		data.cooldownBlock(pos, now + JustGoatThingsConfig.forageVisitCooldownTicks());
+		data.clearForage();
+
+		if (data.recordVeinVisit(
+			pos,
+			now,
+			JustGoatThingsConfig.forageVeinRadius(),
+			JustGoatThingsConfig.forageVeinBlocks(),
+			JustGoatThingsConfig.forageVeinCooldownTicks()
+		)) {
+			log("VEIN cooldown block=" + pos.toShortString()
+				+ " radius=" + GoatTaming.fmt(JustGoatThingsConfig.forageVeinRadius())
+				+ " blocks=" + JustGoatThingsConfig.forageVeinBlocks()
+				+ " ticks=" + JustGoatThingsConfig.forageVeinCooldownTicks());
+		}
 	}
 
 	private static void tickContestedFight(ServerLevel level, Goat goat, GoatForageData data, BlockPos target, long now) {
@@ -441,7 +535,7 @@ public final class GoatForage {
 		if (targetState.is(ModBlocks.ROCK_SALT)) {
 			fightChance = JustGoatThingsConfig.conflictFightChance();
 			reason = "salt contest";
-		} else if (targetState.is(Blocks.CALCITE) || targetState.is(ModBlocks.DEPLETED_CALCITE)) {
+		} else if (targetState.is(Blocks.CALCITE)) {
 			fightChance = JustGoatThingsConfig.calciteConflictFightChance();
 			reason = "calcite contest";
 		} else {
@@ -482,17 +576,24 @@ public final class GoatForage {
 		long now
 	) {
 		double radius = JustGoatThingsConfig.forageSearchRadius();
+		double veinRadius = JustGoatThingsConfig.forageVeinRadius();
+		double veinRadiusSqr = veinRadius * veinRadius;
 		List<Goat> goats = level.getEntitiesOfClass(
 			Goat.class,
-			new AABB(target).inflate(radius),
+			new AABB(target).inflate(Math.max(radius, veinRadius + 1.0)),
 			other -> {
 				if (other == goat || other.isBaby() || GoatTaming.isTamed(other)) {
 					return false;
 				}
 
 				GoatForageData otherData = data(other);
+				BlockPos otherTarget = otherData.getForageBlock();
 
-				if (!target.equals(otherData.getForageBlock())) {
+				if (otherTarget == null || otherTarget.distSqr(target) > veinRadiusSqr) {
+					return false;
+				}
+
+				if (!sameForageResource(level, target, otherTarget)) {
 					return false;
 				}
 
@@ -513,6 +614,12 @@ public final class GoatForage {
 		}
 
 		return nearest;
+	}
+
+	private static boolean sameForageResource(ServerLevel level, BlockPos first, BlockPos second) {
+		boolean firstIsSalt = level.getBlockState(first).is(ModBlocks.ROCK_SALT);
+		boolean secondIsSalt = level.getBlockState(second).is(ModBlocks.ROCK_SALT);
+		return firstIsSalt == secondIsSalt;
 	}
 
 	private static void tickRandomFight(ServerLevel level, Goat goat, GoatForageData data, long now) {

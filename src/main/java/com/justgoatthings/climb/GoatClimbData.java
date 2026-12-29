@@ -73,6 +73,7 @@ public final class GoatClimbData {
 		public double actionStartY;
 		public @Nullable BlockPos ballTarget;
 		public int vaultPhase;
+		public boolean holdingAtGoal;
 
 		public Route(BlockPos forageTarget, BlockPos goal, List<Step> steps, long deadline) {
 			this.forageTarget = forageTarget;

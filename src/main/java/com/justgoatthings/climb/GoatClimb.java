@@ -48,6 +48,15 @@ public final class GoatClimb {
 		return data(goat).hasRoute();
 	}
 
+	/**
+	 * True once a hanging-goal route reached its final wall cell. The goat is held there while it licks; when the
+	 * forage target is finished, the route is cancelled and the goat drops down.
+	 */
+	public static boolean isHoldingAtGoal(Goat goat) {
+		Route route = data(goat).getRoute();
+		return route != null && route.holdingAtGoal;
+	}
+
 	public static boolean isStandable(ServerLevel level, BlockPos pos) {
 		if (!isPassable(level, pos) || !isPassable(level, pos.above())) {
 			return false;
@@ -116,6 +125,17 @@ public final class GoatClimb {
 		BlockPos forageTarget,
 		long now
 	) {
+		return tryPlanTo(level, goat, goal, forageTarget, now, false);
+	}
+
+	private static boolean tryPlanTo(
+		ServerLevel level,
+		Goat goat,
+		BlockPos goal,
+		BlockPos forageTarget,
+		long now,
+		boolean goalHang
+	) {
 		GoatClimbData data = data(goat);
 
 		if (data.hasRoute()) {
@@ -135,11 +155,11 @@ public final class GoatClimb {
 			return false;
 		}
 
-		if (!isStandable(level, goal)) {
+		if (goalHang ? !isHangable(level, goal) : !isStandable(level, goal)) {
 			return false;
 		}
 
-		List<Step> steps = ClimbPathPlanner.findPath(level, goat, goat.blockPosition(), goal);
+		List<Step> steps = ClimbPathPlanner.findPath(level, goat, goat.blockPosition(), goal, goalHang);
 
 		if (steps == null) {
 			log("NO ROUTE goat=" + GoatTaming.goatDesc(goat)
@@ -184,6 +204,56 @@ public final class GoatClimb {
 		return true;
 	}
 
+	/**
+	 * Plans a route to a hanging cell next to the target, for targets that cannot be reached from above (for example
+	 * salt embedded in a wall). The goat clings to the wall, licks, and is released when the visit ends.
+	 */
+	public static boolean tryPlanHangToTarget(ServerLevel level, Goat goat, BlockPos target, long now) {
+		GoatClimbData data = data(goat);
+
+		if (data.hasRoute() || data.isTemporarilyFailed(target, now)) {
+			return false;
+		}
+
+		if (!goat.onGround() || !isStandable(level, goat.blockPosition())) {
+			return false;
+		}
+
+		double lickDistance = JustGoatThingsConfig.forageLickDistance();
+		double lickDistanceSqr = lickDistance * lickDistance;
+		Vec3 targetCenter = Vec3.atCenterOf(target);
+		BlockPos start = goat.blockPosition();
+		BlockPos best = null;
+		double bestDistance = Double.MAX_VALUE;
+
+		for (Direction direction : Direction.Plane.HORIZONTAL) {
+			BlockPos candidate = target.relative(direction);
+
+			if (!isHangable(level, candidate) || candidate.getY() <= start.getY()) {
+				continue;
+			}
+
+			Vec3 feet = new Vec3(candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5);
+
+			if (feet.distanceToSqr(targetCenter) > lickDistanceSqr) {
+				continue;
+			}
+
+			double distance = candidate.distSqr(start);
+
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				best = candidate;
+			}
+		}
+
+		if (best == null) {
+			return false;
+		}
+
+		return tryPlanTo(level, goat, best, target, now, true);
+	}
+
 	public static void tick(ServerLevel level, Goat goat) {
 		GoatClimbData data = data(goat);
 		Route route = data.getRoute();
@@ -211,7 +281,12 @@ public final class GoatClimb {
 		goat.getNavigation().stop();
 
 		if (route.index >= route.steps.size()) {
-			finishRoute(goat, data, route, now);
+			if (isHangGoal(route)) {
+				holdAtHangGoal(level, goat, data, route, now);
+			} else {
+				finishRoute(goat, data, route, now);
+			}
+
 			return;
 		}
 
@@ -243,8 +318,41 @@ public final class GoatClimb {
 		tickAction(level, goat, data, route, current, next, now);
 
 		if (data.getRoute() == route && route.index >= route.steps.size()) {
-			finishRoute(goat, data, route, now);
+			if (isHangGoal(route)) {
+				holdAtHangGoal(level, goat, data, route, now);
+			} else {
+				finishRoute(goat, data, route, now);
+			}
 		}
+	}
+
+	private static boolean isHangGoal(Route route) {
+		return !route.steps.isEmpty() && route.steps.get(route.steps.size() - 1).type() == StepType.HANG;
+	}
+
+	private static void holdAtHangGoal(
+		ServerLevel level,
+		Goat goat,
+		GoatClimbData data,
+		Route route,
+		long now
+	) {
+		Step last = route.steps.get(route.steps.size() - 1);
+
+		if (!isHangable(level, last.pos())) {
+			failRoute(level, goat, data, route, "wall lost at goal", now);
+			return;
+		}
+
+		if (!route.holdingAtGoal) {
+			route.holdingAtGoal = true;
+			log("HOLD goat=" + GoatTaming.goatDesc(goat)
+				+ " goal=" + route.goal.toShortString()
+				+ " forage=" + route.forageTarget.toShortString()
+				+ " tick=" + now);
+		}
+
+		holdHanging(goat, last.pos());
 	}
 
 	public static void cancel(ServerLevel level, Goat goat, String reason) {
