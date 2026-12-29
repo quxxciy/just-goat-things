@@ -14,7 +14,7 @@ public final class GoatTamingData {
 	public static final int TAMED_STATE_WANDER = 0;
 	public static final int TAMED_STATE_FOLLOW_DISTANCE = 1;
 	public static final int TAMED_STATE_FOLLOW_PUSH = 2;
-	/** Reserved for stage 3: wander with an explicit goal to climb walls. */
+	/** Wander with a self-directed climbing goal; entered by mood or set manually. */
 	public static final int TAMED_STATE_CLIMB_WANDER = 3;
 
 	private boolean tamed;
@@ -37,6 +37,7 @@ public final class GoatTamingData {
 	private long followUnreachableSince;
 	private long nextTeleportAttemptTick;
 	private long nextPushMoodCheckTick;
+	private long nextClimbMoodCheckTick;
 	private long nextFollowClimbPlanTick;
 	private boolean followJumpInProgress;
 	private long followJumpCooldownUntil;
@@ -214,12 +215,26 @@ public final class GoatTamingData {
 		this.followUntil = 0L;
 	}
 
+	public void startClimbWander() {
+		this.tamedState = TAMED_STATE_CLIMB_WANDER;
+		this.followUntil = 0L;
+		this.resetFollowTracking();
+	}
+
 	public long getNextPushMoodCheckTick() {
 		return this.nextPushMoodCheckTick;
 	}
 
 	public void setNextPushMoodCheckTick(long nextPushMoodCheckTick) {
 		this.nextPushMoodCheckTick = nextPushMoodCheckTick;
+	}
+
+	public long getNextClimbMoodCheckTick() {
+		return this.nextClimbMoodCheckTick;
+	}
+
+	public void setNextClimbMoodCheckTick(long nextClimbMoodCheckTick) {
+		this.nextClimbMoodCheckTick = nextClimbMoodCheckTick;
 	}
 
 	public long getNextFollowPathCheckTick() {

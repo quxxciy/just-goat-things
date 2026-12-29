@@ -121,6 +121,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public double pushMoodChance = 0.01;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int climbMoodCheckIntervalTicks = 200;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double climbMoodChance = 0.01;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
 	public double hornCallRadius = 64.0;
 
@@ -507,6 +515,8 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.followDurationTicks = Math.max(1, this.followDurationTicks);
 		this.pushMoodCheckIntervalTicks = Math.max(1, this.pushMoodCheckIntervalTicks);
 		this.pushMoodChance = Math.max(0.0, Math.min(1.0, this.pushMoodChance));
+		this.climbMoodCheckIntervalTicks = Math.max(1, this.climbMoodCheckIntervalTicks);
+		this.climbMoodChance = Math.max(0.0, Math.min(1.0, this.climbMoodChance));
 		this.hornCallRadius = Math.max(1.0, this.hornCallRadius);
 		this.followSpeed = Math.max(0.1, this.followSpeed);
 		this.followTeleportDistance = Math.max(1.0, this.followTeleportDistance);
@@ -687,6 +697,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double pushMoodChance() {
 		return config().pushMoodChance;
+	}
+
+	public static int climbMoodCheckIntervalTicks() {
+		return config().climbMoodCheckIntervalTicks;
+	}
+
+	public static double climbMoodChance() {
+		return config().climbMoodChance;
 	}
 
 	public static double hornCallRadius() {

@@ -221,6 +221,7 @@ public final class GoatTaming {
 		}
 
 		rollPushMood(level, goat, data, now);
+		rollClimbMood(level, goat, data, now);
 
 		int state = data.getTamedState();
 
@@ -411,6 +412,61 @@ public final class GoatTaming {
 			data.startPush();
 			log("MOOD push goat=" + goatDesc(goat) + " now=" + now);
 		}
+	}
+
+	/**
+	 * Separate random mood that sends a wandering or following tamed goat into CLIMB_WANDER. Push mood is rolled
+	 * first and keeps priority; a goat already in FOLLOW_PUSH or CLIMB_WANDER is not checked.
+	 */
+	private static void rollClimbMood(ServerLevel level, Goat goat, GoatTamingData data, long now) {
+		int state = data.getTamedState();
+
+		if (state != GoatTamingData.TAMED_STATE_WANDER && state != GoatTamingData.TAMED_STATE_FOLLOW_DISTANCE) {
+			return;
+		}
+
+		double chance = JustGoatThingsConfig.climbMoodChance();
+
+		if (chance <= 0.0) {
+			return;
+		}
+
+		if (now < data.getNextClimbMoodCheckTick()) {
+			return;
+		}
+
+		data.setNextClimbMoodCheckTick(now + JustGoatThingsConfig.climbMoodCheckIntervalTicks());
+
+		if (level.getRandom().nextDouble() < chance) {
+			data.startClimbWander();
+			log("MOOD climb goat=" + goatDesc(goat) + " now=" + now);
+		}
+	}
+
+	/**
+	 * Salted wheat ends FOLLOW_PUSH: the goat returns to WANDER and stops pushing. The push mood check is postponed by
+	 * one full interval so the same-tick push roll cannot put the goat straight back into FOLLOW_PUSH.
+	 */
+	public static void leaveFollowPushAfterFeeding(ServerLevel level, Goat goat) {
+		GoatTamingData data = data(goat);
+
+		if (!data.isFollowPush()) {
+			return;
+		}
+
+		long now = level.getGameTime();
+		data.startWander();
+		data.resetFollowTracking();
+		data.setNextPushMoodCheckTick(now + JustGoatThingsConfig.pushMoodCheckIntervalTicks());
+
+		// The follow activity drove MoveControl directly in FOLLOW_PUSH; clear its target so the goat stops pushing.
+		Brain<?> brain = goat.getBrain();
+		brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+		brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
+		goat.getNavigation().stop();
+		goat.getMoveControl().setWait();
+
+		log("FEED leave push goat=" + goatDesc(goat) + " now=" + now);
 	}
 
 	/**
@@ -666,6 +722,7 @@ public final class GoatTaming {
 		data.setTamedState(tamedState);
 		data.setFollowUntil(section.getLongOr("FollowUntil", 0L));
 		data.setNextPushMoodCheckTick(0L);
+		data.setNextClimbMoodCheckTick(0L);
 
 		if (!data.isTamed()) {
 			data.startWander();

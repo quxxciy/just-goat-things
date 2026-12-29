@@ -199,12 +199,18 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 				return;
 			}
 
+			boolean leavePush = GoatTaming.data(goat).isFollowPush();
+
 			if (goat.canFallInLove()) {
 				if (player instanceof ServerPlayer serverPlayer && goat.level() instanceof ServerLevel serverLevel) {
 					stack.consume(1, player);
 					goat.setInLove(serverPlayer);
 					this.playEatingSound();
 					GoatHealing.heal(serverLevel, goat, "salted_wheat");
+
+					if (leavePush) {
+						GoatTaming.leaveFollowPushAfterFeeding(serverLevel, goat);
+					}
 				}
 
 				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
@@ -217,6 +223,23 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 					stack.consume(1, player);
 					GoatHealing.heal(serverLevel, goat, "salted_wheat");
 					this.playEatingSound();
+
+					if (leavePush) {
+						GoatTaming.leaveFollowPushAfterFeeding(serverLevel, goat);
+					}
+				}
+
+				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+				return;
+			}
+
+			// A pushing goat at full health and out of the love cooldown still eats and stops pushing, even though
+			// there is nothing to heal or breed. Other tamed goats at full health keep the old PASS behavior.
+			if (leavePush) {
+				if (goat.level() instanceof ServerLevel serverLevel) {
+					stack.consume(1, player);
+					this.playEatingSound();
+					GoatTaming.leaveFollowPushAfterFeeding(serverLevel, goat);
 				}
 
 				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
