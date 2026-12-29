@@ -3,12 +3,14 @@ package com.justgoatthings.climb;
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.climb.GoatClimbData.Action;
 import com.justgoatthings.climb.GoatClimbData.Route;
+import com.justgoatthings.climb.GoatClimbData.RoutePurpose;
 import com.justgoatthings.climb.GoatClimbData.Step;
 import com.justgoatthings.climb.GoatClimbData.StepType;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageData;
 import com.justgoatthings.taming.GoatTaming;
+import com.justgoatthings.taming.GoatTamingData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -18,11 +20,17 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.LongJumpUtil;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,6 +43,7 @@ import java.util.Optional;
  * can vault from the wall onto a solid top. All state is server-side and transient; it is never written to NBT.</p>
  */
 public final class GoatClimb {
+	public static final Activity CLIMB_ACTIVITY = new Activity("justgoatthings:climbing");
 	private static final int[] JUMP_ANGLES = {75, 70, 80, 65};
 
 	private GoatClimb() {
@@ -114,7 +123,8 @@ public final class GoatClimb {
 	}
 
 	/**
-	 * Starts a climbing route when the goat can reach {@code goal} by wall bursts/jumps but vanilla navigation cannot.
+	 * Starts a foraging climbing route when the goat can reach {@code goal} by wall bursts/jumps but vanilla navigation
+	 * cannot.
 	 *
 	 * @return true if a route was started or already exists
 	 */
@@ -136,10 +146,157 @@ public final class GoatClimb {
 		long now,
 		boolean goalHang
 	) {
+		return startRoute(
+			level,
+			goat,
+			RoutePurpose.FORAGE,
+			forageTarget,
+			goal,
+			goalHang,
+			now,
+			false
+		);
+	}
+
+	public static @Nullable RoutePurpose routePurpose(Goat goat) {
+		Route route = data(goat).getRoute();
+		return route == null ? null : route.purpose;
+	}
+
+	/**
+	 * A self-directed climb in {@code CLIMB_WANDER}. This is the only place that picks a destination for the wander
+	 * state; normal wandering/foraging remains unchanged and {@code WANDER}/{@code FOLLOW_*} never call it.
+	 */
+	public static boolean tryPlanWanderClimb(ServerLevel level, Goat goat, long now) {
+		if (!canClimbWander(goat, now) || data(goat).hasRoute()) {
+			return false;
+		}
+
+		if (GoatForage.hasForageTarget(goat) || GoatForage.isFighting(goat)) {
+			return false;
+		}
+
+		if (!goat.onGround() || !isStandable(level, goat.blockPosition())) {
+			return false;
+		}
+
+		BlockPos start = goat.blockPosition();
+		List<BlockPos> candidates = collectStandCandidates(
+			level,
+			start,
+			JustGoatThingsConfig.climbSearchRadius(),
+			JustGoatThingsConfig.climbSearchVerticalRadius(),
+			start.getY()
+		);
+
+		if (candidates.isEmpty()) {
+			return false;
+		}
+
+		for (int i = candidates.size() - 1; i > 0; i--) {
+			int j = goat.getRandom().nextInt(i + 1);
+			Collections.swap(candidates, i, j);
+		}
+
+		int attempts = Math.min(candidates.size(), JustGoatThingsConfig.climbWanderGoalAttempts());
+
+		for (int i = 0; i < attempts; i++) {
+			BlockPos goal = candidates.get(i);
+
+			if (startRoute(
+				level,
+				goat,
+				RoutePurpose.CLIMB_WANDER,
+				goal,
+				goal,
+				false,
+				now,
+				true
+			)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Plans a climb to the owner for a following goat whose vanilla path to the owner is not reachable. Only goals
+	 * above the goat are considered: climbing is a way to get up to a roof, not a replacement for ordinary walking.
+	 */
+	public static boolean tryPlanFollowToOwner(ServerLevel level, Goat goat, Player owner, long now) {
+		GoatClimbData data = data(goat);
+		GoatTamingData taming = GoatTaming.data(goat);
+
+		if (!GoatTaming.isTamed(goat) || !taming.isFollowingOwner() || data.hasRoute()) {
+			return false;
+		}
+
+		if (GoatTaming.isFollowSuppressed(goat, owner)) {
+			return false;
+		}
+
+		if (goat.isInLove()
+			|| goat.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET)
+			|| GoatForage.isFighting(goat)) {
+			return false;
+		}
+
+		if (!goat.onGround() || !isStandable(level, goat.blockPosition())) {
+			return false;
+		}
+
+		BlockPos start = goat.blockPosition();
+		List<BlockPos> candidates = collectStandCandidates(
+			level,
+			owner.blockPosition(),
+			JustGoatThingsConfig.followClimbGoalHorizontalRange(),
+			JustGoatThingsConfig.followClimbGoalVerticalRange(),
+			start.getY()
+		);
+
+		if (candidates.isEmpty()) {
+			return false;
+		}
+
+		candidates.sort(Comparator.comparingDouble(pos -> pos.distSqr(start)));
+		int attempts = Math.min(candidates.size(), JustGoatThingsConfig.followClimbGoalAttempts());
+
+		for (int i = 0; i < attempts; i++) {
+			BlockPos goal = candidates.get(i);
+
+			if (startRoute(
+				level,
+				goat,
+				RoutePurpose.FOLLOW,
+				goal,
+				goal,
+				false,
+				now,
+				true
+			)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static boolean startRoute(
+		ServerLevel level,
+		Goat goat,
+		RoutePurpose purpose,
+		BlockPos anchor,
+		BlockPos goal,
+		boolean goalHang,
+		long now,
+		boolean requireHang
+	) {
 		GoatClimbData data = data(goat);
 
 		if (data.hasRoute()) {
-			return data.getRoute().goal.equals(goal);
+			Route existing = data.getRoute();
+			return existing.purpose == purpose && existing.goal.equals(goal);
 		}
 
 		// Climbing is only a way to get higher. Vanilla pathfinding remains responsible for ordinary walking.
@@ -147,7 +304,7 @@ public final class GoatClimb {
 			return false;
 		}
 
-		if (data.isTemporarilyFailed(forageTarget, now)) {
+		if (data.isTemporarilyFailed(anchor, now)) {
 			return false;
 		}
 
@@ -162,9 +319,12 @@ public final class GoatClimb {
 		List<Step> steps = ClimbPathPlanner.findPath(level, goat, goat.blockPosition(), goal, goalHang);
 
 		if (steps == null) {
-			log("NO ROUTE goat=" + GoatTaming.goatDesc(goat)
-				+ " start=" + goat.blockPosition().toShortString()
-				+ " goal=" + goal.toShortString());
+			if (purpose == RoutePurpose.FORAGE) {
+				log("NO ROUTE goat=" + GoatTaming.goatDesc(goat)
+					+ " start=" + goat.blockPosition().toShortString()
+					+ " goal=" + goal.toShortString());
+			}
+
 			return false;
 		}
 
@@ -172,8 +332,13 @@ public final class GoatClimb {
 			return false;
 		}
 
+		if (requireHang && !containsHang(steps)) {
+			return false;
+		}
+
 		Route route = new Route(
-			forageTarget,
+			purpose,
+			anchor,
 			goal,
 			steps,
 			now + JustGoatThingsConfig.climbRouteTimeoutTicks()
@@ -196,12 +361,103 @@ public final class GoatClimb {
 		}
 
 		log("START goat=" + GoatTaming.goatDesc(goat)
+			+ " purpose=" + purpose
 			+ " goal=" + goal.toShortString()
-			+ " forage=" + forageTarget.toShortString()
+			+ " anchor=" + anchor.toShortString()
 			+ " steps=" + (steps.size() - 1)
 			+ " path=[" + path + "]"
 			+ " tick=" + now);
 		return true;
+	}
+
+	private static boolean containsHang(List<Step> steps) {
+		for (Step step : steps) {
+			if (step.type() == StepType.HANG) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static List<BlockPos> collectStandCandidates(
+		ServerLevel level,
+		BlockPos center,
+		int horizontal,
+		int vertical,
+		int minYExclusive
+	) {
+		List<BlockPos> candidates = new ArrayList<>();
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+
+		for (int dx = -horizontal; dx <= horizontal; dx++) {
+			for (int dz = -horizontal; dz <= horizontal; dz++) {
+				for (int dy = -vertical; dy <= vertical; dy++) {
+					int y = center.getY() + dy;
+
+					if (y <= minYExclusive) {
+						continue;
+					}
+
+					pos.set(center.getX() + dx, y, center.getZ() + dz);
+
+					if (!level.isLoaded(pos)) {
+						continue;
+					}
+
+					if (isStandable(level, pos)) {
+						candidates.add(pos.immutable());
+					}
+				}
+			}
+		}
+
+		return candidates;
+	}
+
+	/**
+	 * True while a supplied tamed goat may keep its self-directed climb route. Leashes, passengers, breeding and
+	 * taming/punishment windows all cancel it, just like ordinary foraging.
+	 */
+	public static boolean canClimbWander(Goat goat, long now) {
+		if (!GoatTaming.isTamed(goat)) {
+			return false;
+		}
+
+		GoatTamingData taming = GoatTaming.data(goat);
+
+		if (taming.getTamedState() != GoatTamingData.TAMED_STATE_CLIMB_WANDER) {
+			return false;
+		}
+
+		if (goat.isPassenger() || goat.getLeashHolder() instanceof LeashFenceKnotEntity) {
+			return false;
+		}
+
+		if (goat.isInLove() || goat.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET)) {
+			return false;
+		}
+
+		return now >= taming.getOffendedUntil();
+	}
+
+	private static boolean canClimbFollow(ServerLevel level, Goat goat) {
+		if (!GoatTaming.isTamed(goat)) {
+			return false;
+		}
+
+		GoatTamingData taming = GoatTaming.data(goat);
+
+		if (!taming.isFollowingOwner()) {
+			return false;
+		}
+
+		if (goat.isInLove() || goat.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET)) {
+			return false;
+		}
+
+		Player owner = GoatTaming.findOwner(level, goat);
+		return owner != null && !GoatTaming.isFollowSuppressed(goat, owner);
 	}
 
 	/**
@@ -256,18 +512,29 @@ public final class GoatClimb {
 
 	public static void tick(ServerLevel level, Goat goat) {
 		GoatClimbData data = data(goat);
+		long now = level.getGameTime();
 		Route route = data.getRoute();
 
 		if (route == null) {
+			if (canClimbWander(goat, now) && now >= data.getNextWanderClimbTick()) {
+				data.setNextWanderClimbTick(now + JustGoatThingsConfig.climbWanderIntervalTicks());
+				tryPlanWanderClimb(level, goat, now);
+			}
+
 			return;
 		}
 
-		long now = level.getGameTime();
 		GoatForageData forageData = GoatForage.data(goat);
 
-		if (!route.forageTarget.equals(forageData.getForageBlock())
-			|| GoatTaming.isTamingActive(goat)
-			|| !GoatForage.canForage(goat, forageData, now)) {
+		boolean valid = switch (route.purpose) {
+			case FORAGE -> route.anchor.equals(forageData.getForageBlock())
+				&& !GoatTaming.isTamingActive(goat)
+				&& GoatForage.canForage(goat, forageData, now);
+			case CLIMB_WANDER -> canClimbWander(goat, now);
+			case FOLLOW -> canClimbFollow(level, goat);
+		};
+
+		if (!valid) {
 			cancel(level, goat, "conditions");
 			return;
 		}
@@ -348,7 +615,7 @@ public final class GoatClimb {
 			route.holdingAtGoal = true;
 			log("HOLD goat=" + GoatTaming.goatDesc(goat)
 				+ " goal=" + route.goal.toShortString()
-				+ " forage=" + route.forageTarget.toShortString()
+				+ " anchor=" + route.anchor.toShortString()
 				+ " tick=" + now);
 		}
 
@@ -607,8 +874,13 @@ public final class GoatClimb {
 	}
 
 	private static void finishRoute(Goat goat, GoatClimbData data, Route route, long now) {
+		if (route.purpose == RoutePurpose.CLIMB_WANDER) {
+			data.setNextWanderClimbTick(now + JustGoatThingsConfig.climbWanderIntervalTicks());
+		}
+
 		cancelInternal(goat, data);
 		log("DONE goat=" + GoatTaming.goatDesc(goat)
+			+ " purpose=" + route.purpose
 			+ " goal=" + route.goal.toShortString()
 			+ " tick=" + now);
 	}
@@ -621,21 +893,27 @@ public final class GoatClimb {
 		String reason,
 		long now
 	) {
-		GoatForageData forageData = GoatForage.data(goat);
+		if (route.purpose == RoutePurpose.FORAGE) {
+			GoatForageData forageData = GoatForage.data(goat);
 
-		if (route.forageTarget.equals(forageData.getForageBlock())) {
-			forageData.cooldownBlock(
-				route.forageTarget,
-				now + JustGoatThingsConfig.forageVisitCooldownTicks()
-			);
-			forageData.clearForage();
+			if (route.anchor.equals(forageData.getForageBlock())) {
+				forageData.cooldownBlock(
+					route.anchor,
+					now + JustGoatThingsConfig.forageVisitCooldownTicks()
+				);
+				forageData.clearForage();
+			}
+
+			data.markFailed(route.anchor, now + JustGoatThingsConfig.forageVisitCooldownTicks());
+		} else if (route.purpose == RoutePurpose.CLIMB_WANDER) {
+			data.setNextWanderClimbTick(now + JustGoatThingsConfig.climbWanderIntervalTicks());
 		}
 
-		data.markFailed(route.forageTarget, now + JustGoatThingsConfig.forageVisitCooldownTicks());
 		cancelInternal(goat, data);
 		log("FAIL goat=" + GoatTaming.goatDesc(goat)
+			+ " purpose=" + route.purpose
 			+ " goal=" + route.goal.toShortString()
-			+ " forage=" + route.forageTarget.toShortString()
+			+ " anchor=" + route.anchor.toShortString()
 			+ " reason=" + reason
 			+ " tick=" + now);
 	}

@@ -2,6 +2,7 @@ package com.justgoatthings.forage;
 
 import com.google.common.collect.ImmutableMap;
 import com.justgoatthings.climb.GoatClimb;
+import com.justgoatthings.climb.GoatClimbData;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.taming.GoatTaming;
 import net.minecraft.core.BlockPos;
@@ -309,7 +310,14 @@ public class GoatForageBehavior extends Behavior<Goat> {
 
 	@Override
 	protected void stop(ServerLevel level, Goat body, long timestamp) {
-		GoatClimb.cancel(level, body, "forage stop");
+		// Switching from FORAGE to the dedicated CLIMB activity (self-directed or follow climb) stops this behavior
+		// too; that must not cancel the route the CLIMB activity is about to drive.
+		GoatClimbData.RoutePurpose purpose = GoatClimb.routePurpose(body);
+
+		if (purpose == null || purpose == GoatClimbData.RoutePurpose.FORAGE) {
+			GoatClimb.cancel(level, body, "forage stop");
+		}
+
 		Brain<?> brain = body.getBrain();
 		brain.eraseMemory(MemoryModuleType.WALK_TARGET);
 		brain.eraseMemory(MemoryModuleType.LOOK_TARGET);

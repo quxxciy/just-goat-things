@@ -1,6 +1,8 @@
 package com.justgoatthings.mixin;
 
 import com.justgoatthings.climb.GoatClimb;
+import com.justgoatthings.climb.GoatClimbBehavior;
+import com.justgoatthings.climb.GoatClimbData;
 import com.justgoatthings.forage.GoatFightBehavior;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageBehavior;
@@ -76,6 +78,11 @@ public abstract class GoatAiMixin {
 			0,
 			ImmutableList.of(new GoatFightBehavior())
 		));
+		modified.add(ActivityData.create(
+			GoatClimb.CLIMB_ACTIVITY,
+			0,
+			ImmutableList.of(new GoatClimbBehavior())
+		));
 		cir.setReturnValue(modified);
 	}
 
@@ -93,6 +100,16 @@ public abstract class GoatAiMixin {
 		}
 
 		if (GoatTaming.isTamed(body)) {
+			// A self-directed or owner-follow climb owns movement and must not be interrupted by ram/long-jump.
+			// Foraging climbs keep the forage activity because it also performs the licking from a wall cell.
+			GoatClimbData.RoutePurpose climbPurpose = GoatClimb.routePurpose(body);
+
+			if (climbPurpose != null && climbPurpose != GoatClimbData.RoutePurpose.FORAGE) {
+				body.getBrain().setActiveActivityToFirstValid(List.of(GoatClimb.CLIMB_ACTIVITY));
+				ci.cancel();
+				return;
+			}
+
 			int tamedState = GoatTaming.data(body).getTamedState();
 			List<Activity> activities = switch (tamedState) {
 				case GoatTamingData.TAMED_STATE_FOLLOW_PUSH -> List.of(GoatTaming.FOLLOW_ACTIVITY, Activity.IDLE);
@@ -112,9 +129,14 @@ public abstract class GoatAiMixin {
 	}
 
 	private static List<Activity> jgt$wanderActivities(Goat body) {
-		if (GoatClimb.isDriving(body)) {
+		GoatClimbData.RoutePurpose climbPurpose = GoatClimb.routePurpose(body);
+
+		if (climbPurpose != null) {
 			// A planned climb owns movement until it finishes or fails; ram/long-jump must not interrupt it.
-			return List.of(GoatForage.FORAGE_ACTIVITY);
+			// Foraging climbs keep the forage activity because it also performs the licking from a wall cell.
+			return List.of(climbPurpose == GoatClimbData.RoutePurpose.FORAGE
+				? GoatForage.FORAGE_ACTIVITY
+				: GoatClimb.CLIMB_ACTIVITY);
 		}
 
 		List<Activity> activities = new ArrayList<>(5);

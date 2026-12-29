@@ -37,6 +37,7 @@ public final class GoatTamingData {
 	private long followUnreachableSince;
 	private long nextTeleportAttemptTick;
 	private long nextPushMoodCheckTick;
+	private long nextFollowClimbPlanTick;
 
 	public boolean isTamed() {
 		return this.tamed;
@@ -241,9 +242,18 @@ public final class GoatTamingData {
 		this.nextTeleportAttemptTick = nextTeleportAttemptTick;
 	}
 
+	public long getNextFollowClimbPlanTick() {
+		return this.nextFollowClimbPlanTick;
+	}
+
+	public void setNextFollowClimbPlanTick(long nextFollowClimbPlanTick) {
+		this.nextFollowClimbPlanTick = nextFollowClimbPlanTick;
+	}
+
 	public void resetFollowTracking() {
 		this.nextFollowPathCheckTick = 0L;
 		this.followUnreachableSince = 0L;
 		this.nextTeleportAttemptTick = 0L;
+		this.nextFollowClimbPlanTick = 0L;
 	}
 }

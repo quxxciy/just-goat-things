@@ -1,6 +1,7 @@
 package com.justgoatthings.taming;
 
 import com.google.common.collect.ImmutableMap;
+import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.Brain;
@@ -51,6 +52,12 @@ public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 
 	@Override
 	protected void tick(ServerLevel level, Goat goat, long timestamp) {
+		if (GoatClimb.isDriving(goat)) {
+			// The climb route drives movement itself; do not fight it with a walk target or direct push.
+			goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+			return;
+		}
+
 		Player owner = GoatTaming.findOwner(level, goat);
 
 		if (owner == null) {

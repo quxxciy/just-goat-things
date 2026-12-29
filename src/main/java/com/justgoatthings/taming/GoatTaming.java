@@ -4,6 +4,7 @@ import com.justgoatthings.GoatHealing;
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
+import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.registry.ModBlocks;
@@ -244,6 +245,14 @@ public final class GoatTaming {
 			return;
 		}
 
+		// While a climb route is active the goat is making its own way up to the owner. Do not teleport it out of
+		// the route and do not count those ticks as a stuck/unreachable path. GoatClimb cancels the route itself if
+		// the owner or the goat's state stops justifying it.
+		if (GoatClimb.isDriving(goat)) {
+			data.setFollowUnreachableSince(0L);
+			return;
+		}
+
 		double teleportDistance = JustGoatThingsConfig.followTeleportDistance();
 		double distanceSqr = goat.distanceToSqr(owner);
 		boolean tooFar = distanceSqr >= teleportDistance * teleportDistance;
@@ -258,8 +267,24 @@ public final class GoatTaming {
 
 				if (canReachOwner(goat, owner)) {
 					data.setFollowUnreachableSince(0L);
-				} else if (data.getFollowUnreachableSince() == 0L) {
-					data.setFollowUnreachableSince(now);
+					data.setNextFollowClimbPlanTick(0L);
+				} else {
+					if (data.getFollowUnreachableSince() == 0L) {
+						data.setFollowUnreachableSince(now);
+					}
+
+					// Before treating the owner as unreachable, try to climb up to them: a roof that vanilla
+					// pathfinding cannot reach may still be a legitimate climb. Successful planning resets the
+					// unreachable timer so the teleport does not fire while the goat is on its way up.
+					if (now >= data.getNextFollowClimbPlanTick()) {
+						data.setNextFollowClimbPlanTick(
+							now + JustGoatThingsConfig.followClimbPlanIntervalTicks()
+						);
+
+						if (GoatClimb.tryPlanFollowToOwner(level, goat, owner, now)) {
+							data.setFollowUnreachableSince(0L);
+						}
+					}
 				}
 			}
 

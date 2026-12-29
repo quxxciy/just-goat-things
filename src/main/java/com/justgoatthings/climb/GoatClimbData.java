@@ -15,6 +15,16 @@ public final class GoatClimbData {
 		HANG
 	}
 
+	/**
+	 * Why a route was planned. Foraging routes are tied to a salt/calcite target, wander routes are self-directed
+	 * exploration in {@code CLIMB_WANDER}, and follow routes bring a tamed goat up to its owner.
+	 */
+	public enum RoutePurpose {
+		FORAGE,
+		CLIMB_WANDER,
+		FOLLOW
+	}
+
 	public record Step(BlockPos pos, StepType type) {
 	}
 
@@ -29,6 +39,7 @@ public final class GoatClimbData {
 	private @Nullable Route route;
 	private @Nullable BlockPos failedTarget;
 	private long failedUntil;
+	private long nextWanderClimbTick;
 
 	public @Nullable Route getRoute() {
 		return this.route;
@@ -51,17 +62,28 @@ public final class GoatClimbData {
 		this.failedUntil = until;
 	}
 
+	public long getNextWanderClimbTick() {
+		return this.nextWanderClimbTick;
+	}
+
+	public void setNextWanderClimbTick(long nextWanderClimbTick) {
+		this.nextWanderClimbTick = nextWanderClimbTick;
+	}
+
 	public void resetTransient() {
 		this.route = null;
 		this.failedTarget = null;
 		this.failedUntil = 0L;
+		this.nextWanderClimbTick = 0L;
 	}
 
 	/**
 	 * A planned climbing route. {@code steps.get(0)} is the cell the goat already stands in.
 	 */
 	public static final class Route {
-		public final BlockPos forageTarget;
+		public final RoutePurpose purpose;
+		/** For forage routes the salt/calcite block, otherwise the goal cell the route was planned to. */
+		public final BlockPos anchor;
 		public final BlockPos goal;
 		public final List<Step> steps;
 		public int index = 1;
@@ -75,8 +97,9 @@ public final class GoatClimbData {
 		public int vaultPhase;
 		public boolean holdingAtGoal;
 
-		public Route(BlockPos forageTarget, BlockPos goal, List<Step> steps, long deadline) {
-			this.forageTarget = forageTarget;
+		public Route(RoutePurpose purpose, BlockPos anchor, BlockPos goal, List<Step> steps, long deadline) {
+			this.purpose = purpose;
+			this.anchor = anchor;
 			this.goal = goal;
 			this.steps = steps;
 			this.deadline = deadline;

@@ -797,6 +797,11 @@ public final class GoatForage {
 			return false;
 		}
 
+		if (GoatClimb.isDriving(goat)) {
+			// A planned climb owns movement; fights wait until the goat is back on solid ground.
+			return false;
+		}
+
 		if (now < data.getFightCooldownUntil()) {
 			return false;
 		}

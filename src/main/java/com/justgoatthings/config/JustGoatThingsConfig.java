@@ -154,6 +154,22 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int followClimbPlanIntervalTicks = 40;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 32)
+	public int followClimbGoalAttempts = 4;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 16)
+	public int followClimbGoalHorizontalRange = 2;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = 8)
+	public int followClimbGoalVerticalRange = 1;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int forageSearchIntervalTicks = 80;
 
 	@ConfigEntry.Gui.Tooltip
@@ -274,6 +290,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int climbWanderIntervalTicks = 100;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 32)
+	public int climbWanderGoalAttempts = 4;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int conflictCheckIntervalTicks = 40;
 
 	@ConfigEntry.Gui.Tooltip
@@ -344,6 +368,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.followPathCheckIntervalTicks = Math.max(1, this.followPathCheckIntervalTicks);
 		this.followUnreachableTeleportTicks = Math.max(1, this.followUnreachableTeleportTicks);
 		this.followPathTeleportMinDistance = Math.max(0.0, this.followPathTeleportMinDistance);
+		this.followClimbPlanIntervalTicks = Math.max(1, this.followClimbPlanIntervalTicks);
+		this.followClimbGoalAttempts = Math.max(1, Math.min(32, this.followClimbGoalAttempts));
+		this.followClimbGoalHorizontalRange = Math.max(1, Math.min(16, this.followClimbGoalHorizontalRange));
+		this.followClimbGoalVerticalRange = Math.max(0, Math.min(8, this.followClimbGoalVerticalRange));
 		this.forageSearchIntervalTicks = Math.max(1, this.forageSearchIntervalTicks);
 		this.forageSearchRadius = Math.max(1.0, this.forageSearchRadius);
 		this.forageSearchVerticalRadius = Math.max(0, this.forageSearchVerticalRadius);
@@ -381,6 +409,8 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.climbJumpVelocityMultiplier = Math.max(0.5, Math.min(5.0, this.climbJumpVelocityMultiplier));
 		this.climbActionTimeoutTicks = Math.max(5, Math.min(600, this.climbActionTimeoutTicks));
 		this.climbRouteTimeoutTicks = Math.max(20, Math.min(6000, this.climbRouteTimeoutTicks));
+		this.climbWanderIntervalTicks = Math.max(1, this.climbWanderIntervalTicks);
+		this.climbWanderGoalAttempts = Math.max(1, Math.min(32, this.climbWanderGoalAttempts));
 		this.conflictCheckIntervalTicks = Math.max(1, this.conflictCheckIntervalTicks);
 		this.conflictFightChance = Math.max(0.0, Math.min(1.0, this.conflictFightChance));
 		this.calciteConflictFightChance = Math.max(0.0, Math.min(1.0, this.calciteConflictFightChance));
@@ -484,6 +514,22 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double followPathTeleportMinDistance() {
 		return config().followPathTeleportMinDistance;
+	}
+
+	public static int followClimbPlanIntervalTicks() {
+		return config().followClimbPlanIntervalTicks;
+	}
+
+	public static int followClimbGoalAttempts() {
+		return config().followClimbGoalAttempts;
+	}
+
+	public static int followClimbGoalHorizontalRange() {
+		return config().followClimbGoalHorizontalRange;
+	}
+
+	public static int followClimbGoalVerticalRange() {
+		return config().followClimbGoalVerticalRange;
 	}
 
 	public static int forageSearchIntervalTicks() {
@@ -604,6 +650,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int climbRouteTimeoutTicks() {
 		return config().climbRouteTimeoutTicks;
+	}
+
+	public static int climbWanderIntervalTicks() {
+		return config().climbWanderIntervalTicks;
+	}
+
+	public static int climbWanderGoalAttempts() {
+		return config().climbWanderGoalAttempts;
 	}
 
 	public static int conflictCheckIntervalTicks() {
