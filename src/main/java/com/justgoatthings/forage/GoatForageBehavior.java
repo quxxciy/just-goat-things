@@ -4,12 +4,15 @@ import com.google.common.collect.ImmutableMap;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.climb.GoatClimbData;
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.herd.GoatHerd;
+import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.taming.GoatTaming;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
+import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -71,7 +74,7 @@ public class GoatForageBehavior extends Behavior<Goat> {
 
 		if (target == null) {
 			if (GoatForage.isSeeking(goat, timestamp)) {
-				this.tickSearchStroll(goat, brain, timestamp);
+				this.tickSearchStroll(level, goat, brain, timestamp);
 			}
 
 			return;
@@ -92,7 +95,7 @@ public class GoatForageBehavior extends Behavior<Goat> {
 
 		if (GoatClimb.isDriving(goat)) {
 			// The climb route owns movement (and may hold the goat on a wall between bursts).
-			brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(target));
+			lookAt(goat, brain, target);
 
 			if (GoatClimb.isHoldingAtGoal(goat)) {
 				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -119,7 +122,7 @@ public class GoatForageBehavior extends Behavior<Goat> {
 			}
 
 			// The goat looks at the block below the snow while digging, so its head is pointed down.
-			brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(target));
+			lookAt(goat, brain, target);
 
 			if (goat.blockPosition().equals(standingPos)) {
 				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -145,7 +148,7 @@ public class GoatForageBehavior extends Behavior<Goat> {
 		double distanceSqr = goat.distanceToSqr(Vec3.atCenterOf(target));
 
 		if (distanceSqr <= lickDistance * lickDistance) {
-			brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(target));
+			lookAt(goat, brain, target);
 
 			if (isStandingOverTarget(goat, target) && !alignToBlockCenter(goat, target)) {
 				return;
@@ -182,16 +185,33 @@ public class GoatForageBehavior extends Behavior<Goat> {
 			return;
 		}
 
-		brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(target));
+		lookAt(goat, brain, target);
 		brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(approach), 1.2F, 0));
 		this.checkPath(level, goat, data, target, approach, timestamp);
 	}
 
-	private void tickSearchStroll(Goat goat, Brain<?> brain, long timestamp) {
+	private void tickSearchStroll(ServerLevel level, Goat goat, Brain<?> brain, long timestamp) {
 		if (timestamp >= this.nextSearchStrollTick) {
 			this.nextSearchStrollTick = timestamp + 50L + goat.getRandom().nextInt(40);
+			boolean movedToHerd = false;
 
-			if (goat.getNavigation().isDone()) {
+			if (GoatHerd.isInHerd(goat)) {
+				Goat neighbor = GoatHerd.findNearestMember(level, goat);
+
+				if (neighbor != null) {
+					double cohesion = JustGoatThingsConfig.herdCohesionDistance();
+
+					if (goat.distanceToSqr(neighbor) > cohesion * cohesion) {
+						brain.setMemory(
+							MemoryModuleType.WALK_TARGET,
+							new WalkTarget(new EntityTracker(neighbor, false), 1.0F, 1)
+						);
+						movedToHerd = true;
+					}
+				}
+			}
+
+			if (!movedToHerd && goat.getNavigation().isDone()) {
 				Vec3 pos = DefaultRandomPos.getPos(goat, 6, 3);
 
 				if (pos != null) {
@@ -208,10 +228,13 @@ public class GoatForageBehavior extends Behavior<Goat> {
 			double dx = goat.getRandom().nextDouble() * 8.0 - 4.0;
 			double dy = goat.getRandom().nextDouble() * 3.0 - 2.0;
 			double dz = goat.getRandom().nextDouble() * 8.0 - 4.0;
-			brain.setMemory(
-				MemoryModuleType.LOOK_TARGET,
-				new BlockPosTracker(BlockPos.containing(goat.getX() + dx, goat.getY() + dy, goat.getZ() + dz))
-			);
+			lookAt(goat, brain, BlockPos.containing(goat.getX() + dx, goat.getY() + dy, goat.getZ() + dz));
+		}
+	}
+
+	private static void lookAt(Goat goat, Brain<?> brain, BlockPos pos) {
+		if (!GoatPatience.isAlert(goat)) {
+			brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(pos));
 		}
 	}
 

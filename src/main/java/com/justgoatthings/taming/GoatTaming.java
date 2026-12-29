@@ -7,6 +7,8 @@ import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
+import com.justgoatthings.herd.GoatHerd;
+import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.registry.ModTags;
@@ -574,6 +576,8 @@ public final class GoatTaming {
 		section.putInt("LickCount", data.getLickCount());
 		section.putLong("NextLickTick", data.getNextLickTick());
 		section.putLong("OffendedUntil", data.getOffendedUntil());
+		GoatHerd.save(goat, section);
+		GoatPatience.save(goat, output.child("JustGoatPatience"));
 		ValueOutput forage = output.child("JustGoatForaging");
 		GoatForage.save(goat, forage);
 	}
@@ -613,6 +617,8 @@ public final class GoatTaming {
 		data.setLickCount(section.getIntOr("LickCount", 0));
 		data.setNextLickTick(section.getLongOr("NextLickTick", 0L));
 		data.setOffendedUntil(section.getLongOr("OffendedUntil", 0L));
+		GoatHerd.load(goat, section);
+		GoatPatience.load(goat, input.childOrEmpty("JustGoatPatience"));
 
 		if (data.isTamed()) {
 			goat.setPersistenceRequired();
@@ -833,6 +839,7 @@ public final class GoatTaming {
 			data.setLickCount(nextLick);
 			data.setNextLickTick(now + JustGoatThingsConfig.lickIntervalTicks());
 			data.markTamed(player.getUUID());
+			GoatHerd.onGoatTamed(level, goat);
 			goat.setPersistenceRequired();
 			spawnTamingHearts(level, goat);
 			normalizeTamedBrain(goat);

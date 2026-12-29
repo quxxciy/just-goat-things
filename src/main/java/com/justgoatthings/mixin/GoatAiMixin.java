@@ -6,6 +6,8 @@ import com.justgoatthings.climb.GoatClimbData;
 import com.justgoatthings.forage.GoatFightBehavior;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageBehavior;
+import com.justgoatthings.herd.GoatHerd;
+import com.justgoatthings.herd.GoatHerdBehavior;
 import com.justgoatthings.taming.GoatFollowOwnerBehavior;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingBehavior;
@@ -83,6 +85,11 @@ public abstract class GoatAiMixin {
 			0,
 			ImmutableList.of(new GoatClimbBehavior())
 		));
+		modified.add(ActivityData.create(
+			GoatHerd.HERD_ACTIVITY,
+			0,
+			ImmutableList.of(new GoatHerdBehavior())
+		));
 		cir.setReturnValue(modified);
 	}
 
@@ -156,6 +163,10 @@ public abstract class GoatAiMixin {
 		if (!fighting
 			&& (GoatForage.hasForageTarget(body) || GoatForage.isSeeking(body, body.level().getGameTime()))) {
 			activities.add(GoatForage.FORAGE_ACTIVITY);
+		}
+
+		if (!fighting && GoatHerd.isInHerd(body)) {
+			activities.add(GoatHerd.HERD_ACTIVITY);
 		}
 
 		activities.add(Activity.LONG_JUMP);

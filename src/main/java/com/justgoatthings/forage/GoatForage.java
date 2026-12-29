@@ -6,6 +6,8 @@ import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.herd.GoatHerd;
+import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
@@ -25,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -668,7 +671,9 @@ public final class GoatForage {
 			return;
 		}
 
-		if (level.getRandom().nextDouble() >= JustGoatThingsConfig.randomFightChance()) {
+		double chance = JustGoatThingsConfig.randomFightChance() * GoatHerd.randomFightChanceMultiplier(goat);
+
+		if (level.getRandom().nextDouble() >= chance) {
 			return;
 		}
 
@@ -696,6 +701,10 @@ public final class GoatForage {
 				}
 
 				if (!canStartFight(other, otherData, now)) {
+					return false;
+				}
+
+				if (GoatHerd.sameGroup(goat, other)) {
 					return false;
 				}
 
@@ -749,17 +758,31 @@ public final class GoatForage {
 		}
 
 		Entity entity = level.getEntity(rivalId);
-		Goat rival = entity instanceof Goat other ? other : null;
 
-		if (rival == null || !rival.isAlive() || rival.isRemoved()) {
+		if (!(entity instanceof LivingEntity rival) || !rival.isAlive() || rival.isRemoved()) {
 			finishFight(level, goat, "rival gone", now);
 			return;
 		}
 
-		GoatForageData otherData = data(rival);
+		if (rival instanceof Goat other) {
+			GoatForageData otherData = data(other);
 
-		if (!goat.getUUID().equals(otherData.getFightRival())) {
-			finishFight(level, goat, "rival state mismatch", now);
+			if (!goat.getUUID().equals(otherData.getFightRival())) {
+				finishFight(level, goat, "rival state mismatch", now);
+				return;
+			}
+		} else if (rival instanceof Player player) {
+			if (player.isSpectator()) {
+				finishFight(level, goat, "player spectator", now);
+				return;
+			}
+
+			if (GoatTaming.isProtected(player)) {
+				finishFight(level, goat, "player protected", now);
+				return;
+			}
+		} else {
+			finishFight(level, goat, "rival unsupported", now);
 			return;
 		}
 
@@ -775,9 +798,13 @@ public final class GoatForage {
 			return;
 		}
 
-		if (!canContinueFight(goat, data, now) || !canContinueFight(rival, otherData, now)) {
+		if (!canContinueFight(goat, data, now)) {
 			finishFight(level, goat, "conditions", now);
 			return;
+		}
+
+		if (rival instanceof Goat other && !canContinueFight(other, data(other), now)) {
+			finishFight(level, goat, "conditions", now);
 		}
 	}
 
@@ -888,10 +915,51 @@ public final class GoatForage {
 			&& (!GoatTaming.isTamed(goat) || GoatTaming.hornCount(goat) >= 2);
 	}
 
+	public static boolean canStartFight(Goat goat, long now) {
+		return canStartFight(goat, data(goat), now);
+	}
+
+	public static boolean startHerdFight(ServerLevel level, Goat goat, Goat rival, long now) {
+		if (!canStartFight(goat, now) || !canStartFight(rival, now)) {
+			return false;
+		}
+
+		startFight(level, goat, rival, now, JustGoatThingsConfig.randomFightCooldownTicks(), "herd internal");
+		return true;
+	}
+
+	public static boolean startPlayerStrike(ServerLevel level, Goat goat, Player player, long now, int durationTicks) {
+		GoatForageData data = data(goat);
+
+		if (!canStartFight(goat, data, now)) {
+			return false;
+		}
+
+		if (player.level() != level || !player.isAlive() || player.isRemoved() || player.isSpectator()) {
+			return false;
+		}
+
+		if (GoatTaming.isProtected(player)) {
+			return false;
+		}
+
+		data.clearForage();
+		data.startFight(player.getUUID(), now + durationTicks, now, 0);
+		clearFightBrain(level, goat);
+		log("PATIENCE strike start goat=" + GoatTaming.goatDesc(goat)
+			+ " player=" + GoatTaming.playerDesc(player));
+		return true;
+	}
+
 	/**
 	 * Approximate vanilla ram hit (damage, blocking, knockback, effects, sound) for a fight between goats.
 	 */
 	public static void performFightRam(ServerLevel level, Goat goat, LivingEntity target, long now) {
+		if (target instanceof Player player && GoatTaming.isProtected(player)) {
+			abortFight(level, goat, now, "player protected");
+			return;
+		}
+
 		float damage = (float)goat.getAttributeValue(Attributes.ATTACK_DAMAGE);
 		DamageSource hurtSource = level.damageSources().noAggroMobAttack(goat);
 		boolean hurt = target.hurtServer(level, hurtSource, damage);
@@ -932,6 +1000,11 @@ public final class GoatForage {
 			+ " damage=" + GoatTaming.fmt(damage)
 			+ " knockback=" + GoatTaming.fmt(knockback)
 			+ " tick=" + now);
+
+		if (target instanceof Player player) {
+			GoatPatience.onStrikeHit(level, goat, player, now);
+			abortFight(level, goat, now, "patience strike");
+		}
 	}
 
 	private static void playLickSound(ServerLevel level, BlockPos pos, Goat goat) {

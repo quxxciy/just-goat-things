@@ -7,6 +7,12 @@ import com.justgoatthings.climb.GoatClimbData;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageAccess;
 import com.justgoatthings.forage.GoatForageData;
+import com.justgoatthings.herd.GoatHerd;
+import com.justgoatthings.herd.GoatHerdAccess;
+import com.justgoatthings.herd.GoatHerdData;
+import com.justgoatthings.patience.GoatPatience;
+import com.justgoatthings.patience.GoatPatienceAccess;
+import com.justgoatthings.patience.GoatPatienceData;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingAccess;
@@ -37,7 +43,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -57,6 +63,12 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private GoatClimbData jgt$climbData;
+
+	@Unique
+	private GoatPatienceData jgt$patienceData;
+
+	@Unique
+	private GoatHerdData jgt$herdData;
 
 	@Override
 	public GoatTamingData jgt$getTamingData() {
@@ -83,6 +95,24 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		}
 
 		return this.jgt$climbData;
+	}
+
+	@Override
+	public GoatPatienceData jgt$getPatienceData() {
+		if (this.jgt$patienceData == null) {
+			this.jgt$patienceData = new GoatPatienceData();
+		}
+
+		return this.jgt$patienceData;
+	}
+
+	@Override
+	public GoatHerdData jgt$getHerdData() {
+		if (this.jgt$herdData == null) {
+			this.jgt$herdData = new GoatHerdData();
+		}
+
+		return this.jgt$herdData;
 	}
 
 	@Inject(method = "isFood", at = @At("HEAD"), cancellable = true)
@@ -209,9 +239,12 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Inject(method = "customServerAiStep", at = @At("TAIL"))
 	private void jgt$tickTaming(ServerLevel level, CallbackInfo ci) {
-		GoatTaming.tick(level, (Goat)(Object)this);
-		GoatForage.tick(level, (Goat)(Object)this);
-		GoatClimb.tick(level, (Goat)(Object)this);
+		Goat goat = (Goat)(Object)this;
+		GoatTaming.tick(level, goat);
+		GoatForage.tick(level, goat);
+		GoatClimb.tick(level, goat);
+		GoatPatience.tick(level, goat);
+		GoatHerd.tick(level, goat);
 	}
 
 	@Inject(method = "aiStep", at = @At("TAIL"))

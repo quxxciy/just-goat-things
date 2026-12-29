@@ -1059,3 +1059,43 @@
 - `SaltHarvest` теперь проверяет `PickaxeMatcher.isPickaxe(stack)` вместо `stack.is(ItemTags.PICKAXES)`. Поведение для ванильных кирок не меняется.
 - JEI-плагин больше не читает тег напрямую: `pickaxes()` сканирует `BuiltInRegistries.ITEM.stream()`, создаёт `ItemStack` и фильтрует через `PickaxeMatcher`. Поэтому CATALYST-слот и `registerRecipeCatalysts` получают модовые кирки без ванильного тега.
 - Проверено: `.\gradlew.bat build` — успешно. В игре не проверялось; ручная проверка — модовая кирка без `#minecraft:pickaxes` должна работать на ПКМ по соли/кальциту и появляться в слоте кирки JEI.
+
+## 35. Терпение и стада диких коз
+
+Дата: 2026-12-30. Реализовано по дополнительному ТЗ «терпение и стада диких коз». Новых миксинов не добавлено: используются существующие `GoatMixin`/`GoatAiMixin` и события Fabric (`ServerEntityEvents.ENTITY_LOAD`, `ServerLivingEntityEvents.AFTER_DEATH`).
+
+### 35.1. Терпение
+
+- Данные — `com.justgoatthings.patience.GoatPatienceData` (доступ через `GoatPatienceAccess`). Персистентны `patienceTicks`, `trackedPlayer` и map кулдаунов `player -> until` в секции `JustGoatPatience`; `nextCheckTick`/`nextAlertSoundTick` — transient и сбрасываются после загрузки.
+- `patienceTicks` — это именно тики: на каждой проверке прибавляется `patienceCheckIntervalTicks`, а не 1. При первом появлении ближайшего игрока/смене игрока счётчик обнуляется, и накопление начинается со следующей проверки.
+- **Решение по открытому вопросу:** при `GoatTaming.isProtected(player)` (Shift + соль) счётчик не растёт, накопленный прогресс не сбрасывается. Удар на дедлайне не стартует; защита проверяется и в `GoatForage.performFightRam` непосредственно перед ударом, чтобы шифт во время разбега тоже блокировал таран. После снятия защиты отсчёт продолжается с сохранённого значения.
+- Приручение: в `STATE_INTERESTED`/`STATE_LICKING` с тем же `tamingPlayer` таймер заморожен. В `STATE_OFFENDED` сбрасывается и не отслеживается до конца обиды. При успешном приручении `GoatHerd.onGoatTamed` распускает стадо и сбрасывает флаг матери.
+- Триггер отслеживания — `GoatForage.hasForageTarget(goat)`, то есть коза должна идти к жиле или лизать её; просто фаза поиска без цели таймер не наращивает. Дополнительно исключены дети, приручённые, пассажиры, любые поводки, драки.
+- Дедлайн переиспользует боевую систему: `GoatForage.startPlayerStrike` создаёт бой с UUID игрока, `GoatFightBehavior` обобщён с `Goat` на `LivingEntity`; `GoatForage.tickFight` умеет вести бой с игроком, проверяет `isProtected`, spectator и дистанцию. Удар идёт через `performFightRam`.
+- Для игрока, если не нашлась точка разбега 4–7 блоков, `GoatFightBehavior` после трёх неудач использует прямой заход с текущей позиции вместо отмены боя. Это сделано только для цели-игрока; для драк коз поведение прежнее.
+- `patienceCooldownTicks` ставится в `GoatPatience.onStrikeHit` (после фактического удара), а не в момент старта разбега. Если таран прерван до удара, кулдаун не ставится.
+- Логи: `[patience] ALERT goat=<uuid> player=<name> ticks=<n>`, `[patience] STRIKE ...`, `[patience] RESET ... reason=...`. Звук стадии «Внимание» — `GOAT_PREPARE_RAM`/`GOAT_SCREAMING_PREPARE_RAM` с интервалом `patienceAlertSoundIntervalTicks` (0 отключает).
+- Взгляд: `GoatPatience` ставит `LOOK_TARGET` на игрока в стадии «Внимание». Чтобы `GoatForageBehavior` не перезаписывал его целью блока, все его `LOOK_TARGET`-записи идут через `lookAt`, который пропускает запись при `GoatPatience.isAlert(goat)`. Активность и движение при этом не прерываются.
+- Мать стада: `GoatHerd.isMother(goat)` даёт оверрайды дедлайна/радиуса. Общий порог `patienceAlertThresholdTicks` не переопределяется, поэтому при дефолтах мать (дедлайн 400) и обычная коза (порог 400) переходят в «Внимание» на том же тике, что и удар матери.
+
+### 35.2. Стада
+
+- Данные — `com.justgoatthings.herd.GoatHerdData` (доступ через `GoatHerdAccess`). NBT: `JustGoatThings.HerdGroup`, `JustGoatThings.HerdMother`, `JustGoatThings.HerdReformCooldownUntil`. `nextHerdCheckTick`/`nextFightCheckTick` — transient.
+- Группа не имеет глобального реестра: участники ищутся через `level.getEntitiesOfClass` по общему `HerdGroup`. Размер группы считается по радиусу `GROUP_SCAN_RADIUS = 64`. События `ENTITY_LOAD`/`AFTER_DEATH` и вызов из `GoatTaming.performLick` (при успехе) распускают группу.
+- Мать создаётся в `ServerEntityEvents.ENTITY_LOAD`: обрабатываются только `!EntityLoadData.isLoadedFromDisk()` и `spawnReason == NATURAL` либо `CHUNK_GENERATION`; проверяется шанс `herdMotherSpawnChance`. Козлята спавнятся с `EntitySpawnReason.MOB_SUMMONED`, `setBaby(true)`, тем же `HerdGroup` и не запускают рекурсивный шанс матери. Позиция ищется в радиусе `herdMotherChildSpawnRadius` с проверкой воздуха и твёрдой опоры.
+- Образование/вступление: свободная коза раз в `herdFormationCheckIntervalTicks` сначала ищет группу в радиусе `herdJoinRadius` (размер < `herdMaxSize`), затем при неудаче/отсутствии кандидата — свободного партнёра в радиусе `herdFormationSearchRadius`. Шансы `herdJoinChance`/`herdFormationChance` разыгрываются отдельно.
+- Сплочённость: активность `justgoatthings:herding` (`GoatHerdBehavior`) подтягивает к ближайшему соседу, если он дальше `herdCohesionDistance`. Порядок активностей для диких коз: `FIGHT`/`FORAGE`/`CLIMB` выше, `HERD` — перед `LONG_JUMP`/`IDLE`. Дополнительно в `GoatForageBehavior.tickSearchStroll` поисковый обход без цели смещается к ближайшему соседу, если коза отстала; сам поиск цели при этом не отключается. Это решение конфликта приоритетов: лазанье к жиле и драка за жилу всегда выше стада, а поиск без цели совмещается со стадом через цель обхода.
+- Внутренняя драка: `checkInternalFight` перебирает пары в радиусе `herdDisbandDistance`, проверяет `GoatForage.canStartFight` и разыгрывает `herdInternalFightChance` только для пары, где UUID текущей козы меньше UUID соседа (каждая пара проверяется один раз за интервал нижней по UUID козы). Успех → `GoatForage.startHerdFight` (обычный `startFight` с причиной `herd internal`), затем `disbandGroup(..., "internal_fight")`.
+- Случайные драки: `GoatForage.findRandomOpponent` исключает коз своей группы; `tickRandomFight` умножает `randomFightChance` на `herdMotherOutsiderFightChanceMultiplier` для матери. Таким образом внутренние драки идут только через `herdInternalFightChance`, а не через старую случайную систему.
+- Распад: внутренняя драка, смерть, приручение, разбредание (`findNearestMember == null` в радиусе `herdDisbandDistance`). При любом распаде все найденные участники получают `HerdGroup = null` и `herdReformCooldownTicks`. Приручённые козы дополнительно теряют `HerdMother`. Загруженные/старые козы без BE/данных стада работают как одиночки.
+- NBT-путь специально оставлен `JustGoatThings.HerdMother`, как в ТЗ; `JustGoatThings.HerdGroup` — строка UUID. Для ручного `summon` достаточно `{JustGoatThings:{HerdMother:1b}}` (группа появится позже), либо указать `HerdGroup`.
+
+### 35.3. Конфиг и локализация
+
+Добавлены поля `patience*` (6) и `herd*` (18) с дефолтами из ТЗ, валидацией в `validatePostLoad()` (минимумы, clamp шансов 0..1, swap min/max, `herdCohesionDistance <= herdDisbandDistance`, `patienceDeadlineTicks >= patienceAlertThresholdTicks`). Ярлыки/подсказки — в `en_us` и `ru_ru`.
+
+### 35.4. Проверено и не проверено
+
+- `.\gradlew.bat build` — успешно.
+- Проверено по коду: `GoatMixin` реализует новые access-интерфейсы, `GoatAiMixin` регистрирует `GoatHerd.HERD_ACTIVITY` и добавляет её в `wanderActivities`, `GoatForage.startPlayerStrike` использует `GoatFightBehavior` с целью-игроком.
+- В игре не проверялось. Ручные сценарии — README, раздел 16; основные риски: производительность частого сканирования `getEntitiesOfClass` при большом стаде, поведение `ServerEntityEvents.ENTITY_LOAD` при спавне козлят, фактическая видимость групп при текущем цикле поиска/отдыха, а также попадание тарана при препятствиях (для игрока есть fallback прямого захода).

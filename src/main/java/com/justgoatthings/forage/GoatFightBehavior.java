@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.goat.GoatAi;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import org.jspecify.annotations.Nullable;
@@ -77,9 +79,8 @@ public class GoatFightBehavior extends Behavior<Goat> {
 		}
 
 		Entity entity = level.getEntity(data.getFightRival());
-		Goat rival = entity instanceof Goat other ? other : null;
 
-		if (rival == null || !rival.isAlive() || rival.isRemoved()) {
+		if (!(entity instanceof LivingEntity rival) || !rival.isAlive() || rival.isRemoved()) {
 			return;
 		}
 
@@ -121,6 +122,13 @@ public class GoatFightBehavior extends Behavior<Goat> {
 				this.startFailures++;
 
 				if (this.startFailures >= 3) {
+					if (rival instanceof Player) {
+						this.ramStartPos = goat.blockPosition();
+						this.startFailures = 0;
+						this.reachedStartSince = 0L;
+						return;
+					}
+
 					GoatForage.abortFight(level, goat, timestamp, "no ram start position");
 					return;
 				}
@@ -133,7 +141,7 @@ public class GoatFightBehavior extends Behavior<Goat> {
 			this.startFailures = 0;
 			this.reachedStartSince = 0L;
 			GoatForage.log("FIGHT run-up goat=" + GoatTaming.goatDesc(goat)
-				+ " rival=" + GoatTaming.goatDesc(rival)
+				+ " rival=" + targetDesc(rival)
 				+ " start=" + candidate.toShortString()
 				+ " tick=" + timestamp);
 		}
@@ -151,7 +159,7 @@ public class GoatFightBehavior extends Behavior<Goat> {
 				this.chargeStartTick = timestamp;
 				level.broadcastEntityEvent(goat, (byte)58);
 				GoatForage.log("FIGHT charge goat=" + GoatTaming.goatDesc(goat)
-					+ " rival=" + GoatTaming.goatDesc(rival)
+					+ " rival=" + targetDesc(rival)
 					+ " from=" + this.ramStartPos.toShortString()
 					+ " tick=" + timestamp);
 			}
@@ -170,6 +178,13 @@ public class GoatFightBehavior extends Behavior<Goat> {
 				this.startFailures++;
 
 				if (this.startFailures >= 3) {
+					if (rival instanceof Player) {
+						this.ramStartPos = goat.blockPosition();
+						this.reachedStartSince = 0L;
+						this.startFailures = 0;
+						return;
+					}
+
 					GoatForage.abortFight(level, goat, timestamp, "ram start unreachable");
 					return;
 				}
@@ -195,7 +210,7 @@ public class GoatFightBehavior extends Behavior<Goat> {
 		level.broadcastEntityEvent(goat, (byte)59);
 	}
 
-	private @Nullable BlockPos calculateRamStartPosition(ServerLevel level, Goat goat, Goat rival) {
+	private @Nullable BlockPos calculateRamStartPosition(ServerLevel level, Goat goat, LivingEntity rival) {
 		BlockPos targetPos = rival.blockPosition();
 
 		if (!this.isWalkable(goat, targetPos)) {
@@ -231,6 +246,10 @@ public class GoatFightBehavior extends Behavior<Goat> {
 		}
 
 		return null;
+	}
+
+	private static String targetDesc(LivingEntity target) {
+		return target instanceof Goat goat ? GoatTaming.goatDesc(goat) : target.getName().getString();
 	}
 
 	private boolean isWalkable(Goat goat, BlockPos pos) {

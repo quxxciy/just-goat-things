@@ -360,6 +360,102 @@ public final class JustGoatThingsConfig implements ConfigData {
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
 	public int fightRamCooldownTicks = 80;
 
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double patienceTriggerRadius = 6.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int patienceCheckIntervalTicks = 10;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int patienceAlertThresholdTicks = 400;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int patienceDeadlineTicks = 800;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int patienceAlertSoundIntervalTicks = 60;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int patienceCooldownTicks = 400;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdMotherSpawnChance = 0.15;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdMotherChildSpawnRadius = 3.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = 16)
+	public int herdMotherChildCountMin = 1;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = 16)
+	public int herdMotherChildCountMax = 2;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int herdMotherPatienceDeadlineTicks = 400;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdMotherPatienceTriggerRadius = 8.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdMotherOutsiderFightChanceMultiplier = 3.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int herdFormationCheckIntervalTicks = 200;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdFormationChance = 0.02;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdFormationSearchRadius = 10.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdJoinRadius = 6.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdJoinChance = 0.05;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 2, max = 32)
+	public int herdMaxSize = 5;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdCohesionDistance = 6.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int herdFightCheckIntervalTicks = 400;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdInternalFightChance = 0.03;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int herdReformCooldownTicks = 1200;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdDisbandDistance = 20.0;
+
 	@Override
 	public void validatePostLoad() {
 		// AutoConfig's BoundedDiscrete annotation only configures the GUI in Cloth Config 26.3;
@@ -454,6 +550,42 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.fightDurationTicks = Math.max(1, this.fightDurationTicks);
 		this.fightBreakDistance = Math.max(1.0, this.fightBreakDistance);
 		this.fightRamCooldownTicks = Math.max(0, this.fightRamCooldownTicks);
+		this.patienceTriggerRadius = Math.max(0.0, this.patienceTriggerRadius);
+		this.patienceCheckIntervalTicks = Math.max(1, this.patienceCheckIntervalTicks);
+		this.patienceAlertThresholdTicks = Math.max(1, this.patienceAlertThresholdTicks);
+		this.patienceDeadlineTicks = Math.max(1, this.patienceDeadlineTicks);
+		this.patienceAlertSoundIntervalTicks = Math.max(0, this.patienceAlertSoundIntervalTicks);
+		this.patienceCooldownTicks = Math.max(0, this.patienceCooldownTicks);
+		this.herdMotherSpawnChance = Math.max(0.0, Math.min(1.0, this.herdMotherSpawnChance));
+		this.herdMotherChildSpawnRadius = Math.max(0.0, this.herdMotherChildSpawnRadius);
+		this.herdMotherChildCountMin = Math.max(0, Math.min(16, this.herdMotherChildCountMin));
+		this.herdMotherChildCountMax = Math.max(0, Math.min(16, this.herdMotherChildCountMax));
+
+		if (this.herdMotherChildCountMin > this.herdMotherChildCountMax) {
+			int swap = this.herdMotherChildCountMin;
+			this.herdMotherChildCountMin = this.herdMotherChildCountMax;
+			this.herdMotherChildCountMax = swap;
+		}
+
+		this.herdMotherPatienceDeadlineTicks = Math.max(1, this.herdMotherPatienceDeadlineTicks);
+		this.herdMotherPatienceTriggerRadius = Math.max(0.0, this.herdMotherPatienceTriggerRadius);
+		this.herdMotherOutsiderFightChanceMultiplier = Math.max(0.0, this.herdMotherOutsiderFightChanceMultiplier);
+		this.herdFormationCheckIntervalTicks = Math.max(1, this.herdFormationCheckIntervalTicks);
+		this.herdFormationChance = Math.max(0.0, Math.min(1.0, this.herdFormationChance));
+		this.herdFormationSearchRadius = Math.max(0.5, this.herdFormationSearchRadius);
+		this.herdJoinRadius = Math.max(0.5, this.herdJoinRadius);
+		this.herdJoinChance = Math.max(0.0, Math.min(1.0, this.herdJoinChance));
+		this.herdMaxSize = Math.max(2, Math.min(32, this.herdMaxSize));
+		this.herdCohesionDistance = Math.max(0.5, this.herdCohesionDistance);
+		this.herdFightCheckIntervalTicks = Math.max(1, this.herdFightCheckIntervalTicks);
+		this.herdInternalFightChance = Math.max(0.0, Math.min(1.0, this.herdInternalFightChance));
+		this.herdReformCooldownTicks = Math.max(0, this.herdReformCooldownTicks);
+		this.herdDisbandDistance = Math.max(0.5, this.herdDisbandDistance);
+		this.herdCohesionDistance = Math.min(this.herdCohesionDistance, this.herdDisbandDistance);
+
+		if (this.patienceDeadlineTicks < this.patienceAlertThresholdTicks) {
+			this.patienceDeadlineTicks = this.patienceAlertThresholdTicks;
+		}
 	}
 
 	public static int rainRestoreIntervalTicks() {
@@ -754,5 +886,101 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int fightRamCooldownTicks() {
 		return config().fightRamCooldownTicks;
+	}
+
+	public static double patienceTriggerRadius() {
+		return config().patienceTriggerRadius;
+	}
+
+	public static int patienceCheckIntervalTicks() {
+		return config().patienceCheckIntervalTicks;
+	}
+
+	public static int patienceAlertThresholdTicks() {
+		return config().patienceAlertThresholdTicks;
+	}
+
+	public static int patienceDeadlineTicks() {
+		return config().patienceDeadlineTicks;
+	}
+
+	public static int patienceAlertSoundIntervalTicks() {
+		return config().patienceAlertSoundIntervalTicks;
+	}
+
+	public static int patienceCooldownTicks() {
+		return config().patienceCooldownTicks;
+	}
+
+	public static double herdMotherSpawnChance() {
+		return config().herdMotherSpawnChance;
+	}
+
+	public static double herdMotherChildSpawnRadius() {
+		return config().herdMotherChildSpawnRadius;
+	}
+
+	public static int herdMotherChildCountMin() {
+		return config().herdMotherChildCountMin;
+	}
+
+	public static int herdMotherChildCountMax() {
+		return config().herdMotherChildCountMax;
+	}
+
+	public static int herdMotherPatienceDeadlineTicks() {
+		return config().herdMotherPatienceDeadlineTicks;
+	}
+
+	public static double herdMotherPatienceTriggerRadius() {
+		return config().herdMotherPatienceTriggerRadius;
+	}
+
+	public static double herdMotherOutsiderFightChanceMultiplier() {
+		return config().herdMotherOutsiderFightChanceMultiplier;
+	}
+
+	public static int herdFormationCheckIntervalTicks() {
+		return config().herdFormationCheckIntervalTicks;
+	}
+
+	public static double herdFormationChance() {
+		return config().herdFormationChance;
+	}
+
+	public static double herdFormationSearchRadius() {
+		return config().herdFormationSearchRadius;
+	}
+
+	public static double herdJoinRadius() {
+		return config().herdJoinRadius;
+	}
+
+	public static double herdJoinChance() {
+		return config().herdJoinChance;
+	}
+
+	public static int herdMaxSize() {
+		return config().herdMaxSize;
+	}
+
+	public static double herdCohesionDistance() {
+		return config().herdCohesionDistance;
+	}
+
+	public static int herdFightCheckIntervalTicks() {
+		return config().herdFightCheckIntervalTicks;
+	}
+
+	public static double herdInternalFightChance() {
+		return config().herdInternalFightChance;
+	}
+
+	public static int herdReformCooldownTicks() {
+		return config().herdReformCooldownTicks;
+	}
+
+	public static double herdDisbandDistance() {
+		return config().herdDisbandDistance;
 	}
 }
