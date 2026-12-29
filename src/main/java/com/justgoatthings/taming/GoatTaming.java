@@ -220,8 +220,11 @@ public final class GoatTaming {
 			log("FOLLOW jump end goat=" + goatDesc(goat) + " tick=" + now);
 		}
 
-		rollPushMood(level, goat, data, now);
-		rollClimbMood(level, goat, data, now);
+		boolean pushMoodTriggered = rollPushMood(level, goat, data, now);
+
+		if (!pushMoodTriggered) {
+			rollClimbMood(level, goat, data, now);
+		}
 
 		int state = data.getTamedState();
 
@@ -391,19 +394,19 @@ public final class GoatTaming {
 		}
 	}
 
-	private static void rollPushMood(ServerLevel level, Goat goat, GoatTamingData data, long now) {
+	private static boolean rollPushMood(ServerLevel level, Goat goat, GoatTamingData data, long now) {
 		if (data.isFollowPush()) {
-			return;
+			return false;
 		}
 
 		double chance = JustGoatThingsConfig.pushMoodChance();
 
 		if (chance <= 0.0) {
-			return;
+			return false;
 		}
 
 		if (now < data.getNextPushMoodCheckTick()) {
-			return;
+			return false;
 		}
 
 		data.setNextPushMoodCheckTick(now + JustGoatThingsConfig.pushMoodCheckIntervalTicks());
@@ -411,17 +414,23 @@ public final class GoatTaming {
 		if (level.getRandom().nextDouble() < chance) {
 			data.startPush();
 			log("MOOD push goat=" + goatDesc(goat) + " now=" + now);
+			return true;
 		}
+
+		return false;
 	}
 
 	/**
-	 * Separate random mood that sends a wandering or following tamed goat into CLIMB_WANDER. Push mood is rolled
-	 * first and keeps priority; a goat already in FOLLOW_PUSH or CLIMB_WANDER is not checked.
+	 * Separate random mood that sends a tamed goat into CLIMB_WANDER. It is checked in WANDER, FOLLOW_DISTANCE and
+	 * FOLLOW_PUSH, so FOLLOW_PUSH can end on its own. CLIMB_WANDER itself is skipped. Push mood is rolled first and
+	 * keeps priority: when it triggers, the climb mood is not rolled in the same tick.
 	 */
 	private static void rollClimbMood(ServerLevel level, Goat goat, GoatTamingData data, long now) {
 		int state = data.getTamedState();
 
-		if (state != GoatTamingData.TAMED_STATE_WANDER && state != GoatTamingData.TAMED_STATE_FOLLOW_DISTANCE) {
+		if (state != GoatTamingData.TAMED_STATE_WANDER
+			&& state != GoatTamingData.TAMED_STATE_FOLLOW_DISTANCE
+			&& state != GoatTamingData.TAMED_STATE_FOLLOW_PUSH) {
 			return;
 		}
 
