@@ -130,7 +130,7 @@ public final class GoatForage {
 		}
 	}
 
-	private static boolean canForage(Goat goat, GoatForageData data, long now) {
+	public static boolean canForage(Goat goat, GoatForageData data, long now) {
 		if (goat.isPassenger()) {
 			return false;
 		}

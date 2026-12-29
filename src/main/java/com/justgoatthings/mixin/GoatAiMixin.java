@@ -1,5 +1,6 @@
 package com.justgoatthings.mixin;
 
+import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.forage.GoatFightBehavior;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageBehavior;
@@ -111,6 +112,11 @@ public abstract class GoatAiMixin {
 	}
 
 	private static List<Activity> jgt$wanderActivities(Goat body) {
+		if (GoatClimb.isDriving(body)) {
+			// A planned climb owns movement until it finishes or fails; ram/long-jump must not interrupt it.
+			return List.of(GoatForage.FORAGE_ACTIVITY);
+		}
+
 		List<Activity> activities = new ArrayList<>(5);
 		boolean fighting = GoatForage.isFighting(body);
 

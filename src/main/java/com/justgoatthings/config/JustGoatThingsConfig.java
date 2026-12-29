@@ -198,6 +198,38 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int climbBurstIntervalTicks = 10;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 8)
+	public int climbMaxJumpBlocks = 3;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 32)
+	public int climbSearchRadius = 6;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 32)
+	public int climbSearchVerticalRadius = 6;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 100, max = 50000)
+	public int climbMaxSearchNodes = 6000;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double climbJumpVelocityMultiplier = 2.5;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 5, max = 600)
+	public int climbActionTimeoutTicks = 60;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 20, max = 6000)
+	public int climbRouteTimeoutTicks = 600;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int conflictCheckIntervalTicks = 40;
 
 	@ConfigEntry.Gui.Tooltip
@@ -279,6 +311,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.forageRelaxDurationTicks = Math.max(0, this.forageRelaxDurationTicks);
 		this.forageSnowDigIntervalTicks = Math.max(1, this.forageSnowDigIntervalTicks);
 		this.forageMaxSnowDepth = Math.max(0, this.forageMaxSnowDepth);
+		this.climbBurstIntervalTicks = Math.max(1, this.climbBurstIntervalTicks);
+		this.climbMaxJumpBlocks = Math.max(1, Math.min(8, this.climbMaxJumpBlocks));
+		this.climbSearchRadius = Math.max(1, Math.min(32, this.climbSearchRadius));
+		this.climbSearchVerticalRadius = Math.max(1, Math.min(32, this.climbSearchVerticalRadius));
+		this.climbMaxSearchNodes = Math.max(100, Math.min(50000, this.climbMaxSearchNodes));
+		this.climbJumpVelocityMultiplier = Math.max(0.5, Math.min(5.0, this.climbJumpVelocityMultiplier));
+		this.climbActionTimeoutTicks = Math.max(5, Math.min(600, this.climbActionTimeoutTicks));
+		this.climbRouteTimeoutTicks = Math.max(20, Math.min(6000, this.climbRouteTimeoutTicks));
 		this.conflictCheckIntervalTicks = Math.max(1, this.conflictCheckIntervalTicks);
 		this.conflictFightChance = Math.max(0.0, Math.min(1.0, this.conflictFightChance));
 		this.calciteConflictFightChance = Math.max(0.0, Math.min(1.0, this.calciteConflictFightChance));
@@ -426,6 +466,38 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int forageMaxSnowDepth() {
 		return config().forageMaxSnowDepth;
+	}
+
+	public static int climbBurstIntervalTicks() {
+		return config().climbBurstIntervalTicks;
+	}
+
+	public static int climbMaxJumpBlocks() {
+		return config().climbMaxJumpBlocks;
+	}
+
+	public static int climbSearchRadius() {
+		return config().climbSearchRadius;
+	}
+
+	public static int climbSearchVerticalRadius() {
+		return config().climbSearchVerticalRadius;
+	}
+
+	public static int climbMaxSearchNodes() {
+		return config().climbMaxSearchNodes;
+	}
+
+	public static double climbJumpVelocityMultiplier() {
+		return config().climbJumpVelocityMultiplier;
+	}
+
+	public static int climbActionTimeoutTicks() {
+		return config().climbActionTimeoutTicks;
+	}
+
+	public static int climbRouteTimeoutTicks() {
+		return config().climbRouteTimeoutTicks;
 	}
 
 	public static int conflictCheckIntervalTicks() {

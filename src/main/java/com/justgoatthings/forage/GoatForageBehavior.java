@@ -1,6 +1,7 @@
 package com.justgoatthings.forage;
 
 import com.google.common.collect.ImmutableMap;
+import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.taming.GoatTaming;
 import net.minecraft.core.BlockPos;
@@ -88,6 +89,12 @@ public class GoatForageBehavior extends Behavior<Goat> {
 			this.nextSnowDigTick = timestamp;
 		}
 
+		if (GoatClimb.isDriving(goat)) {
+			// The climb route owns movement (and may hold the goat on a wall between bursts).
+			brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(target));
+			return;
+		}
+
 		boolean snowAbove = GoatForage.hasSnowAbove(level, target);
 
 		if (snowAbove) {
@@ -132,6 +139,16 @@ public class GoatForageBehavior extends Behavior<Goat> {
 		BlockPos approach = GoatForage.findApproachPos(level, goat, target);
 
 		if (approach == null) {
+			BlockPos top = target.above();
+
+			if (top.getY() > goat.blockPosition().getY()
+				&& goat.onGround()
+				&& GoatClimb.isStandable(level, top)
+				&& GoatClimb.tryPlanTo(level, goat, top, target, timestamp)) {
+				brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+				return;
+			}
+
 			data.cooldownBlock(target, timestamp + JustGoatThingsConfig.forageVisitCooldownTicks());
 			data.clearForage();
 			this.lastTarget = null;
@@ -196,6 +213,19 @@ public class GoatForageBehavior extends Behavior<Goat> {
 		this.pathFailures++;
 
 		if (this.pathFailures >= 3) {
+			if (approach.getY() > goat.blockPosition().getY()) {
+				if (!goat.onGround()) {
+					return;
+				}
+
+				if (GoatClimb.tryPlanTo(level, goat, approach, target, timestamp)) {
+					this.pathFailures = 0;
+					this.lastTarget = null;
+					goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+					return;
+				}
+			}
+
 			data.cooldownBlock(target, timestamp + JustGoatThingsConfig.forageVisitCooldownTicks());
 			data.clearForage();
 			this.lastTarget = null;
@@ -207,6 +237,7 @@ public class GoatForageBehavior extends Behavior<Goat> {
 
 	@Override
 	protected void stop(ServerLevel level, Goat body, long timestamp) {
+		GoatClimb.cancel(level, body, "forage stop");
 		Brain<?> brain = body.getBrain();
 		brain.eraseMemory(MemoryModuleType.WALK_TARGET);
 		brain.eraseMemory(MemoryModuleType.LOOK_TARGET);

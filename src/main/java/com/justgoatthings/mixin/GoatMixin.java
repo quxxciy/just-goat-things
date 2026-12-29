@@ -1,5 +1,8 @@
 package com.justgoatthings.mixin;
 
+import com.justgoatthings.climb.GoatClimb;
+import com.justgoatthings.climb.GoatClimbAccess;
+import com.justgoatthings.climb.GoatClimbData;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageAccess;
 import com.justgoatthings.forage.GoatForageData;
@@ -31,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -49,6 +52,9 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess {
 	@Unique
 	private GoatForageData jgt$forageData;
 
+	@Unique
+	private GoatClimbData jgt$climbData;
+
 	@Override
 	public GoatTamingData jgt$getTamingData() {
 		if (this.jgt$tamingData == null) {
@@ -65,6 +71,15 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess {
 		}
 
 		return this.jgt$forageData;
+	}
+
+	@Override
+	public GoatClimbData jgt$getClimbData() {
+		if (this.jgt$climbData == null) {
+			this.jgt$climbData = new GoatClimbData();
+		}
+
+		return this.jgt$climbData;
 	}
 
 	@Inject(method = "isFood", at = @At("HEAD"), cancellable = true)
@@ -152,6 +167,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess {
 	private void jgt$tickTaming(ServerLevel level, CallbackInfo ci) {
 		GoatTaming.tick(level, (Goat)(Object)this);
 		GoatForage.tick(level, (Goat)(Object)this);
+		GoatClimb.tick(level, (Goat)(Object)this);
 	}
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
@@ -162,5 +178,6 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess {
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void jgt$loadTaming(ValueInput input, CallbackInfo ci) {
 		GoatTaming.load((Goat)(Object)this, input);
+		GoatClimb.resetAfterLoad((Goat)(Object)this);
 	}
 }

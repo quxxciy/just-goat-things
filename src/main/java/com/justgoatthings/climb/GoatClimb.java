@@ -1,0 +1,547 @@
+package com.justgoatthings.climb;
+
+import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.climb.GoatClimbData.Action;
+import com.justgoatthings.climb.GoatClimbData.Route;
+import com.justgoatthings.climb.GoatClimbData.Step;
+import com.justgoatthings.climb.GoatClimbData.StepType;
+import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.forage.GoatForage;
+import com.justgoatthings.forage.GoatForageData;
+import com.justgoatthings.taming.GoatTaming;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.behavior.LongJumpUtil;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Burst climbing for goats.
+ *
+ * <p>A climb route is planned as a sequence of normal stand cells and "hang" cells next to blocks from
+ * {@code #minecraft:goats_spawnable_on}. The goat moves up the wall in short vertical bursts with a pause between
+ * them (not a continuous spider-like ascent), can skip a non-climbable block by grabbing the tag block above it, and
+ * can vault from the wall onto a solid top. All state is server-side and transient; it is never written to NBT.</p>
+ */
+public final class GoatClimb {
+	private static final int[] JUMP_ANGLES = {75, 70, 80, 65};
+
+	private GoatClimb() {
+	}
+
+	public static GoatClimbData data(Goat goat) {
+		return ((GoatClimbAccess)(Object)goat).jgt$getClimbData();
+	}
+
+	public static boolean isDriving(Goat goat) {
+		return data(goat).hasRoute();
+	}
+
+	public static boolean isStandable(ServerLevel level, BlockPos pos) {
+		if (!isPassable(level, pos) || !isPassable(level, pos.above())) {
+			return false;
+		}
+
+		VoxelShape support = level.getBlockState(pos.below()).getCollisionShape(level, pos.below());
+		double top = support.max(Direction.Axis.Y);
+		return top >= 0.5 && top <= 1.0;
+	}
+
+	public static boolean isHangable(ServerLevel level, BlockPos pos) {
+		if (isStandable(level, pos)) {
+			return false;
+		}
+
+		if (!isPassable(level, pos) || !isPassable(level, pos.above())) {
+			return false;
+		}
+
+		return hasTagWall(level, pos);
+	}
+
+	public static boolean isPassable(ServerLevel level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		VoxelShape shape = state.getCollisionShape(level, pos);
+		return shape.isEmpty() || shape.max(Direction.Axis.Y) <= 0.25;
+	}
+
+	public static boolean hasTagWall(ServerLevel level, BlockPos pos) {
+		for (Direction direction : Direction.Plane.HORIZONTAL) {
+			BlockPos side = pos.relative(direction);
+
+			if (isClimbableFace(level, side) || isClimbableFace(level, side.above())) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public static boolean supportIsClimbable(ServerLevel level, BlockPos pos) {
+		return isClimbableFace(level, pos.below());
+	}
+
+	public static boolean isClimbableFace(ServerLevel level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+
+		if (!state.is(BlockTags.GOATS_SPAWNABLE_ON)) {
+			return false;
+		}
+
+		VoxelShape shape = state.getCollisionShape(level, pos);
+		double top = shape.max(Direction.Axis.Y);
+		return top >= 0.5 && top <= 1.0;
+	}
+
+	/**
+	 * Starts a climbing route when the goat can reach {@code goal} by wall bursts/jumps but vanilla navigation cannot.
+	 *
+	 * @return true if a route was started or already exists
+	 */
+	public static boolean tryPlanTo(
+		ServerLevel level,
+		Goat goat,
+		BlockPos goal,
+		BlockPos forageTarget,
+		long now
+	) {
+		GoatClimbData data = data(goat);
+
+		if (data.hasRoute()) {
+			return data.getRoute().goal.equals(goal);
+		}
+
+		// Climbing is only a way to get higher. Vanilla pathfinding remains responsible for ordinary walking.
+		if (goal.getY() <= goat.blockPosition().getY()) {
+			return false;
+		}
+
+		if (data.isTemporarilyFailed(forageTarget, now)) {
+			return false;
+		}
+
+		if (!goat.onGround() || !isStandable(level, goat.blockPosition())) {
+			return false;
+		}
+
+		if (!isStandable(level, goal)) {
+			return false;
+		}
+
+		List<Step> steps = ClimbPathPlanner.findPath(level, goat, goat.blockPosition(), goal);
+
+		if (steps == null) {
+			log("NO ROUTE goat=" + GoatTaming.goatDesc(goat)
+				+ " start=" + goat.blockPosition().toShortString()
+				+ " goal=" + goal.toShortString());
+			return false;
+		}
+
+		if (steps.size() <= 1) {
+			return false;
+		}
+
+		Route route = new Route(
+			forageTarget,
+			goal,
+			steps,
+			now + JustGoatThingsConfig.climbRouteTimeoutTicks()
+		);
+		data.setRoute(route);
+		goat.getNavigation().stop();
+		goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+		goat.getMoveControl().setWait();
+		goat.setNoGravity(false);
+		goat.setDiscardFriction(false);
+		StringBuilder path = new StringBuilder();
+
+		for (Step step : steps) {
+			if (path.length() > 0) {
+				path.append(" > ");
+			}
+
+			path.append(step.pos().toShortString())
+				.append(step.type() == StepType.HANG ? "H" : "S");
+		}
+
+		log("START goat=" + GoatTaming.goatDesc(goat)
+			+ " goal=" + goal.toShortString()
+			+ " forage=" + forageTarget.toShortString()
+			+ " steps=" + (steps.size() - 1)
+			+ " path=[" + path + "]"
+			+ " tick=" + now);
+		return true;
+	}
+
+	public static void tick(ServerLevel level, Goat goat) {
+		GoatClimbData data = data(goat);
+		Route route = data.getRoute();
+
+		if (route == null) {
+			return;
+		}
+
+		long now = level.getGameTime();
+		GoatForageData forageData = GoatForage.data(goat);
+
+		if (!route.forageTarget.equals(forageData.getForageBlock())
+			|| GoatTaming.isTamingActive(goat)
+			|| !GoatForage.canForage(goat, forageData, now)) {
+			cancel(level, goat, "conditions");
+			return;
+		}
+
+		if (now > route.deadline) {
+			failRoute(level, goat, data, route, "timeout", now);
+			return;
+		}
+
+		goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+		goat.getNavigation().stop();
+
+		if (route.index >= route.steps.size()) {
+			finishRoute(goat, data, route, now);
+			return;
+		}
+
+		Step current = route.steps.get(route.index - 1);
+		Step next = route.steps.get(route.index);
+
+		if (route.action == Action.NONE) {
+			if (current.type() == StepType.HANG) {
+				if (!isHangable(level, current.pos())) {
+					failRoute(level, goat, data, route, "wall lost", now);
+					return;
+				}
+
+				holdHanging(goat, current.pos());
+			} else {
+				goat.setNoGravity(false);
+			}
+
+			if (now < route.nextActionTick) {
+				return;
+			}
+
+			if (!beginAction(level, goat, route, current, next, now)) {
+				failRoute(level, goat, data, route, "no jump vector", now);
+				return;
+			}
+		}
+
+		tickAction(level, goat, data, route, current, next, now);
+
+		if (data.getRoute() == route && route.index >= route.steps.size()) {
+			finishRoute(goat, data, route, now);
+		}
+	}
+
+	public static void cancel(ServerLevel level, Goat goat, String reason) {
+		GoatClimbData data = data(goat);
+		Route route = data.getRoute();
+
+		if (route == null) {
+			return;
+		}
+
+		log("CANCEL goat=" + GoatTaming.goatDesc(goat)
+			+ " goal=" + route.goal.toShortString()
+			+ " reason=" + reason
+			+ " tick=" + level.getGameTime());
+		cancelInternal(goat, data);
+	}
+
+	/**
+	 * Drops all transient climbing state (used on load) and restores normal gravity.
+	 */
+	public static void resetAfterLoad(Goat goat) {
+		GoatClimbData data = data(goat);
+		data.resetTransient();
+		goat.setNoGravity(false);
+		goat.setDiscardFriction(false);
+	}
+
+	private static boolean beginAction(
+		ServerLevel level,
+		Goat goat,
+		Route route,
+		Step current,
+		Step next,
+		long now
+	) {
+		route.actionStartedTick = now;
+		route.actionStartY = goat.getY();
+
+		if (next.type() == StepType.HANG) {
+			route.action = Action.VERTICAL;
+			route.targetY = next.pos().getY();
+			goat.setNoGravity(false);
+			goat.setDiscardFriction(false);
+			goat.getMoveControl().setWait();
+			double dy = Math.max(0.5, route.targetY - goat.getY());
+			double velocity = Math.sqrt(2.0 * goat.getGravity() * (dy + 0.25));
+			goat.setPos(next.pos().getX() + 0.5, goat.getY(), next.pos().getZ() + 0.5);
+			goat.setDeltaMovement(0.0, velocity, 0.0);
+			return true;
+		}
+
+		boolean launchFromWall = current.type() == StepType.HANG;
+		boolean highJump = next.pos().getY() - current.pos().getY() >= 2;
+
+		if (launchFromWall) {
+			// From a wall the ballistic arc would usually clip the corner of the block being climbed. Pull up first,
+			// then move sideways onto the solid top.
+			beginVault(goat, route, next, now);
+			return true;
+		}
+
+		if (highJump) {
+			Vec3 jump = calculateJump(goat, next.pos());
+
+			if (jump != null) {
+				route.action = Action.BALLISTIC;
+				route.ballTarget = next.pos();
+				route.targetY = next.pos().getY();
+				goat.setNoGravity(false);
+				goat.setDiscardFriction(true);
+				goat.getMoveControl().setWait();
+				goat.setDeltaMovement(jump);
+				return true;
+			}
+
+			beginVault(goat, route, next, now);
+			return true;
+		}
+
+		route.action = Action.WALK;
+		return true;
+	}
+
+	private static void beginVault(Goat goat, Route route, Step next, long now) {
+		route.action = Action.VAULT;
+		route.ballTarget = next.pos();
+		route.targetY = next.pos().getY();
+		route.vaultPhase = 0;
+		goat.setDiscardFriction(false);
+		goat.getMoveControl().setWait();
+
+		if (route.targetY > goat.getY() + 0.05) {
+			goat.setNoGravity(false);
+			double dy = route.targetY - goat.getY();
+			double velocity = Math.sqrt(2.0 * goat.getGravity() * (dy + 0.25));
+			goat.setDeltaMovement(0.0, velocity, 0.0);
+		} else {
+			goat.setNoGravity(true);
+			goat.setDeltaMovement(Vec3.ZERO);
+			route.vaultPhase = 1;
+		}
+	}
+
+	private static void tickAction(
+		ServerLevel level,
+		Goat goat,
+		GoatClimbData data,
+		Route route,
+		Step current,
+		Step next,
+		long now
+	) {
+		int actionTimeout = JustGoatThingsConfig.climbActionTimeoutTicks();
+
+		switch (route.action) {
+			case WALK -> {
+				goat.setNoGravity(false);
+				goat.getMoveControl().setWantedPosition(
+					next.pos().getX() + 0.5,
+					next.pos().getY(),
+					next.pos().getZ() + 0.5,
+					1.2
+				);
+
+				double dx = goat.getX() - (next.pos().getX() + 0.5);
+				double dz = goat.getZ() - (next.pos().getZ() + 0.5);
+				double dy = goat.getY() - next.pos().getY();
+
+				if (dx * dx + dz * dz < 0.16 && Math.abs(dy) < 0.6 && goat.onGround()) {
+					goat.setPos(next.pos().getX() + 0.5, next.pos().getY(), next.pos().getZ() + 0.5);
+					goat.setNoGravity(false);
+					goat.setDiscardFriction(false);
+					advance(route, now, false);
+				} else if (now - route.actionStartedTick > actionTimeout) {
+					failRoute(level, goat, data, route, "walk timeout", now);
+				}
+			}
+			case VERTICAL -> {
+				if (goat.getY() >= route.targetY - 0.02) {
+					goat.setPos(next.pos().getX() + 0.5, route.targetY, next.pos().getZ() + 0.5);
+					goat.setDeltaMovement(Vec3.ZERO);
+					goat.setNoGravity(true);
+					goat.setDiscardFriction(false);
+					advance(route, now, true);
+				} else if (now - route.actionStartedTick > actionTimeout
+					|| goat.getY() < route.actionStartY - 0.75) {
+					failRoute(level, goat, data, route, "vertical timeout", now);
+				}
+			}
+			case VAULT -> {
+				BlockPos target = route.ballTarget;
+
+				if (target == null || !isStandable(level, target)) {
+					failRoute(level, goat, data, route, "vault target lost", now);
+					return;
+				}
+
+				if (route.vaultPhase == 0) {
+					if (goat.getY() >= route.targetY - 0.02) {
+						goat.setPos(goat.getX(), route.targetY, goat.getZ());
+						goat.setDeltaMovement(Vec3.ZERO);
+						goat.setNoGravity(true);
+						route.vaultPhase = 1;
+					} else if (now - route.actionStartedTick > actionTimeout
+						|| goat.getY() < route.actionStartY - 0.75) {
+						failRoute(level, goat, data, route, "vault rise timeout", now);
+					}
+				} else {
+					double dx = target.getX() + 0.5 - goat.getX();
+					double dz = target.getZ() + 0.5 - goat.getZ();
+
+					if (dx * dx + dz * dz < 0.09) {
+						goat.setPos(target.getX() + 0.5, route.targetY, target.getZ() + 0.5);
+						goat.setDeltaMovement(Vec3.ZERO);
+						goat.setNoGravity(false);
+						goat.setDiscardFriction(false);
+						advance(route, now, true);
+					} else if (now - route.actionStartedTick > actionTimeout) {
+						failRoute(level, goat, data, route, "vault move timeout", now);
+					} else {
+						goat.setNoGravity(true);
+						goat.getMoveControl().setWantedPosition(
+							target.getX() + 0.5,
+							route.targetY,
+							target.getZ() + 0.5,
+							1.2
+						);
+					}
+				}
+			}
+			case BALLISTIC -> {
+				if (goat.onGround()) {
+					double dx = goat.getX() - (next.pos().getX() + 0.5);
+					double dz = goat.getZ() - (next.pos().getZ() + 0.5);
+					double dy = goat.getY() - next.pos().getY();
+
+					if (dx * dx + dz * dz < 1.0 && Math.abs(dy) < 0.75) {
+						goat.setPos(next.pos().getX() + 0.5, next.pos().getY(), next.pos().getZ() + 0.5);
+						goat.setDeltaMovement(Vec3.ZERO);
+						goat.setNoGravity(false);
+						goat.setDiscardFriction(false);
+						advance(route, now, true);
+					} else {
+						failRoute(level, goat, data, route, "landed elsewhere", now);
+					}
+				} else if (now - route.actionStartedTick > actionTimeout) {
+					failRoute(level, goat, data, route, "jump timeout", now);
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
+	private static void advance(Route route, long now, boolean burstPause) {
+		route.index++;
+		route.action = Action.NONE;
+		route.nextActionTick = burstPause
+			? now + JustGoatThingsConfig.climbBurstIntervalTicks()
+			: now;
+	}
+
+	private static void holdHanging(Goat goat, BlockPos pos) {
+		goat.setNoGravity(true);
+		goat.setDeltaMovement(Vec3.ZERO);
+		goat.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+	}
+
+	private static @Nullable Vec3 calculateJump(Goat goat, BlockPos targetPos) {
+		Vec3 target = new Vec3(targetPos.getX() + 0.5, targetPos.getY(), targetPos.getZ() + 0.5);
+		Vec3 horizontal = new Vec3(target.x - goat.getX(), 0.0, target.z - goat.getZ());
+		Vec3 aim = target;
+
+		// LongJumpUtil shortens the horizontal approach by half a block; compensate so short climb vaults aim at
+		// the actual target cell instead of stopping at its edge.
+		if (horizontal.lengthSqr() > 1.0E-6) {
+			aim = target.add(horizontal.normalize().scale(0.5));
+		}
+
+		float maxVelocity = (float)(goat.getAttributeValue(Attributes.JUMP_STRENGTH)
+			* JustGoatThingsConfig.climbJumpVelocityMultiplier());
+
+		for (int angle : JUMP_ANGLES) {
+			Optional<Vec3> vector = LongJumpUtil.calculateJumpVectorForAngle(goat, aim, maxVelocity, angle, true);
+
+			if (vector.isPresent()) {
+				return vector.get();
+			}
+		}
+
+		return null;
+	}
+
+	private static void finishRoute(Goat goat, GoatClimbData data, Route route, long now) {
+		cancelInternal(goat, data);
+		log("DONE goat=" + GoatTaming.goatDesc(goat)
+			+ " goal=" + route.goal.toShortString()
+			+ " tick=" + now);
+	}
+
+	private static void failRoute(
+		ServerLevel level,
+		Goat goat,
+		GoatClimbData data,
+		Route route,
+		String reason,
+		long now
+	) {
+		GoatForageData forageData = GoatForage.data(goat);
+
+		if (route.forageTarget.equals(forageData.getForageBlock())) {
+			forageData.cooldownBlock(
+				route.forageTarget,
+				now + JustGoatThingsConfig.forageVisitCooldownTicks()
+			);
+			forageData.clearForage();
+		}
+
+		data.markFailed(route.forageTarget, now + JustGoatThingsConfig.forageVisitCooldownTicks());
+		cancelInternal(goat, data);
+		log("FAIL goat=" + GoatTaming.goatDesc(goat)
+			+ " goal=" + route.goal.toShortString()
+			+ " forage=" + route.forageTarget.toShortString()
+			+ " reason=" + reason
+			+ " tick=" + now);
+	}
+
+	private static void cancelInternal(Goat goat, GoatClimbData data) {
+		data.setRoute(null);
+		goat.setNoGravity(false);
+		goat.setDiscardFriction(false);
+		goat.getMoveControl().setWait();
+		goat.getNavigation().stop();
+		goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+	}
+
+	public static void log(String message) {
+		JustGoatThings.LOGGER.info("[climb] {}", message);
+	}
+}
