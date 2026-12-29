@@ -40,6 +40,8 @@ public final class GoatClimbData {
 	private @Nullable BlockPos failedTarget;
 	private long failedUntil;
 	private long nextWanderClimbTick;
+	private float climbTilt;
+	private float climbYaw;
 
 	public @Nullable Route getRoute() {
 		return this.route;
@@ -70,11 +72,29 @@ public final class GoatClimbData {
 		this.nextWanderClimbTick = nextWanderClimbTick;
 	}
 
+	public float getClimbTilt() {
+		return this.climbTilt;
+	}
+
+	public void setClimbTilt(float climbTilt) {
+		this.climbTilt = climbTilt;
+	}
+
+	public float getClimbYaw() {
+		return this.climbYaw;
+	}
+
+	public void setClimbYaw(float climbYaw) {
+		this.climbYaw = climbYaw;
+	}
+
 	public void resetTransient() {
 		this.route = null;
 		this.failedTarget = null;
 		this.failedUntil = 0L;
 		this.nextWanderClimbTick = 0L;
+		this.climbTilt = 0.0F;
+		this.climbYaw = 0.0F;
 	}
 
 	/**

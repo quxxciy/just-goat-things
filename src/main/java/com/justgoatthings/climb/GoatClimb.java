@@ -575,6 +575,21 @@ public final class GoatClimb {
 		return tryPlanTo(level, goat, best, target, now, true);
 	}
 
+	/**
+	 * The vanilla look control runs after customServerAiStep and overwrites xRot/yRot. This is called from
+	 * Goat.aiStep TAIL so the stored climbing orientation wins for the packet sent to the client.
+	 */
+	public static void reapplyPose(Goat goat) {
+		if (goat.getPose() != CLIMB_POSE) {
+			return;
+		}
+
+		GoatClimbData data = data(goat);
+		goat.setYRot(data.getClimbYaw());
+		goat.setYHeadRot(data.getClimbYaw());
+		goat.setXRot(data.getClimbTilt());
+	}
+
 	public static void tick(ServerLevel level, Goat goat) {
 		GoatClimbData data = data(goat);
 		long now = level.getGameTime();
@@ -660,25 +675,37 @@ public final class GoatClimb {
 	}
 
 	private static void updateClimbPose(ServerLevel level, Goat goat, @Nullable Route route) {
+		GoatClimbData data = data(goat);
 		boolean wants = wantsClimbPose(route);
 		boolean poseActive = goat.getPose() == CLIMB_POSE;
 
 		if (wants) {
 			if (!poseActive) {
+				// Keep our own tilt/yaw state: the vanilla look control rewrites the entity's xRot/yRot every
+				// tick, so advancing from the current entity value never accumulates the full 90 degrees.
+				data.setClimbTilt(Mth.clamp(goat.getXRot(), 0.0F, 90.0F));
+				data.setClimbYaw(goat.getYRot());
 				goat.setPose(CLIMB_POSE);
 			}
 
 			Direction wall = route == null ? null : climbWallDirection(level, route);
 
 			if (wall != null) {
-				turnYawToward(goat, wall.toYRot());
+				data.setClimbYaw(approachDegrees(data.getClimbYaw(), wall.toYRot()));
 			}
 
-			turnPitchToward(goat, 90.0F);
+			data.setClimbTilt(approach(data.getClimbTilt(), 90.0F));
+			goat.setYRot(data.getClimbYaw());
+			goat.setYHeadRot(data.getClimbYaw());
+			goat.setXRot(data.getClimbTilt());
 		} else if (poseActive) {
-			turnPitchToward(goat, 0.0F);
+			data.setClimbTilt(approach(data.getClimbTilt(), 0.0F));
+			goat.setYRot(data.getClimbYaw());
+			goat.setYHeadRot(data.getClimbYaw());
+			goat.setXRot(data.getClimbTilt());
 
-			if (Math.abs(goat.getXRot()) <= 1.0E-3F) {
+			if (data.getClimbTilt() <= 1.0E-3F) {
+				data.setClimbTilt(0.0F);
 				goat.setXRot(0.0F);
 				goat.setPose(Pose.STANDING);
 			}
@@ -730,24 +757,26 @@ public final class GoatClimb {
 		return wallDirection(level, preferred.pos());
 	}
 
-	private static void turnYawToward(Goat goat, float targetYaw) {
+	private static float approachDegrees(float currentYaw, float targetYaw) {
 		float step = JustGoatThingsConfig.climbTurnSpeedDegreesPerTick();
-		float target = Mth.wrapDegrees(targetYaw);
-		float delta = Mth.wrapDegrees(target - goat.getYRot());
-		float nextYaw = Math.abs(delta) <= step ? target : goat.getYRot() + Math.copySign(step, delta);
-		goat.setYRot(nextYaw);
-		goat.setYHeadRot(nextYaw);
-	}
-
-	private static void turnPitchToward(Goat goat, float targetPitch) {
-		float step = JustGoatThingsConfig.climbTurnSpeedDegreesPerTick();
-		float delta = targetPitch - goat.getXRot();
+		float delta = Mth.wrapDegrees(targetYaw - currentYaw);
 
 		if (Math.abs(delta) <= step) {
-			goat.setXRot(targetPitch);
-		} else {
-			goat.setXRot(goat.getXRot() + Math.copySign(step, delta));
+			return Mth.wrapDegrees(targetYaw);
 		}
+
+		return Mth.wrapDegrees(currentYaw + Math.copySign(step, delta));
+	}
+
+	private static float approach(float currentValue, float targetValue) {
+		float step = JustGoatThingsConfig.climbTurnSpeedDegreesPerTick();
+		float delta = targetValue - currentValue;
+
+		if (Math.abs(delta) <= step) {
+			return targetValue;
+		}
+
+		return currentValue + Math.copySign(step, delta);
 	}
 
 	private static boolean isHangGoal(Route route) {

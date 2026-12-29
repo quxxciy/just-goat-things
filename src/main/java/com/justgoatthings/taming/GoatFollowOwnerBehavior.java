@@ -66,6 +66,7 @@ public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 
 		Brain<?> brain = goat.getBrain();
 		brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(owner, true));
+		jumpTowardOwnerIfNeeded(goat, owner);
 
 		GoatTamingData data = GoatTaming.data(goat);
 
@@ -127,6 +128,30 @@ public class GoatFollowOwnerBehavior extends Behavior<Goat> {
 
 		brain.eraseMemory(MemoryModuleType.WALK_TARGET);
 		brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
+	}
+
+	/**
+	 * A pushing following goat may be below a one-block ledge while its owner is already on top. Vanilla MoveControl
+	 * only jumps when the owner is horizontally very close; this small assist lets it hop up a one-block step even
+	 * when the owner is a little further back on the ledge.
+	 */
+	private static void jumpTowardOwnerIfNeeded(Goat goat, Player owner) {
+		if (!goat.onGround()) {
+			return;
+		}
+
+		double dy = owner.getY() - goat.getY();
+
+		if (dy <= 0.5 || dy > 1.5) {
+			return;
+		}
+
+		double dx = owner.getX() - goat.getX();
+		double dz = owner.getZ() - goat.getZ();
+
+		if (dx * dx + dz * dz <= 4.0) {
+			goat.getJumpControl().jump();
+		}
 	}
 
 	private static boolean canFollow(ServerLevel level, Goat goat) {

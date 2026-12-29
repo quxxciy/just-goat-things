@@ -214,6 +214,15 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		GoatClimb.tick(level, (Goat)(Object)this);
 	}
 
+	@Inject(method = "aiStep", at = @At("TAIL"))
+	private void jgt$applyClimbPose(CallbackInfo ci) {
+		Goat goat = (Goat)(Object)this;
+
+		if (goat.level() instanceof ServerLevel) {
+			GoatClimb.reapplyPose(goat);
+		}
+	}
+
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
 	private void jgt$saveTaming(ValueOutput output, CallbackInfo ci) {
 		GoatTaming.save((Goat)(Object)this, output);
