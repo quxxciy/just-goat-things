@@ -38,6 +38,7 @@ public final class GoatTamingData {
 	private long nextTeleportAttemptTick;
 	private long nextPushMoodCheckTick;
 	private long nextClimbMoodCheckTick;
+	private long nextLeashedRamCheckTick;
 	private long nextFollowClimbPlanTick;
 	private boolean followJumpInProgress;
 	private long followJumpCooldownUntil;
@@ -235,6 +236,14 @@ public final class GoatTamingData {
 
 	public void setNextClimbMoodCheckTick(long nextClimbMoodCheckTick) {
 		this.nextClimbMoodCheckTick = nextClimbMoodCheckTick;
+	}
+
+	public long getNextLeashedRamCheckTick() {
+		return this.nextLeashedRamCheckTick;
+	}
+
+	public void setNextLeashedRamCheckTick(long nextLeashedRamCheckTick) {
+		this.nextLeashedRamCheckTick = nextLeashedRamCheckTick;
 	}
 
 	public long getNextFollowPathCheckTick() {

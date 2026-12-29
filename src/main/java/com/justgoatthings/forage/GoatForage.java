@@ -95,7 +95,7 @@ public final class GoatForage {
 		GoatForageData data = data(goat);
 		long now = level.getGameTime();
 
-		if (GoatTaming.isTamingActive(goat)) {
+		if (GoatTaming.isTamingActive(goat) && !data.isTamingFailureStrike()) {
 			if (data.isFighting()) {
 				finishFight(level, goat, "taming started", now);
 			}
@@ -850,6 +850,7 @@ public final class GoatForage {
 		brain.eraseMemory(MemoryModuleType.WALK_TARGET);
 		brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
 		goat.getNavigation().stop();
+		goat.getMoveControl().setWait();
 		level.broadcastEntityEvent(goat, (byte)59);
 	}
 
@@ -861,7 +862,7 @@ public final class GoatForage {
 		int interval = JustGoatThingsConfig.sprintSaltCheckIntervalTicks();
 		data.setNextSprintCheckTick(now + interval + Math.floorMod(goat.getId(), interval));
 
-		if (!canStartFight(goat, data, now, true, true)) {
+		if (!canStartFight(goat, data, now, true, true, true)) {
 			return false;
 		}
 
@@ -905,7 +906,7 @@ public final class GoatForage {
 	public static boolean startSprintStrike(ServerLevel level, Goat goat, Player player, long now) {
 		GoatForageData data = data(goat);
 
-		if (!canStartFight(goat, data, now, true, true)) {
+		if (!canStartFight(goat, data, now, true, true, true)) {
 			return false;
 		}
 
@@ -929,8 +930,46 @@ public final class GoatForage {
 		return true;
 	}
 
+	/**
+	 * Chance-driven player ram for a tamed goat tied to a fence. It uses the same custom fight as other player
+	 * strikes, respects shift+salt protection, and snaps the leash at the start.
+	 */
+	public static boolean startLeashedStrike(ServerLevel level, Goat goat, Player player, long now) {
+		GoatForageData data = data(goat);
+
+		if (!GoatLeash.isTamedTiedToFence(goat)) {
+			return false;
+		}
+
+		if (!canStartFight(goat, data, now, false, true, true)) {
+			return false;
+		}
+
+		if (player.level() != level
+			|| !player.isAlive()
+			|| player.isRemoved()
+			|| player.isSpectator()
+			|| GoatTaming.isProtected(player)) {
+			return false;
+		}
+
+		GoatLeash.breakLeash(level, goat, "leashed_strike");
+		data.clearForage();
+		data.startFight(
+			player.getUUID(),
+			now + JustGoatThingsConfig.fightDurationTicks(),
+			now,
+			0
+		);
+		data.setLeashedStrike(true);
+		clearFightBrain(level, goat);
+		log("LEASHED strike start goat=" + GoatTaming.goatDesc(goat)
+			+ " player=" + GoatTaming.playerDesc(player));
+		return true;
+	}
+
 	private static boolean canStartFight(Goat goat, GoatForageData data, long now) {
-		return canStartFight(goat, data, now, false, false);
+		return canStartFight(goat, data, now, false, false, false);
 	}
 
 	private static boolean canStartFight(
@@ -938,7 +977,8 @@ public final class GoatForage {
 		GoatForageData data,
 		long now,
 		boolean allowFollowDistance,
-		boolean allowFence
+		boolean allowFence,
+		boolean allowAnyTamedState
 	) {
 		if (data.isFighting()) {
 			return false;
@@ -953,11 +993,18 @@ public final class GoatForage {
 			return false;
 		}
 
-		return canContinueFight(goat, data, now, allowFollowDistance, allowFence);
+		return canContinueFight(goat, data, now, allowFollowDistance, allowFence, allowAnyTamedState);
 	}
 
 	private static boolean canContinueFight(Goat goat, GoatForageData data, long now) {
-		return canContinueFight(goat, data, now, data.isSprintStrike(), false);
+		return canContinueFight(
+			goat,
+			data,
+			now,
+			data.isSprintStrike(),
+			false,
+			data.isSprintStrike() || data.isLeashedStrike()
+		);
 	}
 
 	private static boolean canContinueFight(
@@ -965,7 +1012,8 @@ public final class GoatForage {
 		GoatForageData data,
 		long now,
 		boolean allowFollowDistance,
-		boolean allowFence
+		boolean allowFence,
+		boolean allowAnyTamedState
 	) {
 		if (goat.isBaby() || !goat.isAlive() || goat.isRemoved() || goat.isPassenger()) {
 			return false;
@@ -979,11 +1027,11 @@ public final class GoatForage {
 			return false;
 		}
 
-		if (GoatTaming.isTamingActive(goat)) {
+		if (GoatTaming.isTamingActive(goat) && !data.isTamingFailureStrike()) {
 			return false;
 		}
 
-		if (now < GoatTaming.data(goat).getOffendedUntil()) {
+		if (now < GoatTaming.data(goat).getOffendedUntil() && !data.isTamingFailureStrike()) {
 			return false;
 		}
 
@@ -992,7 +1040,8 @@ public final class GoatForage {
 
 			if (tamedState != GoatTamingData.TAMED_STATE_WANDER
 				&& tamedState != GoatTamingData.TAMED_STATE_CLIMB_WANDER
-				&& !(allowFollowDistance && tamedState == GoatTamingData.TAMED_STATE_FOLLOW_DISTANCE)) {
+				&& !(allowFollowDistance && tamedState == GoatTamingData.TAMED_STATE_FOLLOW_DISTANCE)
+				&& !allowAnyTamedState) {
 				return false;
 			}
 
@@ -1078,6 +1127,7 @@ public final class GoatForage {
 		data.clearForage();
 		data.startFight(player.getUUID(), now + durationTicks, now, 0);
 		data.setPatienceStrike(false);
+		data.setTamingFailureStrike(true);
 		data.setIgnorePlayerProtection(true);
 		clearFightBrain(level, goat);
 		log("TAMING failure ram start goat=" + GoatTaming.goatDesc(goat)

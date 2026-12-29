@@ -214,6 +214,7 @@ public final class GoatTaming {
 		long now = level.getGameTime();
 
 		GoatLeash.reconcilePlayerRam(level, goat);
+		GoatLeash.tickLeashedRamChance(level, goat, data, now);
 
 		if (data.isFollowJumpInProgress() && goat.onGround()) {
 			data.setFollowJumpInProgress(false);
@@ -734,6 +735,7 @@ public final class GoatTaming {
 		data.setFollowUntil(section.getLongOr("FollowUntil", 0L));
 		data.setNextPushMoodCheckTick(0L);
 		data.setNextClimbMoodCheckTick(0L);
+		data.setNextLeashedRamCheckTick(0L);
 
 		if (!data.isTamed()) {
 			data.startWander();

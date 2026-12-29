@@ -1,6 +1,8 @@
 package com.justgoatthings.taming;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.forage.GoatForage;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
@@ -11,6 +13,7 @@ import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -35,6 +38,62 @@ public final class GoatLeash {
 	 */
 	public static boolean suppressMobRamTarget(Goat goat, LivingEntity target) {
 		return isTamedTiedToFence(goat) && !(target instanceof Player);
+	}
+
+	/**
+	 * Rolls the chance that a tamed goat tied to a fence starts a ram against a nearby player. The strike uses the
+	 * normal custom fight and respects shift+salt protection; a successful roll snaps the leash at the start.
+	 */
+	public static void tickLeashedRamChance(ServerLevel level, Goat goat, GoatTamingData data, long now) {
+		if (!isTamedTiedToFence(goat)) {
+			return;
+		}
+
+		if (now < data.getNextLeashedRamCheckTick()) {
+			return;
+		}
+
+		int interval = JustGoatThingsConfig.leashedRamCheckIntervalTicks();
+		data.setNextLeashedRamCheckTick(now + interval);
+
+		double chance = JustGoatThingsConfig.leashedRamChance();
+
+		if (chance <= 0.0 || level.getRandom().nextDouble() >= chance) {
+			return;
+		}
+
+		double radius = JustGoatThingsConfig.leashedRamTriggerRadius();
+		double radiusSqr = radius * radius;
+		List<Player> players = level.getEntitiesOfClass(
+			Player.class,
+			goat.getBoundingBox().inflate(radius),
+			player -> player.isAlive()
+				&& !player.isRemoved()
+				&& !player.isSpectator()
+				&& player.level() == level
+				&& !GoatTaming.isProtected(player)
+				&& player.distanceToSqr(goat) <= radiusSqr
+		);
+
+		if (players.isEmpty()) {
+			return;
+		}
+
+		Player nearest = null;
+		double bestDistance = Double.MAX_VALUE;
+
+		for (Player player : players) {
+			double distance = player.distanceToSqr(goat);
+
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				nearest = player;
+			}
+		}
+
+		if (nearest != null) {
+			GoatForage.startLeashedStrike(level, goat, nearest, now);
+		}
 	}
 
 	/**

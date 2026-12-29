@@ -105,6 +105,18 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public int sprintSaltCooldownTicks = 600;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int leashedRamCheckIntervalTicks = 200;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double leashedRamChance = 0.1;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double leashedRamTriggerRadius = 7.0;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
 	public int offendedDurationTicks = 100;
 
@@ -523,6 +535,9 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.sprintSaltCheckIntervalTicks = Math.max(1, this.sprintSaltCheckIntervalTicks);
 		this.sprintSaltTriggerRadius = Math.max(1.0, this.sprintSaltTriggerRadius);
 		this.sprintSaltCooldownTicks = Math.max(0, this.sprintSaltCooldownTicks);
+		this.leashedRamCheckIntervalTicks = Math.max(1, this.leashedRamCheckIntervalTicks);
+		this.leashedRamChance = Math.max(0.0, Math.min(1.0, this.leashedRamChance));
+		this.leashedRamTriggerRadius = Math.max(1.0, this.leashedRamTriggerRadius);
 		this.offendedDurationTicks = Math.max(0, this.offendedDurationTicks);
 		this.offendedButtRadius = Math.max(0.0, this.offendedButtRadius);
 		this.lickIntervalTicks = Math.max(1, this.lickIntervalTicks);
@@ -696,6 +711,18 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int sprintSaltCooldownTicks() {
 		return config().sprintSaltCooldownTicks;
+	}
+
+	public static int leashedRamCheckIntervalTicks() {
+		return config().leashedRamCheckIntervalTicks;
+	}
+
+	public static double leashedRamChance() {
+		return config().leashedRamChance;
+	}
+
+	public static double leashedRamTriggerRadius() {
+		return config().leashedRamTriggerRadius;
 	}
 
 	public static int offendedDurationTicks() {

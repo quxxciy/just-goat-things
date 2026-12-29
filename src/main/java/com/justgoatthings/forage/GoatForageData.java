@@ -25,6 +25,8 @@ public final class GoatForageData {
 	private @Nullable UUID fightRival;
 	private boolean patienceStrike;
 	private boolean sprintStrike;
+	private boolean leashedStrike;
+	private boolean tamingFailureStrike;
 	private boolean ignorePlayerProtection;
 	private long fightUntil;
 	private long nextFightRamTick;
@@ -112,6 +114,8 @@ public final class GoatForageData {
 		this.fightRival = rival;
 		this.patienceStrike = false;
 		this.sprintStrike = false;
+		this.leashedStrike = false;
+		this.tamingFailureStrike = false;
 		this.ignorePlayerProtection = false;
 		this.fightUntil = until;
 		this.nextFightRamTick = nextRamTick;
@@ -122,6 +126,8 @@ public final class GoatForageData {
 		this.fightRival = null;
 		this.patienceStrike = false;
 		this.sprintStrike = false;
+		this.leashedStrike = false;
+		this.tamingFailureStrike = false;
 		this.ignorePlayerProtection = false;
 		this.fightUntil = 0L;
 		this.nextFightRamTick = 0L;
@@ -142,6 +148,22 @@ public final class GoatForageData {
 
 	public void setSprintStrike(boolean sprintStrike) {
 		this.sprintStrike = sprintStrike;
+	}
+
+	public boolean isLeashedStrike() {
+		return this.leashedStrike;
+	}
+
+	public void setLeashedStrike(boolean leashedStrike) {
+		this.leashedStrike = leashedStrike;
+	}
+
+	public boolean isTamingFailureStrike() {
+		return this.tamingFailureStrike;
+	}
+
+	public void setTamingFailureStrike(boolean tamingFailureStrike) {
+		this.tamingFailureStrike = tamingFailureStrike;
 	}
 
 	public boolean isIgnorePlayerProtection() {
