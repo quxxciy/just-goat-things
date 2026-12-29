@@ -17,6 +17,14 @@ repositories {
 		name = "Terraformers"
 		url = "https://maven.terraformersmc.com/releases/"
 	}
+	maven {
+		name = "Modrinth"
+		url = "https://api.modrinth.com/maven"
+	}
+	maven {
+		name = "BlameJared"
+		url = "https://maven.blamejared.com"
+	}
 }
 
 loom {
@@ -43,6 +51,10 @@ dependencies {
 
 	// Mod Menu is client-only; it is optional at runtime and supplies the config screen button.
 	implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+	// Optional integrations. Both are compile-only: the mod must work without Jade/JEI installed.
+	compileOnly "maven.modrinth:jade:${project.jade_version}"
+	compileOnly "mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}"
 }
 
 processResources {

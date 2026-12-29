@@ -8,6 +8,10 @@
   "block.justgoatthings.mountain_calcite": "Mountain Calcite",
   "tag.item.c.dusts.salt": "Salt Dusts",
 
+  "tooltip.justgoatthings.salt": "Salt: %s/%s",
+  "tooltip.justgoatthings.regen": "Restoring: %s%%",
+  "jei.justgoatthings.salt_harvest": "Mining Salt with a Pickaxe",
+
   "text.autoconfig.justgoatthings.title": "Just Goat Things Settings",
   "text.autoconfig.justgoatthings.category.default": "Settings",
 

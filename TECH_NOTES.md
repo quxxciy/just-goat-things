@@ -991,3 +991,38 @@
 - `.\gradlew.bat build` — успешно; в `build\libs\justgoatthings-1.0.0.jar` присутствуют все шесть `assets/justgoatthings/items/*.json`.
 - Семантика `FIRST_NON_NULL` и `setReturnValue` проверена по байткоду `fabric-events-interaction-v0-5.3.15` из Fabric API 0.170.0.
 - В игре не проверялось: по указанию владельца это точечные фиксы без запуска клиента; визуальную проверку текстур и ПКМ делает владелец на своём инстансе Prism со свежим jar.
+
+## 32. Интеграции Jade и JEI
+
+Дата: 2026-12-30. Версии: Jade `26.3.5+fabric`, JEI `31.25.0.136` (обе проверены по установленным jar и API через `javap`).
+
+### 32.1. Зависимости и мягкая интеграция
+
+- Loom `1.20.2` для MC 26.3 использует обычные Gradle-конфигурации: `modCompileOnly` отсутствует, зависимости объявляются как `compileOnly`/`implementation`. В `build.gradle` добавлены репозитории Modrinth и BlameJared и `compileOnly` на Jade/JEI; версии — в `gradle.properties` (`jade_version`, `jei_version`).
+- В `fabric.mod.json` добавлены entrypoint'ы `jade` и `jei_mod_plugin`. Классы интеграций не импортируются из `JustGoatThings.onInitialize()`; если модов нет, соответствующий entrypoint никем не читается.
+- Jar не содержит вложенных Jade/JEI: проверено `jar tf` (пакетов `snownee/` и `mezz/` в jar мода нет).
+- Общий Jade-плагин лежит в `src/main`. Клиентский helper (`JadeClientSetup`) и client-провайдер — в `src/client`; общий плагин вызывает helper через `Class.forName`/reflection, чтобы dedicated-сервер не загружал клиентский класс. JEI-плагин и категория целиком в `src/client`.
+
+### 32.2. Jade
+
+- API 26.3.5: `@WailaPlugin("justgoatthings")`, `IWailaPlugin.register(IWailaCommonRegistration)` и `registerClient(IWailaClientRegistration)`; серверный провайдер — `IServerDataProvider<BlockAccessor>` (`appendServerData(CompoundTag, BlockAccessor)`), клиентский — `IBlockComponentProvider` (`appendTooltip(ITooltip, BlockAccessor, IPluginConfig)`). UID серверного и клиентского провайдеров одинаковый: `justgoatthings:salt_vein`.
+- Оба провайдера регистрируются на `Block.class`; серверный `shouldRequestData` пропускает только `rock_salt`, `mountain_calcite`, `depleted_calcite`, поэтому для остальных блоков NBT не запрашивается.
+- Новых сохраняемых полей нет. Запас соли — это `BlockState`-свойство `RockSaltBlock.STAGE` (0–4), прогресс — уже существующие `rainExposureTicks` и `stoneSinceGameTime` в `RockSaltBlockEntity`. В BE добавлены только публичные геттеры `getRainExposureTicks()` и `getStoneSinceGameTime()`.
+- В NBT уходят плоские `salt`, `maxSalt`, `regenPercent`. `regenPercent` считает сервер: для `stage=0` — `(gameTime - stoneSinceGameTime) * 100 / stoneRestoreDelayTicks`; для `stage=1..3` — `rainExposureTicks * 100 / rainRestoreIntervalTicks`; для `stage=4` — 100. Для `mountain_calcite` отдаётся `salt=1, maxSalt=1, regenPercent=100`; для `depleted_calcite` — `salt=0, maxSalt=1, regenPercent=0`, потому что механики восстановления у него нет.
+- Клиент не считает проценты: если `salt > 0`, показывает `tooltip.justgoatthings.salt` (`Соль: %s/%s`), иначе `tooltip.justgoatthings.regen` (`Восстановление: %s%%`). Значения читаются через `CompoundTag.getIntOr`.
+- На стадиях 1–3 процент дождя передаётся, но не показывается: по требованию обычная (не истощённая) жила показывает запас соли. На `stage=0` показывается процент таймера камня.
+
+### 32.3. JEI
+
+- API 31.25.0.136: категория наследует `AbstractRecipeCategory<SaltHarvestRecipe>`, `registerCategories`/`registerRecipes`/`registerRecipeCatalysts` — стандартные методы `IModPlugin`. В этой версии нет `RecipeIngredientRole.CATALYST` (есть `CRAFTING_STATION`), нет `getArrowRenderer` (есть `IGuiHelper.getRecipeArrow()` и виджет `IRecipeExtrasBuilder.addRecipeArrowWidget()`), и нет `getBackground()` у категории — JEI сам рисует рамку (`needsRecipeBorder()` по умолчанию true). Поэтому стрелка сделана через `addRecipeArrowWidget()`, слоты — через `setStandardSlotBackground()`/`setOutputSlotBackground()`, отдельный фон категории не рисуется.
+- Рецепт — `record SaltHarvestRecipe(Block input, ItemStack result)`. В `registerRecipes` блоки перебираются через `BuiltInRegistries.BLOCK.stream()` и фильтруются по `block == ModBlocks.MOUNTAIN_CALCITE || block instanceof RockSaltBlock`; это даёт все подходящие блоки без жёсткого списка ID и исключает `depleted_calcite`.
+- Кирки берутся из `BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.PICKAXES)`: все они попадают в CATALYST-слот (`CRAFTING_STATION` role) и в `registerRecipeCatalysts` через `addCraftingStations(..., VanillaTypes.ITEM_STACK, pickaxes)`. Слот прокручивает несколько кирок.
+- Иконка ПКМ — `assets/justgoatthings/textures/gui/right_click.png`, 16×16 RGBA (мышь с зелёной правой кнопкой), рисуется в `draw()` через `IGuiHelper.drawableBuilder(...).setTextureSize(16, 16).build()` (полный путь к текстуре). `setTextureSize` обязателен: по умолчанию builder считает текстуру 256×256, и UV-регион 16×16 обрезался бы. Это единственный новый арт; текстуры блоков/мобов не менялись.
+- Категория: 100×46, слоты катализатора/входа/выхода на y=8, стрелка `addRecipeArrowWidget` в (51, 9), иконка ПКМ в (48, 27). ID рецепта — ID входного блока.
+
+### 32.4. Проверено и не проверено
+
+- `.\gradlew.bat build` — успешно (после перехода с `modCompileOnly` на `compileOnly` и замены `CATALYST` на `CRAFTING_STATION`).
+- В собранном jar есть все классы `com/justgoatthings/compat/{jade,jei}/...` и `assets/justgoatthings/textures/gui/right_click.png`; Jade/JEI-классов внутри jar нет.
+- API проверено по байткоду установленных Jade 26.3.5 и JEI 31.25.0.136 (`javap`): `IWailaPlugin`, `IServerDataProvider`, `IBlockComponentProvider`, `IModPlugin`, `AbstractRecipeCategory`, `RecipeIngredientRole`, `IRecipeExtrasBuilder`, `IGuiHelper`.
+- В игре не проверялось. Ручной чек-лист — README, раздел 15: тултипы на `rock_salt` (stage 4/1/0), `mountain_calcite`, `depleted_calcite`; появление категории и прокрутка кирок в JEI; работа без Jade/JEI.

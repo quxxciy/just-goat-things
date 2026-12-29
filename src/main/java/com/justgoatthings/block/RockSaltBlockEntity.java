@@ -78,6 +78,14 @@ public class RockSaltBlockEntity extends BlockEntity {
 		}
 	}
 
+	public long getRainExposureTicks() {
+		return this.rainExposureTicks;
+	}
+
+	public long getStoneSinceGameTime() {
+		return this.stoneSinceGameTime;
+	}
+
 	public @Nullable UUID getTamingSessionId() {
 		return this.tamingSession;
 	}

@@ -20,6 +20,12 @@
 		],
 		"modmenu": [
 			"com.justgoatthings.client.JustGoatThingsModMenuIntegration"
+		],
+		"jade": [
+			"com.justgoatthings.compat.jade.JustGoatThingsJadePlugin"
+		],
+		"jei_mod_plugin": [
+			"com.justgoatthings.compat.jei.JustGoatThingsJeiPlugin"
 		]
 	},
 	"mixins": [
