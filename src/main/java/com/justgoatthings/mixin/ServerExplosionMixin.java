@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ import java.util.List;
 @Mixin(ServerExplosion.class)
 public abstract class ServerExplosionMixin {
 	@Inject(method = "explode", at = @At("TAIL"))
-	private void jgt$startleNearExplosion(CallbackInfo ci) {
+	private void jgt$startleNearExplosion(CallbackInfoReturnable<Integer> cir) {
 		ServerExplosion explosion = (ServerExplosion)(Object)this;
 		ServerLevel level = explosion.level();
 		double radius = JustGoatThingsConfig.startleExplosionRadius();
