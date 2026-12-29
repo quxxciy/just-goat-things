@@ -1,6 +1,7 @@
 package com.justgoatthings.compat.jade;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.block.DepletedCalciteBlockEntity;
 import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.config.JustGoatThingsConfig;
@@ -45,10 +46,15 @@ public enum SaltVeinServerDataProvider implements IServerDataProvider<BlockAcces
 		}
 
 		if (block == ModBlocks.DEPLETED_CALCITE) {
-			// Depleted calcite has no recovery mechanic: it stays depleted until broken.
+			int regenPercent = 0;
+
+			if (accessor.getBlockEntity() instanceof DepletedCalciteBlockEntity depleted) {
+				regenPercent = percent(depleted.getRainExposureTicks(), depleted.getRestoreDelayTicks());
+			}
+
 			data.putInt(SaltVeinJadeData.SALT, DEPLETED_CALCITE_SALT);
 			data.putInt(SaltVeinJadeData.MAX_SALT, MOUNTAIN_CALCITE_SALT);
-			data.putInt(SaltVeinJadeData.REGEN_PERCENT, 0);
+			data.putInt(SaltVeinJadeData.REGEN_PERCENT, regenPercent);
 		}
 	}
 
@@ -87,7 +93,7 @@ public enum SaltVeinServerDataProvider implements IServerDataProvider<BlockAcces
 		return percent(rockSalt.getRainExposureTicks(), JustGoatThingsConfig.rainRestoreIntervalTicks());
 	}
 
-	private static int percent(long elapsed, int total) {
+	private static int percent(long elapsed, long total) {
 		if (total <= 0) {
 			return 0;
 		}

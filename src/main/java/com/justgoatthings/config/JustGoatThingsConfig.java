@@ -70,6 +70,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int calciteRestoreMinTicks = 3600;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int calciteRestoreMaxTicks = 4800;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int tamingWindowTicks = 200;
 
 	@ConfigEntry.Gui.Tooltip
@@ -359,6 +367,15 @@ public final class JustGoatThingsConfig implements ConfigData {
 		// the double bounds (Cloth Config has no built-in bounded annotation for doubles).
 		this.rainRestoreIntervalTicks = Math.max(1, this.rainRestoreIntervalTicks);
 		this.stoneRestoreDelayTicks = Math.max(1, this.stoneRestoreDelayTicks);
+		this.calciteRestoreMinTicks = Math.max(1, this.calciteRestoreMinTicks);
+		this.calciteRestoreMaxTicks = Math.max(1, this.calciteRestoreMaxTicks);
+
+		if (this.calciteRestoreMinTicks > this.calciteRestoreMaxTicks) {
+			int swap = this.calciteRestoreMinTicks;
+			this.calciteRestoreMinTicks = this.calciteRestoreMaxTicks;
+			this.calciteRestoreMaxTicks = swap;
+		}
+
 		this.tamingWindowTicks = Math.max(1, this.tamingWindowTicks);
 		this.tamingInterestRadius = Math.max(0.5, this.tamingInterestRadius);
 		this.tamingBlockPlaceRadius = Math.max(0.5, this.tamingBlockPlaceRadius);
@@ -445,6 +462,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int stoneRestoreDelayTicks() {
 		return config().stoneRestoreDelayTicks;
+	}
+
+	public static int calciteRestoreMinTicks() {
+		return config().calciteRestoreMinTicks;
+	}
+
+	public static int calciteRestoreMaxTicks() {
+		return config().calciteRestoreMaxTicks;
 	}
 
 	public static int tamingWindowTicks() {

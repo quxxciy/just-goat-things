@@ -1007,10 +1007,10 @@
 
 - API 26.3.5: `@WailaPlugin("justgoatthings")`, `IWailaPlugin.register(IWailaCommonRegistration)` и `registerClient(IWailaClientRegistration)`; серверный провайдер — `IServerDataProvider<BlockAccessor>` (`appendServerData(CompoundTag, BlockAccessor)`), клиентский — `IBlockComponentProvider` (`appendTooltip(ITooltip, BlockAccessor, IPluginConfig)`). UID серверного и клиентского провайдеров одинаковый: `justgoatthings:salt_vein`.
 - Оба провайдера регистрируются на `Block.class`; серверный `shouldRequestData` пропускает только `rock_salt`, `mountain_calcite`, `depleted_calcite`, поэтому для остальных блоков NBT не запрашивается.
-- Новых сохраняемых полей нет. Запас соли — это `BlockState`-свойство `RockSaltBlock.STAGE` (0–4), прогресс — уже существующие `rainExposureTicks` и `stoneSinceGameTime` в `RockSaltBlockEntity`. В BE добавлены только публичные геттеры `getRainExposureTicks()` и `getStoneSinceGameTime()`.
-- В NBT уходят плоские `salt`, `maxSalt`, `regenPercent`. `regenPercent` считает сервер: для `stage=0` — `(gameTime - stoneSinceGameTime) * 100 / stoneRestoreDelayTicks`; для `stage=1..3` — `rainExposureTicks * 100 / rainRestoreIntervalTicks`; для `stage=4` — 100. Для `mountain_calcite` отдаётся `salt=1, maxSalt=1, regenPercent=100`; для `depleted_calcite` — `salt=0, maxSalt=1, regenPercent=0`, потому что механики восстановления у него нет.
-- Клиент не считает проценты: если `salt > 0`, показывает `tooltip.justgoatthings.salt` (`Соль: %s/%s`), иначе `tooltip.justgoatthings.regen` (`Восстановление: %s%%`). Значения читаются через `CompoundTag.getIntOr`.
-- На стадиях 1–3 процент дождя передаётся, но не показывается: по требованию обычная (не истощённая) жила показывает запас соли. На `stage=0` показывается процент таймера камня.
+- Для `rock_salt` новых сохраняемых полей нет. Запас соли — это `BlockState`-свойство `RockSaltBlock.STAGE` (0–4), прогресс — уже существующие `rainExposureTicks` и `stoneSinceGameTime` в `RockSaltBlockEntity`. В BE добавлены только публичные геттеры `getRainExposureTicks()` и `getStoneSinceGameTime()`. Для `depleted_calcite` добавлен отдельный `DepletedCalciteBlockEntity` (см. раздел 33).
+- В NBT уходят плоские `salt`, `maxSalt`, `regenPercent`. `regenPercent` считает сервер: для `rock_salt[stage=0]` — `(gameTime - stoneSinceGameTime) * 100 / stoneRestoreDelayTicks`; для `stage=1..3` — `rainExposureTicks * 100 / rainRestoreIntervalTicks`; для `stage=4` — 100. Для `mountain_calcite` отдаётся `salt=1, maxSalt=1, regenPercent=100`; для `depleted_calcite` — процент из `DepletedCalciteBlockEntity.rainExposureTicks / restoreDelayTicks`.
+- Клиент не считает проценты. Для `rock_salt` он всегда показывает `tooltip.justgoatthings.salt` (`Соль: %s/%s`), а если `salt < maxSalt`, добавляет `tooltip.justgoatthings.regen` (`Восстановление: %s%%`). Для `mountain_calcite` — только строку соли. Для `depleted_calcite` — только строку восстановления. Значения читаются через `CompoundTag.getIntOr`.
+- На стадиях 1–3 процент осадков теперь показывается второй строкой. На `stage=0` показывается процент таймера камня. На `stage=4` второй строки нет.
 
 ### 32.3. JEI
 
@@ -1026,3 +1026,27 @@
 - В собранном jar есть все классы `com/justgoatthings/compat/{jade,jei}/...` и `assets/justgoatthings/textures/gui/right_click.png`; Jade/JEI-классов внутри jar нет.
 - API проверено по байткоду установленных Jade 26.3.5 и JEI 31.25.0.136 (`javap`): `IWailaPlugin`, `IServerDataProvider`, `IBlockComponentProvider`, `IModPlugin`, `AbstractRecipeCategory`, `RecipeIngredientRole`, `IRecipeExtrasBuilder`, `IGuiHelper`.
 - В игре не проверялось. Ручной чек-лист — README, раздел 15: тултипы на `rock_salt` (stage 4/1/0), `mountain_calcite`, `depleted_calcite`; появление категории и прокрутка кирок в JEI; работа без Jade/JEI.
+
+## 33. Восстановление обеднённого кальцита и вторая строка Jade
+
+Дата: 2026-12-30. Решения владельца: `depleted_calcite` возвращается в `mountain_calcite` за 3–4 минуты осадков; у `rock_salt` в Jade вторая строка показывается всегда, пока стадия не максимальная.
+
+### 33.1. `DepletedCalciteBlockEntity`
+
+- `depleted_calcite` больше не plain `Block`: это `DepletedCalciteBlock extends BaseEntityBlock` с собственным `BlockEntityType` `justgoatthings:depleted_calcite`. Состояний у блока нет — прежние blockstate/model/loot не менялись.
+- `DepletedCalciteBlockEntity` хранит `rainExposureTicks` и `restoreDelayTicks` (оба long, сохраняются в NBT). При первом серверном тике, если задержка ещё не выбрана, она случайно берётся из `calciteRestoreMinTicks`..`calciteRestoreMaxTicks` через `RandomSource.nextIntBetweenInclusive`.
+- `serverTick`: считает тики только при `level.precipitationAt(pos.above()) != NONE` (тот же критерий открытого неба и осадков, что у `rock_salt`); без осадков таймер замирает, но не сбрасывается. При `rainExposureTicks >= restoreDelayTicks` блок заменяется на `mountain_calcite` (`setBlock(..., 3)`), старый BE удаляется. `setChanged()` вызывается раз в 20 тиков.
+- Новые поля конфига: `calciteRestoreMinTicks` = 3600 (3 мин), `calciteRestoreMaxTicks` = 4800 (4 мин). В `validatePostLoad()` оба зажимаются снизу до 1, при min > max меняются местами. Добавлены геттеры и локализации.
+- Старые миры: у ранее существовавших `depleted_calcite` могло не быть BE. `DepletedCalciteBlock` помечен как randomly ticking; его `randomTick` при отсутствии BE вызывает `level.getBlockEntity(pos)`, что создаёт и регистрирует BE (и запускает таймер). Это совместимость, а не игровая механика.
+- Слом и повторная установка блока дают новый BE с новым случайным таймером; прогресс не переносится.
+
+### 33.2. Jade
+
+- Серверный провайдер для `depleted_calcite` теперь берёт процент из `DepletedCalciteBlockEntity` (`rainExposureTicks / restoreDelayTicks`), а не отдаёт всегда 0.
+- Клиентский провайдер различает блоки: `rock_salt` — всегда строка `Соль: N/4`, плюс `Восстановление: N%`, если `salt < maxSalt`; `mountain_calcite` — только `Соль: 1/1`; `depleted_calcite` — только `Восстановление: N%`. На `rock_salt[stage=4]` второй строки нет.
+- Процент для `rock_salt[stage=1..3]` теперь реально виден (раньше он передавался в NBT, но не выводился). Новые lang-ключи не понадобились.
+
+### 33.3. Проверено и не проверено
+
+- `.\gradlew.bat build` — успешно.
+- В игре не проверялось (по договорённости тестирует владелец). Ручной чек-лист — README, разделы 3 и 15: возврат `depleted_calcite` в `mountain_calcite` за 3–4 минуты осадков, процент в Jade на `depleted_calcite` и на `rock_salt[stage<4]`, отсутствие второй строки на `rock_salt[stage=4]`.

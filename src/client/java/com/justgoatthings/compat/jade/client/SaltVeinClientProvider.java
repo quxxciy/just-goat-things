@@ -2,9 +2,11 @@ package com.justgoatthings.compat.jade.client;
 
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.compat.jade.SaltVeinJadeData;
+import com.justgoatthings.registry.ModBlocks;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -27,12 +29,20 @@ public enum SaltVeinClientProvider implements IBlockComponentProvider {
 			return;
 		}
 
+		Block block = accessor.getBlock();
 		int salt = data.getIntOr(SaltVeinJadeData.SALT, 0);
+		int maxSalt = data.getIntOr(SaltVeinJadeData.MAX_SALT, 0);
+		int regenPercent = data.getIntOr(SaltVeinJadeData.REGEN_PERCENT, 0);
 
-		if (salt > 0) {
-			tooltip.add(Component.translatable(SALT_KEY, salt, data.getIntOr(SaltVeinJadeData.MAX_SALT, 0)));
-		} else {
-			tooltip.add(Component.translatable(REGEN_KEY, data.getIntOr(SaltVeinJadeData.REGEN_PERCENT, 0)));
+		if (block == ModBlocks.DEPLETED_CALCITE) {
+			tooltip.add(Component.translatable(REGEN_KEY, regenPercent));
+			return;
+		}
+
+		tooltip.add(Component.translatable(SALT_KEY, salt, maxSalt));
+
+		if (block == ModBlocks.ROCK_SALT && salt < maxSalt) {
+			tooltip.add(Component.translatable(REGEN_KEY, regenPercent));
 		}
 	}
 

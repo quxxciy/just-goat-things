@@ -1,6 +1,7 @@
 package com.justgoatthings.registry;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.block.DepletedCalciteBlock;
 import com.justgoatthings.block.RockSaltBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,7 +21,7 @@ public final class ModBlocks {
 	public static final Block DEPLETED_CALCITE = Registry.register(
 		BuiltInRegistries.BLOCK,
 		DEPLETED_CALCITE_KEY,
-		new Block(
+		new DepletedCalciteBlock(
 			BlockBehaviour.Properties.of()
 				.mapColor(MapColor.TERRACOTTA_WHITE)
 				.instrument(NoteBlockInstrument.BASEDRUM)
