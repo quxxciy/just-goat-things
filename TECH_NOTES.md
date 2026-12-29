@@ -1016,7 +1016,7 @@
 
 - API 31.25.0.136: категория наследует `AbstractRecipeCategory<SaltHarvestRecipe>`, `registerCategories`/`registerRecipes`/`registerRecipeCatalysts` — стандартные методы `IModPlugin`. В этой версии нет `RecipeIngredientRole.CATALYST` (есть `CRAFTING_STATION`), нет `getArrowRenderer` (есть `IGuiHelper.getRecipeArrow()` и виджет `IRecipeExtrasBuilder.addRecipeArrowWidget()`), и нет `getBackground()` у категории — JEI сам рисует рамку (`needsRecipeBorder()` по умолчанию true). Поэтому стрелка сделана через `addRecipeArrowWidget()`, слоты — через `setStandardSlotBackground()`/`setOutputSlotBackground()`, отдельный фон категории не рисуется.
 - Рецепт — `record SaltHarvestRecipe(Block input, ItemStack result)`. В `registerRecipes` блоки перебираются через `BuiltInRegistries.BLOCK.stream()` и фильтруются по `block == ModBlocks.MOUNTAIN_CALCITE || block instanceof RockSaltBlock`; это даёт все подходящие блоки без жёсткого списка ID и исключает `depleted_calcite`.
-- Кирки берутся из `BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.PICKAXES)`: все они попадают в CATALYST-слот (`CRAFTING_STATION` role) и в `registerRecipeCatalysts` через `addCraftingStations(..., VanillaTypes.ITEM_STACK, pickaxes)`. Слот прокручивает несколько кирок.
+- Кирки ищутся по всему реестру предметов через `PickaxeMatcher` (см. раздел 34): все найденные попадают в CATALYST-слот (`CRAFTING_STATION` role) и в `registerRecipeCatalysts` через `addCraftingStations(..., VanillaTypes.ITEM_STACK, pickaxes)`. Слот прокручивает несколько кирок.
 - Иконка ПКМ — `assets/justgoatthings/textures/gui/right_click.png`, 16×16 RGBA (мышь с зелёной правой кнопкой), рисуется в `draw()` через `IGuiHelper.drawableBuilder(...).setTextureSize(16, 16).build()` (полный путь к текстуре). `setTextureSize` обязателен: по умолчанию builder считает текстуру 256×256, и UV-регион 16×16 обрезался бы. Это единственный новый арт; текстуры блоков/мобов не менялись.
 - Категория: 100×46, слоты катализатора/входа/выхода на y=8, стрелка `addRecipeArrowWidget` в (51, 9), иконка ПКМ в (48, 27). ID рецепта — ID входного блока.
 
@@ -1050,3 +1050,12 @@
 
 - `.\gradlew.bat build` — успешно.
 - В игре не проверялось (по договорённости тестирует владелец). Ручной чек-лист — README, разделы 3 и 15: возврат `depleted_calcite` в `mountain_calcite` за 3–4 минуты осадков, процент в Jade на `depleted_calcite` и на `rock_salt[stage<4]`, отсутствие второй строки на `rock_salt[stage=4]`.
+
+## 34. Кирки из любых модов
+
+Дата: 2026-12-30. Исходная проверка `stack.is(ItemTags.PICKAXES)` оказалась слишком узкой: `#minecraft:pickaxes` — обычный тег, и модовый предмет попадает туда только если автор мода его туда добавил. В 26.3 кирка определяется не классом предмета, а `Tool`-компонентом (`DataComponents.TOOL`), поэтому тег — не единственный признак.
+
+- Добавлен `com.justgoatthings.item.PickaxeMatcher`. `isPickaxe(ItemStack)` возвращает true, если предмет в `#minecraft:pickaxes`, в конвенционном `#c:tools/mining_tool` (`ConventionalItemTags.MINING_TOOL_TOOLS`) или если его `Tool`-компонент корректно добывает `Blocks.STONE` (`Tool.isCorrectForDrops(Blocks.STONE.defaultBlockState())`). Последнее покрывает модовые кирки без тегов, потому что ванильные и модовые кирки описывают добычу камня через `Tool`-правила.
+- `SaltHarvest` теперь проверяет `PickaxeMatcher.isPickaxe(stack)` вместо `stack.is(ItemTags.PICKAXES)`. Поведение для ванильных кирок не меняется.
+- JEI-плагин больше не читает тег напрямую: `pickaxes()` сканирует `BuiltInRegistries.ITEM.stream()`, создаёт `ItemStack` и фильтрует через `PickaxeMatcher`. Поэтому CATALYST-слот и `registerRecipeCatalysts` получают модовые кирки без ванильного тега.
+- Проверено: `.\gradlew.bat build` — успешно. В игре не проверялось; ручная проверка — модовая кирка без `#minecraft:pickaxes` должна работать на ПКМ по соли/кальциту и появляться в слоте кирки JEI.

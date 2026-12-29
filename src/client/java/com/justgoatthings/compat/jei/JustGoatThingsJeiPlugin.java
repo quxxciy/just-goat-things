@@ -2,6 +2,7 @@ package com.justgoatthings.compat.jei;
 
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.block.RockSaltBlock;
+import com.justgoatthings.item.PickaxeMatcher;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModItems;
 import mezz.jei.api.IModPlugin;
@@ -12,11 +13,9 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -61,9 +60,9 @@ public class JustGoatThingsJeiPlugin implements IModPlugin {
 	}
 
 	private static List<ItemStack> pickaxes() {
-		List<ItemStack> stacks = new ArrayList<>();
-		BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.PICKAXES)
-			.forEach(holder -> stacks.add(new ItemStack(holder.value())));
-		return stacks;
+		return BuiltInRegistries.ITEM.stream()
+			.map(ItemStack::new)
+			.filter(PickaxeMatcher::isPickaxe)
+			.toList();
 	}
 }

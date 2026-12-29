@@ -1,12 +1,12 @@
 package com.justgoatthings.block;
 
+import com.justgoatthings.item.PickaxeMatcher;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -34,7 +34,7 @@ public final class SaltHarvest {
 	) {
 		// BlockEvents.USE_ITEM_ON uses FIRST_NON_NULL in Fabric API 0.170.0: returning PASS would be treated as a
 		// final result and cancel vanilla block interaction. Return null to let the vanilla path continue.
-		if (!stack.is(ItemTags.PICKAXES) || player.isSpectator()) {
+		if (!PickaxeMatcher.isPickaxe(stack) || player.isSpectator()) {
 			return null;
 		}
 
