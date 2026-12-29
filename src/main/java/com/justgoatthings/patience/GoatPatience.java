@@ -6,6 +6,7 @@ import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
+import com.justgoatthings.taming.WildGoatLeash;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -47,6 +48,10 @@ public final class GoatPatience {
 	public static void tick(ServerLevel level, Goat goat) {
 		GoatPatienceData data = data(goat);
 		long now = level.getGameTime();
+
+		if (WildGoatLeash.isPulling(goat)) {
+			return;
+		}
 		data.pruneCooldowns(now);
 
 		if (goat.isBaby() || GoatTaming.isTamed(goat)) {

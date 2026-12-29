@@ -14,6 +14,7 @@ import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingBehavior;
 import com.justgoatthings.taming.GoatTamingData;
 import com.justgoatthings.taming.TamedGoatMakeLove;
+import com.justgoatthings.taming.WildGoatLeash;
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.entity.ai.ActivityData;
@@ -92,6 +93,11 @@ public abstract class GoatAiMixin {
 			0,
 			ImmutableList.of(new GoatHerdBehavior())
 		));
+		modified.add(ActivityData.create(
+			WildGoatLeash.ACTIVITY,
+			0,
+			ImmutableList.of()
+		));
 		cir.setReturnValue(modified);
 	}
 
@@ -100,6 +106,13 @@ public abstract class GoatAiMixin {
 		if (GoatForage.isFighting(body)) {
 			// Includes the offended-taming butt: the ram activity must win over the taming/offended activity.
 			body.getBrain().setActiveActivityToFirstValid(List.of(GoatForage.FIGHT_ACTIVITY));
+			ci.cancel();
+			return;
+		}
+
+		if (WildGoatLeash.isPulling(body)) {
+			// The scripted jump/pull owns the goat for a few ticks; normal forage, herd and climb activities wait.
+			body.getBrain().setActiveActivityToFirstValid(List.of(WildGoatLeash.ACTIVITY));
 			ci.cancel();
 			return;
 		}

@@ -17,6 +17,7 @@ import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingAccess;
 import com.justgoatthings.taming.GoatTamingData;
+import com.justgoatthings.taming.WildGoatLeash;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -264,6 +265,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	private void jgt$tickTaming(ServerLevel level, CallbackInfo ci) {
 		Goat goat = (Goat)(Object)this;
 		GoatTaming.tick(level, goat);
+		WildGoatLeash.tick(level, goat);
 		GoatForage.tick(level, goat);
 		GoatClimb.tick(level, goat);
 		GoatPatience.tick(level, goat);

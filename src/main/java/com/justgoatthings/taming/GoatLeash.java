@@ -126,6 +126,17 @@ public final class GoatLeash {
 			return;
 		}
 
+		dropLeash(level, goat, reason);
+	}
+
+	/**
+	 * Drops any lead attached to the goat, including a lead held by a player. The lead item is dropped.
+	 */
+	public static void dropLeash(ServerLevel level, Goat goat, String reason) {
+		if (!goat.isLeashed()) {
+			return;
+		}
+
 		goat.dropLeash();
 		log("BREAK goat=" + GoatTaming.goatDesc(goat)
 			+ " reason=" + reason

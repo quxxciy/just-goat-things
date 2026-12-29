@@ -12,6 +12,7 @@ import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.taming.GoatLeash;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
+import com.justgoatthings.taming.WildGoatLeash;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -95,7 +96,12 @@ public final class GoatForage {
 		GoatForageData data = data(goat);
 		long now = level.getGameTime();
 
-		if (GoatTaming.isTamingActive(goat) && !data.isTamingFailureStrike()) {
+		if (WildGoatLeash.isPulling(goat)) {
+			data.clearForage();
+			return;
+		}
+
+		if (GoatTaming.isTamingActive(goat) && !data.isOffendedStrike()) {
 			if (data.isFighting()) {
 				finishFight(level, goat, "taming started", now);
 			}
@@ -1036,11 +1042,11 @@ public final class GoatForage {
 			return false;
 		}
 
-		if (GoatTaming.isTamingActive(goat) && !data.isTamingFailureStrike()) {
+		if (GoatTaming.isTamingActive(goat) && !data.isOffendedStrike()) {
 			return false;
 		}
 
-		if (now < GoatTaming.data(goat).getOffendedUntil() && !data.isTamingFailureStrike()) {
+		if (now < GoatTaming.data(goat).getOffendedUntil() && !data.isOffendedStrike()) {
 			return false;
 		}
 
@@ -1112,11 +1118,7 @@ public final class GoatForage {
 		return true;
 	}
 
-	/**
-	 * Starts the offended-butts-player ram after a failed taming attempt. The goat is already in the offended taming
-	 * state, so the normal taming eligibility checks do not apply; the fight activity takes over until the hit.
-	 */
-	public static boolean startTamingFailureStrike(
+	private static boolean startOffendedPlayerStrike(
 		ServerLevel level,
 		Goat goat,
 		Player player,
@@ -1136,10 +1138,47 @@ public final class GoatForage {
 		data.clearForage();
 		data.startFight(player.getUUID(), now + durationTicks, now, 0);
 		data.setPatienceStrike(false);
-		data.setTamingFailureStrike(true);
+		data.setOffendedStrike(true);
 		data.setIgnorePlayerProtection(true);
 		clearFightBrain(level, goat);
+		return true;
+	}
+
+	/**
+	 * Starts the offended-butts-player ram after a failed taming attempt. The goat is already in the offended taming
+	 * state, so the normal taming eligibility checks do not apply; the fight activity takes over until the hit.
+	 */
+	public static boolean startTamingFailureStrike(
+		ServerLevel level,
+		Goat goat,
+		Player player,
+		long now,
+		int durationTicks
+	) {
+		if (!startOffendedPlayerStrike(level, goat, player, now, durationTicks)) {
+			return false;
+		}
+
 		log("TAMING failure ram start goat=" + GoatTaming.goatDesc(goat)
+			+ " player=" + GoatTaming.playerDesc(player));
+		return true;
+	}
+
+	/**
+	 * Starts the scripted ram after a wild goat drags the player by its lead and snaps the lead.
+	 */
+	public static boolean startWildLeashStrike(
+		ServerLevel level,
+		Goat goat,
+		Player player,
+		long now,
+		int durationTicks
+	) {
+		if (!startOffendedPlayerStrike(level, goat, player, now, durationTicks)) {
+			return false;
+		}
+
+		GoatLeash.log("WILD strike start goat=" + GoatTaming.goatDesc(goat)
 			+ " player=" + GoatTaming.playerDesc(player));
 		return true;
 	}

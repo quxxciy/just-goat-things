@@ -718,6 +718,7 @@ public final class GoatTaming {
 	public static void load(Goat goat, ValueInput input) {
 		GoatTamingData data = data(goat);
 		data.clearActiveTaming();
+		data.clearWildLeash();
 		data.setTamed(false);
 		data.setOwner(null);
 
