@@ -125,8 +125,12 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public int wildLeashLaunchDelayTicks = 10;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int wildLeashPlayerLaunchDelayTicks = 2;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double wildLeashPlayerLaunchMultiplier = 1.0;
+	public double wildLeashPlayerLaunchMultiplier = 0.95;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
@@ -560,7 +564,8 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.leashedRamTriggerRadius = Math.max(1.0, this.leashedRamTriggerRadius);
 		this.wildLeashJumpHeight = Math.max(1.0, Math.min(10.0, this.wildLeashJumpHeight));
 		this.wildLeashLaunchDelayTicks = Math.max(1, this.wildLeashLaunchDelayTicks);
-		this.wildLeashPlayerLaunchMultiplier = Math.max(0.0, Math.min(2.0, this.wildLeashPlayerLaunchMultiplier));
+		this.wildLeashPlayerLaunchDelayTicks = Math.max(0, this.wildLeashPlayerLaunchDelayTicks);
+		this.wildLeashPlayerLaunchMultiplier = Math.max(0.0, Math.min(1.0, this.wildLeashPlayerLaunchMultiplier));
 		this.wildLeashAirRamTimeoutTicks = Math.max(1, this.wildLeashAirRamTimeoutTicks);
 		this.wildLeashAirRamSpeed = Math.max(0.1, Math.min(2.0, this.wildLeashAirRamSpeed));
 		this.offendedDurationTicks = Math.max(0, this.offendedDurationTicks);
@@ -756,6 +761,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int wildLeashLaunchDelayTicks() {
 		return config().wildLeashLaunchDelayTicks;
+	}
+
+	public static int wildLeashPlayerLaunchDelayTicks() {
+		return config().wildLeashPlayerLaunchDelayTicks;
 	}
 
 	public static double wildLeashPlayerLaunchMultiplier() {

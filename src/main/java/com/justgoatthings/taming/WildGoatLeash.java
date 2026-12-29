@@ -58,6 +58,11 @@ public final class WildGoatLeash {
 				return;
 			}
 
+			if (!data.isWildLeashPlayerLaunched()
+				&& (now >= data.getWildLeashPlayerLaunchTick() || now >= data.getWildLeashPhaseEndTick())) {
+				launchPlayer(player, data);
+			}
+
 			if (now >= data.getWildLeashPhaseEndTick()) {
 				startAirRam(level, goat, data, now);
 			}
@@ -129,21 +134,26 @@ public final class WildGoatLeash {
 		goat.setDeltaMovement(0.0, launchVelocity, 0.0);
 		goat.needsSync = true;
 
-		Vec3 playerMotion = player.getDeltaMovement();
-		player.setDeltaMovement(
-			playerMotion.x,
-			launchVelocity * JustGoatThingsConfig.wildLeashPlayerLaunchMultiplier(),
-			playerMotion.z
-		);
-		// ServerEntity sends this velocity to tracking players and to the player themselves.
-		player.syncVelocity = true;
-
 		data.setWildLeashPlayer(player.getUUID());
 		data.setWildLeashPhase(PHASE_LAUNCH);
 		data.setWildLeashPhaseEndTick(now + JustGoatThingsConfig.wildLeashLaunchDelayTicks());
+		data.setWildLeashPlayerLaunchTick(now + JustGoatThingsConfig.wildLeashPlayerLaunchDelayTicks());
+		data.setWildLeashPlayerLaunched(false);
 		GoatLeash.log("WILD launch goat=" + GoatTaming.goatDesc(goat)
 			+ " player=" + GoatTaming.playerDesc(player)
 			+ " height=" + JustGoatThingsConfig.wildLeashJumpHeight());
+	}
+
+	private static void launchPlayer(Player player, GoatTamingData data) {
+		double launchVelocity = launchVelocityForHeight(JustGoatThingsConfig.wildLeashJumpHeight())
+			* JustGoatThingsConfig.wildLeashPlayerLaunchMultiplier();
+		Vec3 motion = player.getDeltaMovement();
+		player.setDeltaMovement(motion.x, launchVelocity, motion.z);
+		// ServerEntity sends this velocity to tracking players and to the player themselves.
+		player.syncVelocity = true;
+		data.setWildLeashPlayerLaunched(true);
+		GoatLeash.log("WILD player launch player=" + GoatTaming.playerDesc(player)
+			+ " velocity=" + launchVelocity);
 	}
 
 	private static void startAirRam(ServerLevel level, Goat goat, GoatTamingData data, long now) {
