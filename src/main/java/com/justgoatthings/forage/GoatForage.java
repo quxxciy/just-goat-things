@@ -423,7 +423,17 @@ public final class GoatForage {
 		int interval = JustGoatThingsConfig.conflictCheckIntervalTicks();
 		data.setNextConflictCheckTick(now + interval + Math.floorMod(goat.getId(), interval));
 
-		if (!level.getBlockState(target).is(ModBlocks.ROCK_SALT)) {
+		BlockState targetState = level.getBlockState(target);
+		double fightChance;
+		String reason;
+
+		if (targetState.is(ModBlocks.ROCK_SALT)) {
+			fightChance = JustGoatThingsConfig.conflictFightChance();
+			reason = "salt contest";
+		} else if (targetState.is(Blocks.CALCITE) || targetState.is(ModBlocks.DEPLETED_CALCITE)) {
+			fightChance = JustGoatThingsConfig.calciteConflictFightChance();
+			reason = "calcite contest";
+		} else {
 			return;
 		}
 
@@ -435,7 +445,7 @@ public final class GoatForage {
 			return;
 		}
 
-		if (level.getRandom().nextDouble() >= JustGoatThingsConfig.conflictFightChance()) {
+		if (level.getRandom().nextDouble() >= fightChance) {
 			return;
 		}
 
@@ -450,7 +460,7 @@ public final class GoatForage {
 			return;
 		}
 
-		startFight(level, goat, rival, now, JustGoatThingsConfig.conflictFightCooldownTicks(), "salt contest");
+		startFight(level, goat, rival, now, JustGoatThingsConfig.conflictFightCooldownTicks(), reason);
 	}
 
 	private static @Nullable Goat findContestedRival(

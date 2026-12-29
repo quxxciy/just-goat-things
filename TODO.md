@@ -8,7 +8,7 @@
 
 - [x] Генерация `rock_salt` в Frozen Peaks / Jagged Peaks / Snowy Slopes (первый заход).
 - [x] Поиск и лиз козами `minecraft:calcite`, `depleted_calcite` и `rock_salt`; снятие снега; лиз не запускает приручение (первый заход).
-- [x] Драки за `rock_salt` и случайные драки (первый заход).
+- [x] Драки за `rock_salt`, драки за кальцит (реже) и случайные драки (первый заход).
 - [ ] Лазанье по `#minecraft:goats_spawnable_on` и pathfinding по вертикальным поверхностям.
 - [ ] Ноль урона от падения.
 - [ ] `CLIMB_WANDER` и следование приручённой козы на крышу.

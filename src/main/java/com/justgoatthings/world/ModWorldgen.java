@@ -30,7 +30,7 @@ public final class ModWorldgen {
 		);
 		BiomeModifications.addFeature(
 			BiomeSelectors.includeByKey(Biomes.FROZEN_PEAKS, Biomes.JAGGED_PEAKS, Biomes.SNOWY_SLOPES),
-			GenerationStep.Decoration.UNDERGROUND_ORES,
+			GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
 			ROCK_SALT_ORE
 		);
 	}

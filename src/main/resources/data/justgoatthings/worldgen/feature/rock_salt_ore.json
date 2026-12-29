@@ -1,13 +1,27 @@
 {
   "type": "minecraft:ore",
   "discard_chance_on_air_exposure": 0.0,
-  "size": 12,
+  "size": 4,
   "targets": [
     {
       "state": "justgoatthings:rock_salt",
       "target": {
         "predicate_type": "minecraft:tag_match",
         "tag": "minecraft:base_stone_overworld"
+      }
+    },
+    {
+      "state": "justgoatthings:rock_salt",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "minecraft:snow"
+      }
+    },
+    {
+      "state": "justgoatthings:rock_salt",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "minecraft:ice"
       }
     }
   ]

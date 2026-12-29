@@ -81,6 +81,7 @@ public final class JustGoatThingsConfig {
 					loaded.forageMaxSnowDepth = getInt(object, "forageMaxSnowDepth", loaded.forageMaxSnowDepth);
 					loaded.conflictCheckIntervalTicks = getInt(object, "conflictCheckIntervalTicks", loaded.conflictCheckIntervalTicks);
 					loaded.conflictFightChance = getDouble(object, "conflictFightChance", loaded.conflictFightChance);
+					loaded.calciteConflictFightChance = getDouble(object, "calciteConflictFightChance", loaded.calciteConflictFightChance);
 					loaded.conflictFightCooldownTicks = getInt(object, "conflictFightCooldownTicks", loaded.conflictFightCooldownTicks);
 					loaded.randomFightCheckIntervalTicks = getInt(object, "randomFightCheckIntervalTicks", loaded.randomFightCheckIntervalTicks);
 					loaded.randomFightChance = getDouble(object, "randomFightChance", loaded.randomFightChance);
@@ -276,6 +277,10 @@ public final class JustGoatThingsConfig {
 		return values.conflictFightCooldownTicks;
 	}
 
+	public static double calciteConflictFightChance() {
+		return values.calciteConflictFightChance;
+	}
+
 	public static int randomFightCheckIntervalTicks() {
 		return values.randomFightCheckIntervalTicks;
 	}
@@ -339,6 +344,7 @@ public final class JustGoatThingsConfig {
 		public int forageMaxSnowDepth = 4;
 		public int conflictCheckIntervalTicks = 40;
 		public double conflictFightChance = 0.25;
+		public double calciteConflictFightChance = 0.08;
 		public int conflictFightCooldownTicks = 1200;
 		public int randomFightCheckIntervalTicks = 200;
 		public double randomFightChance = 0.005;
@@ -383,6 +389,7 @@ public final class JustGoatThingsConfig {
 			this.forageMaxSnowDepth = Math.max(0, this.forageMaxSnowDepth);
 			this.conflictCheckIntervalTicks = Math.max(1, this.conflictCheckIntervalTicks);
 			this.conflictFightChance = Math.max(0.0, Math.min(1.0, this.conflictFightChance));
+			this.calciteConflictFightChance = Math.max(0.0, Math.min(1.0, this.calciteConflictFightChance));
 			this.conflictFightCooldownTicks = Math.max(0, this.conflictFightCooldownTicks);
 			this.randomFightCheckIntervalTicks = Math.max(1, this.randomFightCheckIntervalTicks);
 			this.randomFightChance = Math.max(0.0, Math.min(1.0, this.randomFightChance));
