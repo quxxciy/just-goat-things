@@ -30,7 +30,7 @@
 		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": "*",
-		"cloth-config": ">=26.3.172"
+		"cloth-config": ">=26.3.161"
 	},
 	"recommends": {
 		"modmenu": ">=21.0.3"

@@ -454,7 +454,7 @@
 
 ### 19.1. Версии
 
-- **Cloth Config API `26.3.172+fabric`** — последняя версия для Minecraft 26.3 на Modrinth на 2026-12-29 (опубликована 2026-12-13). Maven: `me.shedaniel.cloth:cloth-config-fabric:26.3.172`, репозиторий `https://maven.shedaniel.me/`.
+- **Cloth Config API `26.3.161+fabric`** — версия, зафиксированная в проекте по указанию владельца (релиз для Minecraft 26.3 от 2026-11-25). Maven: `me.shedaniel.cloth:cloth-config-fabric:26.3.161`, репозиторий `https://maven.shedaniel.me/`. При проверке Modrinth API и CurseForge также был доступен релиз `26.3.172` для 26.3, но для сборки выбрана `26.3.161`.
 - **Mod Menu `21.0.3`** — последняя версия для Minecraft 26.3 на Modrinth на 2026-12-29 (опубликована 2026-12-10). Maven: `com.terraformersmc:modmenu:21.0.3`, репозиторий `https://maven.terraformersmc.com/releases/`.
 - Fabric API остаётся `0.170.0+26.3`.
 - Для MC 26.1+ Mod Menu в README рекомендует `implementation` вместо `modImplementation`; в `build.gradle` использованы `implementation` для Cloth Config и Mod Menu. AutoConfig теперь входит в сам Cloth Config (`me.shedaniel.autoconfig`), отдельной зависимости AutoConfig нет.
@@ -469,7 +469,7 @@
 - **Отклонение от буквального запроса:** в Cloth Config 26.3 у `AutoConfig` нет `getConfigScreen`; экран создаёт `AutoConfigClient.getConfigScreen(Class, Screen)` (возвращает `Supplier<Screen>`). Интеграция Mod Menu использует его.
 - **GUI для int:** штатный `BoundedDiscrete` рисует слайдер; при `max = Integer.MAX_VALUE` им нельзя выставить точное значение тиков. Поэтому клиент (`JustGoatThingsClient`) регистрирует свой GUI-провайдер для int-полей с `BoundedDiscrete`: те же `min`/`max`, но текстовое поле с проверкой. Аннотации и границы при этом сохранены. Дробные поля — штатные текстовые поля с `PrefixText`.
 - `com.justgoatthings.client.JustGoatThingsModMenuIntegration` реализует `ModMenuApi` и возвращает `AutoConfigClient.getConfigScreen(JustGoatThingsConfig.class, parent).get()`. В `fabric.mod.json` добавлен entrypoint `modmenu`.
-- Mod Menu — клиентская опциональная зависимость (`recommends`, `>=21.0.3`); Cloth Config — обязательная (`depends`, `>=26.3.172`), в том числе на dedicated-сервере.
+- Mod Menu — клиентская опциональная зависимость (`recommends`, `>=21.0.3`); Cloth Config — обязательная (`depends`, `>=26.3.161`), в том числе на dedicated-сервере.
 - В коде и README зафиксировано: экран Mod Menu клиентский. В одиночной игре/интегрированном сервере он меняет конфиг того же процесса и локальный сервер видит значения; на dedicated-сервере меняется только клиентский `config/justgoatthings.json`, серверный конфиг нужно править на сервере и делать `/reload`/перезапуск.
 - Добавлены ключи локализации экрана (`text.autoconfig.justgoatthings.*`) в `en_us` и `ru_ru`.
 

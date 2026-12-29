@@ -27,7 +27,7 @@
 | **Git** | Версионирование; клонирование примера, если генератор недоступен | <https://git-scm.com/downloads> |
 | **Fabric Template Mod Generator** (веб, не установка) | Сгенерировать проект под 26.3 | <https://fabricmc.net/develop/template/> |
 | **Fabric API 0.170.0+26.3** | Зависимость для сборки и ручного теста | <https://github.com/FabricMC/fabric-api/releases> (найти 26.3) |
-| **Cloth Config API 26.3.172+fabric** | AutoConfig и экран настроек; обязателен в игре и на сервере | <https://modrinth.com/mod/cloth-config/versions> |
+| **Cloth Config API 26.3.161+fabric** | AutoConfig и экран настроек; обязателен в игре и на сервере | <https://modrinth.com/mod/cloth-config/versions> |
 
 ### Для ручного теста вне IDE
 
@@ -36,7 +36,7 @@
 | **Minecraft Launcher + установленная 26.3** | Запустить собранный мод в обычном клиенте | <https://www.minecraft.net/download> |
 | **Fabric Loader installer** | Поставить Fabric на 26.3 | <https://fabricmc.net/use/installer/> |
 | **Fabric API 0.170.0+26.3** | Без API большинство Fabric-модов не работает | <https://github.com/FabricMC/fabric-api/releases> или <https://modrinth.com/mod/fabric-api> |
-| **Cloth Config API 26.3.172+fabric** | AutoConfig и экран настроек мода; обязателен | <https://modrinth.com/mod/cloth-config/versions> |
+| **Cloth Config API 26.3.161+fabric** | AutoConfig и экран настроек мода; обязателен | <https://modrinth.com/mod/cloth-config/versions> |
 | **Mod Menu 21.0.3+** (клиент) | Кнопка открытия экрана настроек; опционален для механик | <https://modrinth.com/mod/modmenu/versions> |
 
 > Для разработки Minecraft Launcher не обязателен: `runClient` из Gradle поднимает dev-клиент. Но для проверки собранного jar в обычной игре лаунчер и Fabric Loader нужны.
@@ -85,7 +85,7 @@ Fabric поддерживает VS Code, но для Fabric-мода это ме
 | Java | 25 | Fabric docs 26.3 |
 | Fabric Loader | 0.20.1 (stable) | <https://meta.fabricmc.net/v2/versions/loader/26.3> |
 | Fabric API | 0.170.0+26.3 | <https://github.com/FabricMC/fabric-api/releases> |
-| Cloth Config API | 26.3.172+fabric | <https://modrinth.com/mod/cloth-config/versions> |
+| Cloth Config API | 26.3.161+fabric | <https://modrinth.com/mod/cloth-config/versions> |
 | Mod Menu | 21.0.3 (клиент, опционален) | <https://modrinth.com/mod/modmenu/versions> |
 | Fabric Loom | 1.17.x | шаблон / <https://fabricmc.net/2026/09/15/263.html> |
 | Gradle | 9.6.x (wrapper) | шаблон |
