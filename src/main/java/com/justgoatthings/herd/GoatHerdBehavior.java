@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
+import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.taming.GoatTaming;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.Brain;
@@ -69,7 +70,10 @@ public class GoatHerdBehavior extends Behavior<Goat> {
 		double cohesion = JustGoatThingsConfig.herdCohesionDistance();
 
 		if (goat.distanceToSqr(this.neighbor) > cohesion * cohesion) {
-			brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(this.neighbor, false));
+			if (!GoatPatience.isAlert(goat)) {
+				brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(this.neighbor, false));
+			}
+
 			brain.setMemory(
 				MemoryModuleType.WALK_TARGET,
 				new WalkTarget(new EntityTracker(this.neighbor, false), 1.0F, 1)

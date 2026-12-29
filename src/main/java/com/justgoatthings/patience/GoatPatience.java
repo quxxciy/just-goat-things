@@ -83,10 +83,15 @@ public final class GoatPatience {
 			return;
 		}
 
-		if (!GoatForage.hasForageTarget(goat)) {
-			reset(level, goat, data, "activity ended");
+		if (goat.isInLove() || goat.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET)) {
+			reset(level, goat, data, "breeding");
 			return;
 		}
+
+		// A target can disappear after a visit or a self-buried jump. Those are normal parts of the forage cycle,
+		// so the timer freezes instead of resetting. This is what makes the 40-second deadline reachable in play.
+		boolean busy = GoatForage.hasForageTarget(goat)
+			|| (GoatForage.isSeeking(goat, now) && !GoatForage.isSelfBuriedJumpActive(goat, now));
 
 		double radius = GoatHerd.isMother(goat)
 			? JustGoatThingsConfig.herdMotherPatienceTriggerRadius()
@@ -129,7 +134,7 @@ public final class GoatPatience {
 			data.setNextCheckTick(now + JustGoatThingsConfig.patienceCheckIntervalTicks());
 			tracked = nearest;
 
-			if (!GoatTaming.isProtected(tracked)) {
+			if (busy && !GoatTaming.isProtected(tracked)) {
 				int previous = data.getPatienceTicks();
 				int next = Math.min(deadline, previous + JustGoatThingsConfig.patienceCheckIntervalTicks());
 				data.setPatienceTicks(next);
