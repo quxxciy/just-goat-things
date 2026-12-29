@@ -855,6 +855,10 @@ public final class GoatForage {
 	}
 
 	private static boolean tickSprintSaltStrike(ServerLevel level, Goat goat, GoatForageData data, long now) {
+		if (GoatTaming.isTamed(goat)) {
+			return false;
+		}
+
 		if (now < data.getNextSprintCheckTick()) {
 			return false;
 		}
@@ -862,7 +866,7 @@ public final class GoatForage {
 		int interval = JustGoatThingsConfig.sprintSaltCheckIntervalTicks();
 		data.setNextSprintCheckTick(now + interval + Math.floorMod(goat.getId(), interval));
 
-		if (!canStartFight(goat, data, now, true, true, true)) {
+		if (!canStartFight(goat, data, now, false, true, false)) {
 			return false;
 		}
 
@@ -900,13 +904,18 @@ public final class GoatForage {
 	}
 
 	/**
-	 * Sprinting at a goat with salt in hand provokes a guaranteed ram. This is a player-facing trigger, so it may
+	 * Sprinting at a wild goat with salt in hand provokes a guaranteed ram. This is a player-facing trigger, so it may
 	 * bypass the shift+salt protection for the duration of this fight. A fence leash is dropped when the ram starts.
+	 * Tamed goats are deliberately excluded.
 	 */
 	public static boolean startSprintStrike(ServerLevel level, Goat goat, Player player, long now) {
 		GoatForageData data = data(goat);
 
-		if (!canStartFight(goat, data, now, true, true, true)) {
+		if (GoatTaming.isTamed(goat)) {
+			return false;
+		}
+
+		if (!canStartFight(goat, data, now, false, true, false)) {
 			return false;
 		}
 
@@ -1001,9 +1010,9 @@ public final class GoatForage {
 			goat,
 			data,
 			now,
-			data.isSprintStrike(),
 			false,
-			data.isSprintStrike() || data.isLeashedStrike()
+			false,
+			data.isLeashedStrike()
 		);
 	}
 
