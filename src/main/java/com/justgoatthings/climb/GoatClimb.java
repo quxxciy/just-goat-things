@@ -185,7 +185,9 @@ public final class GoatClimb {
 			goal,
 			goalHang,
 			now,
-			false
+			false,
+			goat.blockPosition(),
+			true
 		);
 	}
 
@@ -242,6 +244,8 @@ public final class GoatClimb {
 				goal,
 				false,
 				now,
+				true,
+				goat.blockPosition(),
 				true
 			)) {
 				return true;
@@ -273,11 +277,20 @@ public final class GoatClimb {
 			return false;
 		}
 
-		if (!goat.onGround() || !isStandable(level, goat.blockPosition())) {
-			return false;
+		BlockPos start = goat.blockPosition();
+
+		if (!isStandable(level, start)) {
+			// A pushing goat often jumps against the wall while trying to reach the owner. Plan from the last
+			// standable cell below it instead of waiting for the rare tick when it is on the ground.
+			BlockPos below = start.below();
+
+			if (!isStandable(level, below)) {
+				return false;
+			}
+
+			start = below;
 		}
 
-		BlockPos start = goat.blockPosition();
 		List<BlockPos> candidates = collectStandCandidates(
 			level,
 			owner.blockPosition(),
@@ -285,12 +298,15 @@ public final class GoatClimb {
 			JustGoatThingsConfig.followClimbGoalVerticalRange(),
 			start.getY()
 		);
+		BlockPos ownerPos = owner.blockPosition();
+		candidates.removeIf(pos -> pos.equals(ownerPos));
 
 		if (candidates.isEmpty()) {
 			return false;
 		}
 
-		candidates.sort(Comparator.comparingDouble(pos -> pos.distSqr(start)));
+		BlockPos startPos = start;
+		candidates.sort(Comparator.comparingDouble(pos -> pos.distSqr(startPos)));
 		int attempts = Math.min(candidates.size(), JustGoatThingsConfig.followClimbGoalAttempts());
 
 		for (int i = 0; i < attempts; i++) {
@@ -304,7 +320,9 @@ public final class GoatClimb {
 				goal,
 				false,
 				now,
-				true
+				true,
+				start,
+				false
 			)) {
 				return true;
 			}
@@ -321,7 +339,9 @@ public final class GoatClimb {
 		BlockPos goal,
 		boolean goalHang,
 		long now,
-		boolean requireHang
+		boolean requireClimb,
+		BlockPos start,
+		boolean requireOnGround
 	) {
 		GoatClimbData data = data(goat);
 
@@ -331,7 +351,7 @@ public final class GoatClimb {
 		}
 
 		// Climbing is only a way to get higher. Vanilla pathfinding remains responsible for ordinary walking.
-		if (goal.getY() <= goat.blockPosition().getY()) {
+		if (goal.getY() <= start.getY()) {
 			return false;
 		}
 
@@ -339,7 +359,11 @@ public final class GoatClimb {
 			return false;
 		}
 
-		if (!goat.onGround() || !isStandable(level, goat.blockPosition())) {
+		if (requireOnGround && !goat.onGround()) {
+			return false;
+		}
+
+		if (!isStandable(level, start)) {
 			return false;
 		}
 
@@ -347,12 +371,12 @@ public final class GoatClimb {
 			return false;
 		}
 
-		List<Step> steps = ClimbPathPlanner.findPath(level, goat, goat.blockPosition(), goal, goalHang);
+		List<Step> steps = ClimbPathPlanner.findPath(level, goat, start, goal, goalHang);
 
 		if (steps == null) {
 			if (purpose == RoutePurpose.FORAGE) {
 				log("NO ROUTE goat=" + GoatTaming.goatDesc(goat)
-					+ " start=" + goat.blockPosition().toShortString()
+					+ " start=" + start.toShortString()
 					+ " goal=" + goal.toShortString());
 			}
 
@@ -363,7 +387,7 @@ public final class GoatClimb {
 			return false;
 		}
 
-		if (requireHang && !containsHang(steps)) {
+		if (requireClimb && !containsClimbStep(steps)) {
 			return false;
 		}
 
@@ -401,9 +425,19 @@ public final class GoatClimb {
 		return true;
 	}
 
-	private static boolean containsHang(List<Step> steps) {
-		for (Step step : steps) {
+	/**
+	 * A route is a real climb when it uses a wall grip or a jump of at least two blocks. A route made only of
+	 * ordinary one-block steps is just walking and must not be taken by CLIMB_WANDER/FOLLOW.
+	 */
+	private static boolean containsClimbStep(List<Step> steps) {
+		for (int i = 0; i < steps.size(); i++) {
+			Step step = steps.get(i);
+
 			if (step.type() == StepType.HANG) {
+				return true;
+			}
+
+			if (i > 0 && step.pos().getY() - steps.get(i - 1).pos().getY() >= 2) {
 				return true;
 			}
 		}

@@ -256,8 +256,22 @@ public final class GoatTaming {
 		double teleportDistance = JustGoatThingsConfig.followTeleportDistance();
 		double distanceSqr = goat.distanceToSqr(owner);
 		boolean tooFar = distanceSqr >= teleportDistance * teleportDistance;
+		boolean ownerAbove = owner.blockPosition().getY() > goat.blockPosition().getY();
+		boolean waitingForClimb = tooFar && ownerAbove;
 		boolean unreachableLongEnough = false;
 		double pathMinDistance = JustGoatThingsConfig.followPathTeleportMinDistance();
+
+		// A following goat whose owner is above gets a chance to climb, regardless of distance and regardless of
+		// whether vanilla pathfinding can find a detour. This keeps the goat from teleporting too early on a hill
+		// and lets it plan from its last ground cell while it is jumping against a wall in FOLLOW_PUSH.
+		if (ownerAbove && now >= data.getNextFollowClimbPlanTick()) {
+			data.setNextFollowClimbPlanTick(now + JustGoatThingsConfig.followClimbPlanIntervalTicks());
+
+			if (GoatClimb.tryPlanFollowToOwner(level, goat, owner, now)) {
+				data.setFollowUnreachableSince(0L);
+				return;
+			}
+		}
 
 		if (!tooFar && distanceSqr > pathMinDistance * pathMinDistance) {
 			long checkInterval = JustGoatThingsConfig.followPathCheckIntervalTicks();
@@ -267,34 +281,33 @@ public final class GoatTaming {
 
 				if (canReachOwner(goat, owner)) {
 					data.setFollowUnreachableSince(0L);
-					data.setNextFollowClimbPlanTick(0L);
-				} else {
-					if (data.getFollowUnreachableSince() == 0L) {
-						data.setFollowUnreachableSince(now);
-					}
-
-					// Before treating the owner as unreachable, try to climb up to them: a roof that vanilla
-					// pathfinding cannot reach may still be a legitimate climb. Successful planning resets the
-					// unreachable timer so the teleport does not fire while the goat is on its way up.
-					if (now >= data.getNextFollowClimbPlanTick()) {
-						data.setNextFollowClimbPlanTick(
-							now + JustGoatThingsConfig.followClimbPlanIntervalTicks()
-						);
-
-						if (GoatClimb.tryPlanFollowToOwner(level, goat, owner, now)) {
-							data.setFollowUnreachableSince(0L);
-						}
-					}
+				} else if (data.getFollowUnreachableSince() == 0L) {
+					data.setFollowUnreachableSince(now);
 				}
 			}
 
 			unreachableLongEnough = data.getFollowUnreachableSince() != 0L
 				&& now - data.getFollowUnreachableSince() >= JustGoatThingsConfig.followUnreachableTeleportTicks();
-		} else {
+		} else if (!waitingForClimb) {
 			data.setFollowUnreachableSince(0L);
 		}
 
+		// Even at distance teleport range, a goat whose owner is above gets a grace period for a climb route.
+		// If no route appears within it, the usual distance teleport still fires.
+		if (waitingForClimb) {
+			if (data.getFollowUnreachableSince() == 0L) {
+				data.setFollowUnreachableSince(now);
+			}
+
+			unreachableLongEnough = now - data.getFollowUnreachableSince()
+				>= JustGoatThingsConfig.followUnreachableTeleportTicks();
+		}
+
 		if (!tooFar && !unreachableLongEnough) {
+			return;
+		}
+
+		if (waitingForClimb && !unreachableLongEnough) {
 			return;
 		}
 
