@@ -32,8 +32,10 @@ public final class SaltHarvest {
 		InteractionHand hand,
 		BlockHitResult hitResult
 	) {
+		// BlockEvents.USE_ITEM_ON uses FIRST_NON_NULL in Fabric API 0.170.0: returning PASS would be treated as a
+		// final result and cancel vanilla block interaction. Return null to let the vanilla path continue.
 		if (!stack.is(ItemTags.PICKAXES) || player.isSpectator()) {
-			return InteractionResult.PASS;
+			return null;
 		}
 
 		if (state.getBlock() == ModBlocks.MOUNTAIN_CALCITE) {
@@ -50,7 +52,7 @@ public final class SaltHarvest {
 		if (state.getBlock() == ModBlocks.ROCK_SALT) {
 			int stage = state.getValue(RockSaltBlock.STAGE);
 			if (stage <= 0) {
-				return InteractionResult.PASS;
+				return null;
 			}
 
 			if (!(level instanceof ServerLevel serverLevel)) {
@@ -70,7 +72,7 @@ public final class SaltHarvest {
 			return InteractionResult.SUCCESS;
 		}
 
-		return InteractionResult.PASS;
+		return null;
 	}
 
 	private static void giveOrDrop(Player player, ItemStack stack) {

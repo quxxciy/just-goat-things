@@ -52,6 +52,7 @@ build\libs\justgoatthings-1.0.0.jar
 - Пшеница у коз полностью отключена: она не приманивает, не размножает, не ускоряет рост и не останавливает таран.
 - `salted_wheat` не является приманкой: козы за ней не идут, интерес приручения она не запускает.
 - `salt_dust` и предмет `rock_salt` в руке игрока участвуют в триггере интереса при шифте.
+- У каждого предмета есть item-definition `assets/justgoatthings/items/<id>.json` (тип `minecraft:model`), который ссылается на `assets/justgoatthings/models/item/<id>.json`. Без этого файла предмет рисуется missing-текстурой, даже если модель и PNG на месте. Это относится ко всем шести предметам: `salt_dust`, `salted_wheat`, `salted_bread`, `rock_salt`, `mountain_calcite`, `depleted_calcite`.
 
 ### Кальцит, горный кальцит и `depleted_calcite`
 
@@ -336,7 +337,7 @@ build\libs\justgoatthings-1.0.0.jar
 .\gradlew.bat runClient --args="--quickPlayMultiplayer localhost"
 ```
 
-Ожидаемо: сборка успешна; сервер пишет `Applied 6 biome modifications to 3 of 67 new biomes`; клиент подключается, ошибок миксинов нет.
+Ожидаемо: сборка успешна; сервер пишет `Applied 6 biome modifications to 3 of 67 new biomes`; клиент подключается, ошибок миксинов нет. В креативе/инвентаре у всех шести предметов мода (включая блочные `rock_salt`, `mountain_calcite`, `depleted_calcite`) видны собственные текстуры, а не чёрно-фиолетовые квадраты. ПКМ по верстаку, печке и другим ванильным блокам открывает их интерфейс и пустой рукой, и с любым предметом; ПКМ киркой по соли/горному кальциту по-прежнему даёт соль.
 
 ### 2. Генерация `rock_salt` и горного кальцита
 

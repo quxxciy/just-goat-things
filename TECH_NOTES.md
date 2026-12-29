@@ -958,3 +958,36 @@
 2. Механика смотрит только на снег, выкопанный за текущий визит. Если коза упала в готовую яму или её столкнули туда, long-jump-окно не включается.
 3. Окно 200 тиков — если ванильная активность не нашла подходящую точку приземления, коза возвращается к обычному поведению. Отдельного принудительного вектора прыжка нет: используется именно ванильный `LongJumpToRandomPos`.
 4. `LONG_JUMP` выбирается только в `WANDER`/`CLIMB_WANDER` (и диких козах). Приручённая коза в `FOLLOW_*` в это состояние обычно не попадает; если попадёт, приоритет long jump не применяется.
+
+## 31. Пропавшие текстуры предметов и ПКМ по блокам
+
+Дата: 2026-12-29. После обновления ассетов под 26.3 и добавления `SaltHarvest` владелец увидел два регресса: предметы и блочные предметы рисовались missing-текстурой, а ПКМ по любым блокам (верстак, печка) перестал открывать интерфейс.
+
+### 31.1. Item-definition для 26.3
+
+В Minecraft 26.3 (как и с 1.21.4) недостаточно `models/item/<id>.json`: клиент ищет item-definition в `assets/justgoatthings/items/<id>.json`. Каталога `items/` в моде не было, поэтому все предметы показывались чёрно-фиолетовыми квадратами, хотя модели и PNG присутствовали.
+
+Добавлены шесть файлов `assets/justgoatthings/items/{salt_dust,salted_wheat,salted_bread,rock_salt,mountain_calcite,depleted_calcite}.json` вида:
+
+```json
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "justgoatthings:item/salt_dust"
+  }
+}
+```
+
+Они ссылаются на уже существующие `models/item/...` (блочные предметы — через них на `models/block/...`). Формат сверен с ванильными `assets/minecraft/items/{sugar,stone,crafting_table}.json` из `minecraft-client-only.jar` 26.3. При добавлении нового предмета теперь обязательны оба файла: item-definition и модель.
+
+### 31.2. `BlockEvents.USE_ITEM_ON` и `InteractionResult.PASS`
+
+`SaltHarvest::useItemOn` зарегистрирован в `BlockEvents.USE_ITEM_ON`. В Fabric API 0.170.0 этот event создан с `EventFactory.Behavior.FIRST_NON_NULL`, а миксин `BlockBehaviourBlockStateBaseMixin` на `HEAD` метода `useItemOn` делает `cir.setReturnValue(result)` для любого не-null результата. Поэтому `InteractionResult.PASS` не «пропускает дальше», а становится финальным результатом и отменяет ванильное использование блока. Старый обработчик возвращал `PASS` для всего, кроме кирки по соли/кальциту, — из-за этого ПКМ по верстаку/печке не доходил до ванильной логики.
+
+Исправление: в `SaltHarvest.useItemOn` все ветки «это не мой случай» теперь возвращают `null` (в том числе `stage <= 0` у соли), `SUCCESS` для успешной добычи оставлен. Байткод Fabric API и аннотация `@Inject(at = HEAD, cancellable = true)` проверены через `javap`.
+
+### 31.3. Проверено
+
+- `.\gradlew.bat build` — успешно; в `build\libs\justgoatthings-1.0.0.jar` присутствуют все шесть `assets/justgoatthings/items/*.json`.
+- Семантика `FIRST_NON_NULL` и `setReturnValue` проверена по байткоду `fabric-events-interaction-v0-5.3.15` из Fabric API 0.170.0.
+- В игре не проверялось: по указанию владельца это точечные фиксы без запуска клиента; визуальную проверку текстур и ПКМ делает владелец на своём инстансе Prism со свежим jar.
