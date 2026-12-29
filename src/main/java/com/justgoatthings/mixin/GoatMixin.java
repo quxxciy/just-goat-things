@@ -88,15 +88,6 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		cir.setReturnValue(false);
 	}
 
-	/**
-	 * Stage 3: goats take zero fall damage. Vanilla only reduces it by 10 points; returning 0 here leaves every other
-	 * damage source (ram, attacks, fire, drowning, ...) untouched.
-	 */
-	@Inject(method = "calculateFallDamage", at = @At("HEAD"), cancellable = true)
-	private void jgt$zeroFallDamage(double fallDistance, float damageModifier, CallbackInfoReturnable<Integer> cir) {
-		cir.setReturnValue(0);
-	}
-
 	@Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
 	private void jgt$mobInteract(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
 		Goat goat = (Goat)(Object)this;
