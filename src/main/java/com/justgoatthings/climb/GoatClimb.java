@@ -597,7 +597,9 @@ public final class GoatClimb {
 		updateClimbPose(level, goat, route);
 
 		if (route == null) {
-			if (canClimbWander(goat, now) && now >= data.getNextWanderClimbTick()) {
+			if (canClimbWander(goat, now)
+				&& !GoatForage.isSelfBuriedJumpActive(goat, now)
+				&& now >= data.getNextWanderClimbTick()) {
 				data.setNextWanderClimbTick(now + JustGoatThingsConfig.climbWanderIntervalTicks());
 				tryPlanWanderClimb(level, goat, now);
 			}

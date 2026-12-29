@@ -66,6 +66,10 @@ public final class GoatForage {
 		return data(goat).isFighting();
 	}
 
+	public static boolean isSelfBuriedJumpActive(Goat goat, long now) {
+		return data(goat).isSelfBuriedJumpActive(now);
+	}
+
 	/**
 	 * Wild and wandering tamed goats spend most of their time actively seeking salt/calcite.
 	 * A short relax window lets vanilla wandering/long jumps happen occasionally.
@@ -92,6 +96,12 @@ public final class GoatForage {
 				finishFight(level, goat, "taming started", now);
 			}
 
+			data.clearForage();
+			return;
+		}
+
+		// The goat is waiting for the vanilla long-jump activity to jump out of the snow hole it dug.
+		if (data.isSelfBuriedJumpActive(now)) {
 			data.clearForage();
 			return;
 		}
@@ -407,6 +417,7 @@ public final class GoatForage {
 		}
 
 		if (level.destroyBlock(snowPos, true, goat, 3)) {
+			data(goat).incrementSnowDugThisVisit();
 			log("SNOW dig goat=" + GoatTaming.goatDesc(goat)
 				+ " block=" + snowPos.toShortString()
 				+ " tick=" + now);
@@ -498,15 +509,33 @@ public final class GoatForage {
 		}
 
 		if (visitEnded) {
-			finishForageVisit(level, data, pos, now);
+			finishForageVisit(level, goat, data, pos, now);
 		}
 
 		return true;
 	}
 
-	private static void finishForageVisit(ServerLevel level, GoatForageData data, BlockPos pos, long now) {
+	private static void finishForageVisit(
+		ServerLevel level,
+		Goat goat,
+		GoatForageData data,
+		BlockPos pos,
+		long now
+	) {
+		int snowDug = data.getSnowDugThisVisit();
 		data.cooldownBlock(pos, now + JustGoatThingsConfig.forageVisitCooldownTicks());
 		data.clearForage();
+
+		if (snowDug >= JustGoatThingsConfig.forageSelfBuriedJumpMinDepth()
+			&& level.getRandom().nextDouble() < JustGoatThingsConfig.forageSelfBuriedJumpChance()) {
+			// The goat dug itself into a snow hole. Give the vanilla long-jump activity a window to jump out.
+			data.setSelfBuriedJumpUntil(now + 200L);
+			goat.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+			goat.getBrain().eraseMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS);
+			GoatForage.log("SELF_BURIED jump goat=" + GoatTaming.goatDesc(goat)
+				+ " snowDug=" + snowDug
+				+ " tick=" + now);
+		}
 
 		BlockPos lockedCenter = ForageVeinLocks.recordVisit(
 			level,

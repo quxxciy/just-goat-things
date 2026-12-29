@@ -19,6 +19,8 @@ public final class GoatForageData {
 	private long nextForageLickTick;
 	private int forageLicksThisVisit;
 	private int forageVisitLickLimit;
+	private int snowDugThisVisit;
+	private long selfBuriedJumpUntil;
 
 	private @Nullable UUID fightRival;
 	private long fightUntil;
@@ -39,6 +41,7 @@ public final class GoatForageData {
 		this.nextForageLickTick = 0L;
 		this.forageLicksThisVisit = 0;
 		this.forageVisitLickLimit = Math.max(1, lickLimit);
+		this.snowDugThisVisit = 0;
 	}
 
 	public void clearForage() {
@@ -46,6 +49,23 @@ public final class GoatForageData {
 		this.nextForageLickTick = 0L;
 		this.forageLicksThisVisit = 0;
 		this.forageVisitLickLimit = 0;
+		this.snowDugThisVisit = 0;
+	}
+
+	public int getSnowDugThisVisit() {
+		return this.snowDugThisVisit;
+	}
+
+	public void incrementSnowDugThisVisit() {
+		this.snowDugThisVisit++;
+	}
+
+	public boolean isSelfBuriedJumpActive(long now) {
+		return now < this.selfBuriedJumpUntil;
+	}
+
+	public void setSelfBuriedJumpUntil(long selfBuriedJumpUntil) {
+		this.selfBuriedJumpUntil = selfBuriedJumpUntil;
 	}
 
 	public long getNextForageSearchTick() {
@@ -168,5 +188,6 @@ public final class GoatForageData {
 		this.nextForageSearchTick = 0L;
 		this.nextConflictCheckTick = 0L;
 		this.nextRandomFightCheckTick = 0L;
+		this.selfBuriedJumpUntil = 0L;
 	}
 }

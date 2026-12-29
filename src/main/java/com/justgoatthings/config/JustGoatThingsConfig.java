@@ -214,6 +214,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
+	public double forageSelfBuriedJumpChance = 0.6;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 16)
+	public int forageSelfBuriedJumpMinDepth = 1;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
 	public double calciteDepleteChance = 0.33;
 
 	@ConfigEntry.Gui.Tooltip
@@ -387,6 +395,8 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.forageRelaxDurationTicks = Math.max(0, this.forageRelaxDurationTicks);
 		this.forageSnowDigIntervalTicks = Math.max(1, this.forageSnowDigIntervalTicks);
 		this.forageMaxSnowDepth = Math.max(0, this.forageMaxSnowDepth);
+		this.forageSelfBuriedJumpChance = Math.max(0.0, Math.min(1.0, this.forageSelfBuriedJumpChance));
+		this.forageSelfBuriedJumpMinDepth = Math.max(1, Math.min(16, this.forageSelfBuriedJumpMinDepth));
 		this.calciteDepleteChance = Math.max(0.0, Math.min(1.0, this.calciteDepleteChance));
 		this.forageSaltLicksMin = Math.max(1, Math.min(3, this.forageSaltLicksMin));
 		this.forageSaltLicksMax = Math.max(1, Math.min(3, this.forageSaltLicksMax));
@@ -579,6 +589,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int forageMaxSnowDepth() {
 		return config().forageMaxSnowDepth;
+	}
+
+	public static double forageSelfBuriedJumpChance() {
+		return config().forageSelfBuriedJumpChance;
+	}
+
+	public static int forageSelfBuriedJumpMinDepth() {
+		return config().forageSelfBuriedJumpMinDepth;
 	}
 
 	public static double calciteDepleteChance() {

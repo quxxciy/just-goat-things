@@ -139,6 +139,11 @@ public abstract class GoatAiMixin {
 				: GoatClimb.CLIMB_ACTIVITY);
 		}
 
+		if (GoatForage.isSelfBuriedJumpActive(body, body.level().getGameTime())) {
+			// Let the vanilla long-jump activity choose a target outside the snow hole the goat dug.
+			return List.of(Activity.LONG_JUMP, Activity.IDLE);
+		}
+
 		List<Activity> activities = new ArrayList<>(5);
 		boolean fighting = GoatForage.isFighting(body);
 
