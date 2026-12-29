@@ -127,6 +127,7 @@ public final class WildGoatLeash {
 		brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
 		goat.getNavigation().stop();
 		goat.setDeltaMovement(0.0, launchVelocity, 0.0);
+		goat.needsSync = true;
 
 		Vec3 playerMotion = player.getDeltaMovement();
 		player.setDeltaMovement(
@@ -134,7 +135,8 @@ public final class WildGoatLeash {
 			launchVelocity * JustGoatThingsConfig.wildLeashPlayerLaunchMultiplier(),
 			playerMotion.z
 		);
-		player.needsSync = true;
+		// ServerEntity sends this velocity to tracking players and to the player themselves.
+		player.syncVelocity = true;
 
 		data.setWildLeashPlayer(player.getUUID());
 		data.setWildLeashPhase(PHASE_LAUNCH);
