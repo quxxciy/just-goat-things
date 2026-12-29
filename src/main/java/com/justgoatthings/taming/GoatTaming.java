@@ -12,6 +12,7 @@ import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.registry.ModTags;
+import com.justgoatthings.startle.GoatStartle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -170,6 +171,12 @@ public final class GoatTaming {
 
 	public static void tick(ServerLevel level, Goat goat) {
 		GoatTamingData data = data(goat);
+
+		if (GoatStartle.isActive(goat)) {
+			// Startle pauses taming/follow processing without discarding the taming state, tamed state or offended
+			// window. The state resumes after the goat gets up.
+			return;
+		}
 
 		if (data.isTamed()) {
 			if (data.getTamingState() != GoatTamingData.STATE_NONE) {

@@ -4,6 +4,7 @@ import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.herd.GoatHerd;
+import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
 import com.justgoatthings.taming.WildGoatLeash;
@@ -49,7 +50,7 @@ public final class GoatPatience {
 		GoatPatienceData data = data(goat);
 		long now = level.getGameTime();
 
-		if (WildGoatLeash.isActive(goat)) {
+		if (GoatStartle.isActive(goat) || WildGoatLeash.isActive(goat)) {
 			return;
 		}
 		data.pruneCooldowns(now);

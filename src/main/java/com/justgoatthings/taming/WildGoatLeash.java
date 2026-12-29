@@ -4,6 +4,7 @@ import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageData;
+import com.justgoatthings.startle.GoatStartle;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -35,6 +36,12 @@ public final class WildGoatLeash {
 	public static void tick(ServerLevel level, Goat goat) {
 		GoatTamingData data = GoatTaming.data(goat);
 		long now = level.getGameTime();
+
+		if (GoatStartle.isActive(goat)) {
+			data.clearWildLeash();
+			return;
+		}
+
 		UUID tracked = data.getWildLeashPlayer();
 
 		if (tracked == null) {
@@ -99,6 +106,10 @@ public final class WildGoatLeash {
 			return false;
 		}
 
+		if (GoatStartle.isActive(goat)) {
+			return false;
+		}
+
 		if (GoatTaming.isTamingActive(goat) || GoatForage.isFighting(goat) || GoatClimb.isDriving(goat)) {
 			return false;
 		}
@@ -114,6 +125,7 @@ public final class WildGoatLeash {
 		return !data.isTamed()
 			&& !goat.isRemoved()
 			&& goat.isAlive()
+			&& !GoatStartle.isActive(goat)
 			&& isUsablePlayer(level, player);
 	}
 
@@ -174,6 +186,7 @@ public final class WildGoatLeash {
 		if (timeout) {
 			GoatLeash.log("WILD air ram timeout goat=" + GoatTaming.goatDesc(goat)
 				+ " player=" + GoatTaming.playerDesc(player));
+			data.startOffended(now + JustGoatThingsConfig.offendedDurationTicks());
 		} else {
 			GoatForageData forageData = GoatForage.data(goat);
 			boolean previousIgnore = forageData.isIgnorePlayerProtection();
@@ -182,9 +195,19 @@ public final class WildGoatLeash {
 			forageData.setSprintStrike(false);
 			GoatForage.performFightRam(level, goat, player, now);
 			forageData.setIgnorePlayerProtection(previousIgnore);
+
+			// The startle roll happens only after the actual hit, never on the timeout path. A successful startle
+			// replaces the offended/flee outcome; the hit may have extended offendedUntil, so reset it explicitly.
+			boolean alreadyStartled = GoatStartle.isActive(goat);
+			boolean started = GoatStartle.tryStart(level, goat, "leash", now);
+
+			if (alreadyStartled || started) {
+				GoatTaming.data(goat).setOffendedUntil(0L);
+			} else {
+				data.startOffended(now + JustGoatThingsConfig.offendedDurationTicks());
+			}
 		}
 
-		data.startOffended(now + JustGoatThingsConfig.offendedDurationTicks());
 		data.clearWildLeash();
 	}
 

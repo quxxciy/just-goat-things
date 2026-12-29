@@ -141,6 +141,22 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public double wildLeashAirRamSpeed = 0.8;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double startleChance = 0.7;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int startleDurationTicks = 60;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double startleLightningRadius = 6.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double startleExplosionRadius = 32.0;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
 	public int offendedDurationTicks = 100;
 
@@ -568,6 +584,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.wildLeashPlayerLaunchMultiplier = Math.max(0.0, Math.min(1.0, this.wildLeashPlayerLaunchMultiplier));
 		this.wildLeashAirRamTimeoutTicks = Math.max(1, this.wildLeashAirRamTimeoutTicks);
 		this.wildLeashAirRamSpeed = Math.max(0.1, Math.min(2.0, this.wildLeashAirRamSpeed));
+		this.startleChance = Math.max(0.0, Math.min(1.0, this.startleChance));
+		this.startleDurationTicks = Math.max(1, this.startleDurationTicks);
+		this.startleLightningRadius = Math.max(1.0, this.startleLightningRadius);
+		this.startleExplosionRadius = Math.max(0.0, this.startleExplosionRadius);
 		this.offendedDurationTicks = Math.max(0, this.offendedDurationTicks);
 		this.offendedButtRadius = Math.max(0.0, this.offendedButtRadius);
 		this.lickIntervalTicks = Math.max(1, this.lickIntervalTicks);
@@ -777,6 +797,22 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double wildLeashAirRamSpeed() {
 		return config().wildLeashAirRamSpeed;
+	}
+
+	public static double startleChance() {
+		return config().startleChance;
+	}
+
+	public static int startleDurationTicks() {
+		return config().startleDurationTicks;
+	}
+
+	public static double startleLightningRadius() {
+		return config().startleLightningRadius;
+	}
+
+	public static double startleExplosionRadius() {
+		return config().startleExplosionRadius;
 	}
 
 	public static int offendedDurationTicks() {

@@ -9,6 +9,7 @@ import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.registry.ModBlocks;
+import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatLeash;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
@@ -96,6 +97,15 @@ public final class GoatForage {
 		GoatForageData data = data(goat);
 		long now = level.getGameTime();
 
+		if (GoatStartle.isActive(goat)) {
+			if (data.isFighting()) {
+				finishFight(level, goat, "startle", now);
+			}
+
+			data.clearForage();
+			return;
+		}
+
 		if (WildGoatLeash.isActive(goat)) {
 			data.clearForage();
 			return;
@@ -167,6 +177,10 @@ public final class GoatForage {
 	}
 
 	public static boolean canForage(Goat goat, GoatForageData data, long now) {
+		if (GoatStartle.isActive(goat)) {
+			return false;
+		}
+
 		if (goat.isPassenger()) {
 			return false;
 		}
@@ -995,6 +1009,10 @@ public final class GoatForage {
 		boolean allowFence,
 		boolean allowAnyTamedState
 	) {
+		if (GoatStartle.isActive(goat)) {
+			return false;
+		}
+
 		if (data.isFighting()) {
 			return false;
 		}
@@ -1030,6 +1048,10 @@ public final class GoatForage {
 		boolean allowFence,
 		boolean allowAnyTamedState
 	) {
+		if (GoatStartle.isActive(goat)) {
+			return false;
+		}
+
 		if (goat.isBaby() || !goat.isAlive() || goat.isRemoved() || goat.isPassenger()) {
 			return false;
 		}

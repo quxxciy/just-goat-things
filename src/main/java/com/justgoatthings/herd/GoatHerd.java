@@ -4,6 +4,7 @@ import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
+import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatTaming;
 import net.fabricmc.fabric.api.event.lifecycle.v1.EntityLoadData;
 import net.minecraft.core.BlockPos;
@@ -70,6 +71,10 @@ public final class GoatHerd {
 	public static void tick(ServerLevel level, Goat goat) {
 		GoatHerdData data = data(goat);
 		long now = level.getGameTime();
+
+		if (GoatStartle.isActive(goat)) {
+			return;
+		}
 
 		if (GoatTaming.isTamed(goat)) {
 			UUID groupId = data.getGroupId();

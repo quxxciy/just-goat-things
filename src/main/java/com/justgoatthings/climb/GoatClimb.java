@@ -9,6 +9,7 @@ import com.justgoatthings.climb.GoatClimbData.StepType;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageData;
+import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
 import net.minecraft.core.BlockPos;
@@ -593,6 +594,15 @@ public final class GoatClimb {
 	public static void tick(ServerLevel level, Goat goat) {
 		GoatClimbData data = data(goat);
 		long now = level.getGameTime();
+
+		if (GoatStartle.isActive(goat)) {
+			if (data.hasRoute()) {
+				cancel(level, goat, "startle");
+			}
+
+			return;
+		}
+
 		Route route = data.getRoute();
 		updateClimbPose(level, goat, route);
 

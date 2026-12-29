@@ -7,6 +7,9 @@
 		"GoatMixin",
 		"HurtBySensorMixin",
 		"InstrumentItemMixin",
+		"LightningBoltMixin",
+		"ServerExplosionMixin",
+		"SnowballMixin",
 		"TargetingConditionsMixin"
 	],
 	"client": [

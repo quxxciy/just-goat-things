@@ -14,6 +14,9 @@ import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.patience.GoatPatienceAccess;
 import com.justgoatthings.patience.GoatPatienceData;
 import com.justgoatthings.registry.ModItems;
+import com.justgoatthings.startle.GoatStartle;
+import com.justgoatthings.startle.GoatStartleAccess;
+import com.justgoatthings.startle.GoatStartleData;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingAccess;
 import com.justgoatthings.taming.GoatTamingData;
@@ -44,7 +47,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -70,6 +73,9 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private GoatHerdData jgt$herdData;
+
+	@Unique
+	private GoatStartleData jgt$startleData;
 
 	@Override
 	public GoatTamingData jgt$getTamingData() {
@@ -114,6 +120,15 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		}
 
 		return this.jgt$herdData;
+	}
+
+	@Override
+	public GoatStartleData jgt$getStartleData() {
+		if (this.jgt$startleData == null) {
+			this.jgt$startleData = new GoatStartleData();
+		}
+
+		return this.jgt$startleData;
 	}
 
 	@Inject(method = "isFood", at = @At("HEAD"), cancellable = true)
@@ -264,6 +279,13 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	@Inject(method = "customServerAiStep", at = @At("TAIL"))
 	private void jgt$tickTaming(ServerLevel level, CallbackInfo ci) {
 		Goat goat = (Goat)(Object)this;
+		GoatStartle.tick(level, goat);
+
+		if (GoatStartle.isActive(goat)) {
+			// The whole goat is busy lying on its side; no taming, leash, forage, climb, patience or herd logic.
+			return;
+		}
+
 		GoatTaming.tick(level, goat);
 		WildGoatLeash.tick(level, goat);
 		GoatForage.tick(level, goat);
@@ -289,6 +311,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void jgt$loadTaming(ValueInput input, CallbackInfo ci) {
 		GoatTaming.load((Goat)(Object)this, input);
+		GoatStartle.resetAfterLoad((Goat)(Object)this);
 		GoatClimb.resetAfterLoad((Goat)(Object)this);
 	}
 }

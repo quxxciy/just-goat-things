@@ -8,6 +8,7 @@ import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageBehavior;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.herd.GoatHerdBehavior;
+import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatFollowOwnerBehavior;
 import com.justgoatthings.taming.GoatLeash;
 import com.justgoatthings.taming.GoatTaming;
@@ -98,11 +99,23 @@ public abstract class GoatAiMixin {
 			0,
 			ImmutableList.of()
 		));
+		modified.add(ActivityData.create(
+			GoatStartle.ACTIVITY,
+			0,
+			ImmutableList.of()
+		));
 		cir.setReturnValue(modified);
 	}
 
 	@Inject(method = "updateActivity", at = @At("HEAD"), cancellable = true)
 	private static void jgt$prioritizeTaming(Goat body, CallbackInfo ci) {
+		if (GoatStartle.isActive(body)) {
+			// Startle owns the goat completely: it must beat fights, wild-leash, taming, follow/push, forage and climb.
+			body.getBrain().setActiveActivityToFirstValid(List.of(GoatStartle.ACTIVITY));
+			ci.cancel();
+			return;
+		}
+
 		if (GoatForage.isFighting(body)) {
 			// Includes the offended-taming butt: the ram activity must win over the taming/offended activity.
 			body.getBrain().setActiveActivityToFirstValid(List.of(GoatForage.FIGHT_ACTIVITY));
