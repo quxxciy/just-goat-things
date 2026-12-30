@@ -592,6 +592,30 @@ public final class JustGoatThingsConfig implements ConfigData {
 	@ConfigEntry.Gui.PrefixText
 	public double herdDisbandDistance = 20.0;
 
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double furRegrowLickChance = 0.15;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int curseCheckIntervalTicks = 20;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double cursedRamChance = 0.05;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double cursedRamRadius = 16.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int dripRestoreMinTicks = 9600;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int dripRestoreMaxTicks = 10800;
+
 	@Override
 	public void validatePostLoad() {
 		// AutoConfig's BoundedDiscrete annotation only configures the GUI in Cloth Config 26.3;
@@ -762,6 +786,18 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.herdReformCooldownTicks = Math.max(0, this.herdReformCooldownTicks);
 		this.herdDisbandDistance = Math.max(0.5, this.herdDisbandDistance);
 		this.herdCohesionDistance = Math.min(this.herdCohesionDistance, this.herdDisbandDistance);
+		this.furRegrowLickChance = Math.max(0.0, Math.min(1.0, this.furRegrowLickChance));
+		this.curseCheckIntervalTicks = Math.max(1, this.curseCheckIntervalTicks);
+		this.cursedRamChance = Math.max(0.0, Math.min(1.0, this.cursedRamChance));
+		this.cursedRamRadius = Math.max(0.0, this.cursedRamRadius);
+		this.dripRestoreMinTicks = Math.max(1, this.dripRestoreMinTicks);
+		this.dripRestoreMaxTicks = Math.max(1, this.dripRestoreMaxTicks);
+
+		if (this.dripRestoreMinTicks > this.dripRestoreMaxTicks) {
+			int swap = this.dripRestoreMinTicks;
+			this.dripRestoreMinTicks = this.dripRestoreMaxTicks;
+			this.dripRestoreMaxTicks = swap;
+		}
 
 		if (this.patienceDeadlineMinTicks < this.patienceAlertThresholdTicks) {
 			this.patienceDeadlineMinTicks = this.patienceAlertThresholdTicks;
@@ -1302,5 +1338,29 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double herdDisbandDistance() {
 		return config().herdDisbandDistance;
+	}
+
+	public static double furRegrowLickChance() {
+		return config().furRegrowLickChance;
+	}
+
+	public static int curseCheckIntervalTicks() {
+		return config().curseCheckIntervalTicks;
+	}
+
+	public static double cursedRamChance() {
+		return config().cursedRamChance;
+	}
+
+	public static double cursedRamRadius() {
+		return config().cursedRamRadius;
+	}
+
+	public static int dripRestoreMinTicks() {
+		return config().dripRestoreMinTicks;
+	}
+
+	public static int dripRestoreMaxTicks() {
+		return config().dripRestoreMaxTicks;
 	}
 }

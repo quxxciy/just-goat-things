@@ -3,11 +3,13 @@ package com.justgoatthings;
 import com.justgoatthings.block.SaltHarvest;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.crowd.GoatCrowdBrawl;
+import com.justgoatthings.curse.GoatCurse;
 import com.justgoatthings.forage.ForageVeinLocks;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.registry.ModBlockEntities;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModCreativeTab;
+import com.justgoatthings.registry.ModEffects;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatTaming;
@@ -34,6 +36,7 @@ public class JustGoatThings implements ModInitializer {
 		ModBlocks.register();
 		ModBlockEntities.register();
 		ModItems.register();
+		ModEffects.register();
 		ModCreativeTab.register();
 		JustGoatThingsConfig.register();
 		BlockEvents.USE_ITEM_ON.register(SaltHarvest::useItemOn);
@@ -64,13 +67,16 @@ public class JustGoatThings implements ModInitializer {
 			GoatStartle.tryStartFromDamage(level, goat, "damage", now);
 		});
 		ServerTickEvents.END_LEVEL_TICK.register(GoatCrowdBrawl::tick);
+		ServerTickEvents.END_SERVER_TICK.register(GoatCurse::tick);
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
 			ForageVeinLocks.clear();
 			GoatCrowdBrawl.clear();
+			GoatCurse.clear();
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ForageVeinLocks.clear();
 			GoatCrowdBrawl.clear();
+			GoatCurse.clear();
 		});
 
 		LOGGER.info("Just Goat Things initialized");

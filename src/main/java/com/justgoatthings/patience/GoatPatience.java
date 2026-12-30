@@ -2,6 +2,7 @@ package com.justgoatthings.patience;
 
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.curse.GoatCurse;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.startle.GoatStartle;
@@ -68,7 +69,9 @@ public final class GoatPatience {
 		UUID trackedId = data.getTrackedPlayer();
 		Player tracked = trackedId == null ? null : level.getServer().getPlayerList().getPlayer(trackedId);
 
-		if (tracked != null && (!isUsableTarget(level, tracked) || goat.distanceToSqr(tracked) > radius * radius)) {
+		if (tracked != null && (!isUsableTarget(level, tracked)
+			|| goat.distanceToSqr(tracked) > radius * radius
+			|| (GoatHerd.isMother(goat) && GoatCurse.isCursed(tracked)))) {
 			reset(level, goat, data, "left radius");
 			tracked = null;
 		}
@@ -141,6 +144,12 @@ public final class GoatPatience {
 			return;
 		}
 
+		if (GoatHerd.isMother(goat) && GoatCurse.isCursed(tracked)) {
+			// The herd mother is completely blind to the cursed player, even if the curse was picked up mid-tracking.
+			reset(level, goat, data, "cursed ignored");
+			return;
+		}
+
 		int ticks = data.getPatienceTicks();
 
 		if (ticks >= currentAlertThreshold(goat)) {
@@ -191,6 +200,7 @@ public final class GoatPatience {
 			candidate -> isUsableTarget(level, candidate)
 				&& goat.distanceToSqr(candidate) <= radius * radius
 				&& !data.isOnCooldown(candidate.getUUID(), now)
+				&& !(GoatHerd.isMother(goat) && GoatCurse.isCursed(candidate))
 		)) {
 			double distance = goat.distanceToSqr(player);
 

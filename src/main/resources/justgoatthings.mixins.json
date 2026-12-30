@@ -8,13 +8,17 @@
 		"HurtBySensorMixin",
 		"InstrumentItemMixin",
 		"LightningBoltMixin",
+		"PointedDripstoneBlockMixin",
 		"ServerExplosionMixin",
 		"SnowballMixin",
 		"TargetingConditionsMixin"
 	],
 	"client": [
 		"client.GoatClimbRendererMixin",
-		"client.GoatModelMixin"
+		"client.GoatModelMixin",
+		"client.GoatRendererMixin",
+		"client.GoatRenderStateMixin",
+		"client.LivingEntityRendererAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

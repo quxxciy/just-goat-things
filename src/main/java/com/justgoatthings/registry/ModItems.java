@@ -1,6 +1,7 @@
 package com.justgoatthings.registry;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.curse.CursedGoatHornItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -53,6 +54,19 @@ public final class ModItems {
 			ModBlocks.DEPLETED_CALCITE,
 			new Item.Properties().setId(itemKey("depleted_calcite")).useBlockDescriptionPrefix()
 		)
+	);
+	public static final Item GOAT_FUR = register(
+		"goat_fur",
+		new Item(new Item.Properties().setId(itemKey("goat_fur")))
+	);
+	public static final Item SALT_ON_A_STICK = register(
+		"salt_on_a_stick",
+		new Item(new Item.Properties().setId(itemKey("salt_on_a_stick")).durability(25))
+	);
+	// Deliberately not added to the mod creative tab: this horn is only obtainable by killing a goat.
+	public static final Item CURSED_GOAT_HORN = register(
+		"cursed_goat_horn",
+		new CursedGoatHornItem(new Item.Properties().setId(itemKey("cursed_goat_horn")).stacksTo(1))
 	);
 
 	private ModItems() {

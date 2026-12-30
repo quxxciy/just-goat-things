@@ -6,6 +6,11 @@
   "block.justgoatthings.rock_salt": "Каменная соль",
   "block.justgoatthings.depleted_calcite": "Обеднённый кальцит",
   "block.justgoatthings.mountain_calcite": "Горный кальцит",
+  "item.justgoatthings.goat_fur": "Козий мех",
+  "item.justgoatthings.salt_on_a_stick": "Соль на удочке",
+  "item.justgoatthings.cursed_goat_horn": "Рог убитой козы",
+  "item.justgoatthings.cursed_goat_horn.tooltip": "Помни о своем поступке.",
+  "effect.justgoatthings.mountain_outcast": "Изгой горы",
   "tag.item.c.dusts.salt": "Соляная пыль",
 
   "tooltip.justgoatthings.salt": "Соль: %s/%s",
@@ -332,5 +337,20 @@
   "text.autoconfig.justgoatthings.option.herdReformCooldownTicks.@Tooltip": "Сколько тиков козы не могут снова собраться в стадо после распада. Минимум: 0.",
   "text.autoconfig.justgoatthings.option.herdDisbandDistance": "Дистанция распада стада",
   "text.autoconfig.justgoatthings.option.herdDisbandDistance.@Tooltip": "Если участник отходит от ближайшего соседа по стаду дальше этой дистанции, стадо распадается. Минимум: 0.5.",
-  "text.autoconfig.justgoatthings.option.herdDisbandDistance.@PrefixText": "Минимум: 0.5"
+  "text.autoconfig.justgoatthings.option.herdDisbandDistance.@PrefixText": "Минимум: 0.5",
+  "text.autoconfig.justgoatthings.option.furRegrowLickChance": "Шанс отрастания меха за лизок",
+  "text.autoconfig.justgoatthings.option.furRegrowLickChance.@Tooltip": "Шанс, что остриженная коза отрастит мех после успешного лизка соли или горного кальцита. Диапазон: 0.0 - 1.0.",
+  "text.autoconfig.justgoatthings.option.furRegrowLickChance.@PrefixText": "Диапазон: 0.0 - 1.0",
+  "text.autoconfig.justgoatthings.option.curseCheckIntervalTicks": "Интервал проверки проклятого рога (тиков)",
+  "text.autoconfig.justgoatthings.option.curseCheckIntervalTicks.@Tooltip": "Как часто проверяется, есть ли у онлайн-игрока проклятый рог в инвентаре или на земле, и обновляется эффект «Изгой горы». Минимум: 1.",
+  "text.autoconfig.justgoatthings.option.cursedRamChance": "Шанс тарана от проклятого рога",
+  "text.autoconfig.justgoatthings.option.cursedRamChance.@Tooltip": "Шанс за проверку терпения, что дикая взрослая коза (кроме матери стада) пойдёт таранить проклятого игрока в радиусе. Диапазон: 0.0 - 1.0.",
+  "text.autoconfig.justgoatthings.option.cursedRamChance.@PrefixText": "Диапазон: 0.0 - 1.0",
+  "text.autoconfig.justgoatthings.option.cursedRamRadius": "Радиус тарана от проклятого рога",
+  "text.autoconfig.justgoatthings.option.cursedRamRadius.@Tooltip": "Радиус, в котором дикие взрослые козы (кроме матерей стада) могут пойти таранить проклятого игрока. Минимум: 0.0.",
+  "text.autoconfig.justgoatthings.option.cursedRamRadius.@PrefixText": "Минимум: 0.0",
+  "text.autoconfig.justgoatthings.option.dripRestoreMinTicks": "Восстановление от капельника: минимум (тиков)",
+  "text.autoconfig.justgoatthings.option.dripRestoreMinTicks.@Tooltip": "Минимальное время полного цикла восстановления каменной соли со стадии 0 до 4, если на неё капает вода со сталактита. Цикл делится на четыре ступени. Минимум: 1.",
+  "text.autoconfig.justgoatthings.option.dripRestoreMaxTicks": "Восстановление от капельника: максимум (тиков)",
+  "text.autoconfig.justgoatthings.option.dripRestoreMaxTicks.@Tooltip": "Максимальное время полного цикла восстановления каменной соли со стадии 0 до 4, если на неё капает вода со сталактита. Каждая ступень выбирает случайный интервал от минимума/4 до максимума/4. Минимум: 1."
 }

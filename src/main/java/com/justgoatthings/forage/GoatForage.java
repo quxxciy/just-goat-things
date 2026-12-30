@@ -7,6 +7,7 @@ import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.crowd.GoatCrowdBrawl;
+import com.justgoatthings.fur.GoatShearing;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.registry.ModBlocks;
@@ -536,6 +537,7 @@ public final class GoatForage {
 		data.setNextForageLickTick(now + JustGoatThingsConfig.forageLickIntervalTicks());
 		data.incrementForageLicksThisVisit();
 		GoatHealing.tryHealFromLick(level, goat);
+		GoatShearing.onLick(level, goat);
 
 		int lickLimit = data.getForageVisitLickLimit();
 

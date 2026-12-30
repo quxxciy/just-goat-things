@@ -3,6 +3,7 @@ package com.justgoatthings.block;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,10 +17,14 @@ import java.util.UUID;
 public class RockSaltBlockEntity extends BlockEntity {
 	private static final String RAIN_EXPOSURE_TAG = "RainExposureTicks";
 	private static final String STONE_SINCE_TAG = "StoneSince";
+	private static final String DRIP_NEXT_STAGE_TAG = "DripNextStage";
+	private static final String DRIP_STEP_TICKS_TAG = "DripStepTicks";
 	private static final String TAMING_SESSION_TAG = "TamingSession";
 
 	private long rainExposureTicks;
 	private long stoneSinceGameTime = -1L;
+	private long dripNextStageGameTime = -1L;
+	private long dripStepTicks;
 	private @Nullable UUID tamingSession;
 
 	public RockSaltBlockEntity(BlockPos pos, BlockState state) {
@@ -34,6 +39,56 @@ public class RockSaltBlockEntity extends BlockEntity {
 		long now = level.getGameTime();
 		int stage = state.getValue(RockSaltBlock.STAGE);
 
+		// Dripstone water path: the vanilla dripstone mixin starts this timer when a water drip would otherwise fall
+		// into a cauldron. A cheap once-per-second probe starts it as soon as dripping water conditions exist, so
+		// the 8-9 minute cycle does not depend on waiting for the rare random tick that actually spawns a drip.
+		if (stage < 4
+			&& rockSalt.dripNextStageGameTime < 0L
+			&& Math.floorMod(now + pos.asLong(), 20L) == 0L
+			&& RockSaltDrip.hasWaterDripAbove(level, pos)) {
+			rockSalt.startDripRestore(now, level.getRandom());
+		}
+
+		// Dripstone water path: it is independent from the rain and stone paths and can advance any stage below 4.
+		if (stage < 4 && rockSalt.dripNextStageGameTime >= 0L && now >= rockSalt.dripNextStageGameTime) {
+			int nextStage = stage + 1;
+			level.setBlock(pos, state.setValue(RockSaltBlock.STAGE, nextStage), 3);
+			rockSalt.stoneSinceGameTime = -1L;
+			rockSalt.rainExposureTicks = 0L;
+
+			if (nextStage < 4) {
+				rockSalt.dripStepTicks = rollDripStepTicks(level.getRandom());
+				rockSalt.dripNextStageGameTime = now + rockSalt.dripStepTicks;
+			} else {
+				rockSalt.dripStepTicks = 0L;
+				rockSalt.dripNextStageGameTime = -1L;
+			}
+
+			rockSalt.setChanged();
+			return;
+		}
+
+		if (stage >= 4) {
+			boolean changed = false;
+
+			if (rockSalt.rainExposureTicks != 0L) {
+				rockSalt.rainExposureTicks = 0L;
+				changed = true;
+			}
+
+			if (rockSalt.dripNextStageGameTime >= 0L) {
+				rockSalt.dripNextStageGameTime = -1L;
+				rockSalt.dripStepTicks = 0L;
+				changed = true;
+			}
+
+			if (changed) {
+				rockSalt.setChanged();
+			}
+
+			return;
+		}
+
 		if (stage == 0) {
 			if (rockSalt.stoneSinceGameTime < 0L) {
 				rockSalt.startStoneTimer(now);
@@ -43,6 +98,8 @@ public class RockSaltBlockEntity extends BlockEntity {
 				level.setBlock(pos, state.setValue(RockSaltBlock.STAGE, 4), 3);
 				rockSalt.stoneSinceGameTime = -1L;
 				rockSalt.rainExposureTicks = 0L;
+				rockSalt.dripNextStageGameTime = -1L;
+				rockSalt.dripStepTicks = 0L;
 				rockSalt.setChanged();
 			}
 
@@ -52,15 +109,6 @@ public class RockSaltBlockEntity extends BlockEntity {
 		if (rockSalt.stoneSinceGameTime != -1L) {
 			rockSalt.stoneSinceGameTime = -1L;
 			rockSalt.setChanged();
-		}
-
-		if (stage >= 4) {
-			if (rockSalt.rainExposureTicks != 0L) {
-				rockSalt.rainExposureTicks = 0L;
-				rockSalt.setChanged();
-			}
-
-			return;
 		}
 
 		if (level.precipitationAt(pos.above()) == Biome.Precipitation.NONE) {
@@ -78,12 +126,44 @@ public class RockSaltBlockEntity extends BlockEntity {
 		}
 	}
 
+	/**
+	 * Starts (or keeps) the dripstone restoration cycle. The first water drip starts a cycle of four stage steps; each
+	 * step waits a random interval between {@code dripRestoreMinTicks / 4} and {@code dripRestoreMaxTicks / 4} ticks.
+	 */
+	public void startDripRestore(long now, RandomSource random) {
+		if (this.dripNextStageGameTime >= 0L) {
+			return;
+		}
+
+		if (this.getBlockState().getValue(RockSaltBlock.STAGE) >= 4) {
+			return;
+		}
+
+		this.dripStepTicks = rollDripStepTicks(random);
+		this.dripNextStageGameTime = now + this.dripStepTicks;
+		this.setChanged();
+	}
+
+	private static int rollDripStepTicks(RandomSource random) {
+		int stepMin = Math.max(1, JustGoatThingsConfig.dripRestoreMinTicks() / 4);
+		int stepMax = Math.max(stepMin, JustGoatThingsConfig.dripRestoreMaxTicks() / 4);
+		return random.nextIntBetweenInclusive(stepMin, stepMax);
+	}
+
 	public long getRainExposureTicks() {
 		return this.rainExposureTicks;
 	}
 
 	public long getStoneSinceGameTime() {
 		return this.stoneSinceGameTime;
+	}
+
+	public long getDripNextStageGameTime() {
+		return this.dripNextStageGameTime;
+	}
+
+	public long getDripStepTicks() {
+		return this.dripStepTicks;
 	}
 
 	public @Nullable UUID getTamingSessionId() {
@@ -113,6 +193,8 @@ public class RockSaltBlockEntity extends BlockEntity {
 		super.saveAdditional(output);
 		output.putLong(RAIN_EXPOSURE_TAG, this.rainExposureTicks);
 		output.putLong(STONE_SINCE_TAG, this.stoneSinceGameTime);
+		output.putLong(DRIP_NEXT_STAGE_TAG, this.dripNextStageGameTime);
+		output.putLong(DRIP_STEP_TICKS_TAG, this.dripStepTicks);
 
 		if (this.tamingSession != null) {
 			output.putString(TAMING_SESSION_TAG, this.tamingSession.toString());
@@ -124,6 +206,8 @@ public class RockSaltBlockEntity extends BlockEntity {
 		super.loadAdditional(input);
 		this.rainExposureTicks = input.getLongOr(RAIN_EXPOSURE_TAG, 0L);
 		this.stoneSinceGameTime = input.getLongOr(STONE_SINCE_TAG, -1L);
+		this.dripNextStageGameTime = input.getLongOr(DRIP_NEXT_STAGE_TAG, -1L);
+		this.dripStepTicks = input.getLongOr(DRIP_STEP_TICKS_TAG, 0L);
 		this.tamingSession = input.getString(TAMING_SESSION_TAG)
 			.map(value -> {
 				try {

@@ -4,9 +4,12 @@ import com.justgoatthings.GoatHealing;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.climb.GoatClimbAccess;
 import com.justgoatthings.climb.GoatClimbData;
+import com.justgoatthings.curse.GoatCurse;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageAccess;
 import com.justgoatthings.forage.GoatForageData;
+import com.justgoatthings.fur.GoatShearing;
+import com.justgoatthings.fur.GoatShearingAccess;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.herd.GoatHerdAccess;
 import com.justgoatthings.herd.GoatHerdData;
@@ -22,6 +25,8 @@ import com.justgoatthings.taming.GoatTamingAccess;
 import com.justgoatthings.taming.GoatTamingData;
 import com.justgoatthings.taming.WildGoatLeash;
 import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -35,6 +40,7 @@ import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.spongepowered.asm.mixin.Final;
@@ -47,7 +53,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -55,6 +61,9 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_RIGHT_HORN;
+
+	@Unique
+	private static final EntityDataAccessor<Boolean> jgt$SHEARED = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
 
 	@Shadow
 	protected abstract void playEatingSound();
@@ -131,6 +140,16 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		return this.jgt$startleData;
 	}
 
+	@Override
+	public boolean jgt$isSheared() {
+		return ((Goat)(Object)this).getEntityData().get(jgt$SHEARED);
+	}
+
+	@Override
+	public void jgt$setSheared(boolean sheared) {
+		((Goat)(Object)this).getEntityData().set(jgt$SHEARED, sheared);
+	}
+
 	@Inject(method = "isFood", at = @At("HEAD"), cancellable = true)
 	private void jgt$removeWheatFood(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
 		cir.setReturnValue(false);
@@ -156,6 +175,21 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	private void jgt$mobInteract(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
 		Goat goat = (Goat)(Object)this;
 		ItemStack stack = player.getItemInHand(hand);
+
+		// Goat fur: shearing works on wild and tamed adult goats, exactly like sheep. Repeated attempts do nothing
+		// until the fur grows back.
+		if (stack.is(Items.SHEARS)) {
+			if (goat.level() instanceof ServerLevel serverLevel && GoatShearing.readyForShearing(goat)) {
+				GoatShearing.shear(serverLevel, goat, player, stack);
+				stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
+				goat.gameEvent(GameEvent.SHEAR, player);
+				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+			} else {
+				cir.setReturnValue(InteractionResult.CONSUME);
+			}
+
+			return;
+		}
 
 		// Stage 2: put a missing horn back with a goat horn. A goat with two horns is left alone.
 		if (stack.is(Items.GOAT_HORN) && GoatTaming.hornCount(goat) < 2) {
@@ -291,7 +325,13 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		GoatForage.tick(level, goat);
 		GoatClimb.tick(level, goat);
 		GoatPatience.tick(level, goat);
+		GoatCurse.tickGoat(level, goat);
 		GoatHerd.tick(level, goat);
+	}
+
+	@Inject(method = "defineSynchedData", at = @At("TAIL"))
+	private void jgt$defineSheared(SynchedEntityData.Builder builder, CallbackInfo ci) {
+		builder.define(jgt$SHEARED, false);
 	}
 
 	@Inject(method = "aiStep", at = @At("TAIL"))
@@ -306,11 +346,13 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
 	private void jgt$saveTaming(ValueOutput output, CallbackInfo ci) {
 		GoatTaming.save((Goat)(Object)this, output);
+		GoatShearing.save((Goat)(Object)this, output);
 	}
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void jgt$loadTaming(ValueInput input, CallbackInfo ci) {
 		GoatTaming.load((Goat)(Object)this, input);
+		GoatShearing.load((Goat)(Object)this, input);
 		GoatStartle.resetAfterLoad((Goat)(Object)this);
 		GoatClimb.resetAfterLoad((Goat)(Object)this);
 	}

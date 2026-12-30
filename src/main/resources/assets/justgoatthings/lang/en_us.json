@@ -6,6 +6,11 @@
   "block.justgoatthings.rock_salt": "Rock Salt",
   "block.justgoatthings.depleted_calcite": "Depleted Calcite",
   "block.justgoatthings.mountain_calcite": "Mountain Calcite",
+  "item.justgoatthings.goat_fur": "Goat Fur",
+  "item.justgoatthings.salt_on_a_stick": "Salt on a Stick",
+  "item.justgoatthings.cursed_goat_horn": "Horn of a Slain Goat",
+  "item.justgoatthings.cursed_goat_horn.tooltip": "Remember what you did.",
+  "effect.justgoatthings.mountain_outcast": "Mountain Outcast",
   "tag.item.c.dusts.salt": "Salt Dusts",
 
   "tooltip.justgoatthings.salt": "Salt: %s/%s",
@@ -332,5 +337,20 @@
   "text.autoconfig.justgoatthings.option.herdReformCooldownTicks.@Tooltip": "How long goats cannot form or join a herd after a disband. Minimum: 0.",
   "text.autoconfig.justgoatthings.option.herdDisbandDistance": "Herd disband distance",
   "text.autoconfig.justgoatthings.option.herdDisbandDistance.@Tooltip": "If a member is farther than this from its nearest herd neighbor, the herd disbands. Minimum: 0.5.",
-  "text.autoconfig.justgoatthings.option.herdDisbandDistance.@PrefixText": "Minimum: 0.5"
+  "text.autoconfig.justgoatthings.option.herdDisbandDistance.@PrefixText": "Minimum: 0.5",
+  "text.autoconfig.justgoatthings.option.furRegrowLickChance": "Fur regrowth chance per lick",
+  "text.autoconfig.justgoatthings.option.furRegrowLickChance.@Tooltip": "Chance for a sheared goat to regrow its fur after a successful lick of salt or mountain calcite. Range: 0.0 - 1.0.",
+  "text.autoconfig.justgoatthings.option.furRegrowLickChance.@PrefixText": "Range: 0.0 - 1.0",
+  "text.autoconfig.justgoatthings.option.curseCheckIntervalTicks": "Cursed horn check interval (ticks)",
+  "text.autoconfig.justgoatthings.option.curseCheckIntervalTicks.@Tooltip": "How often online players are checked for owning a cursed horn (inventory or loaded item on the ground) and the Mountain Outcast effect is refreshed. Minimum: 1.",
+  "text.autoconfig.justgoatthings.option.cursedRamChance": "Cursed horn ram chance",
+  "text.autoconfig.justgoatthings.option.cursedRamChance.@Tooltip": "Chance per patience check for a wild adult goat (except a herd mother) to charge a cursed player within the cursed ram radius. Range: 0.0 - 1.0.",
+  "text.autoconfig.justgoatthings.option.cursedRamChance.@PrefixText": "Range: 0.0 - 1.0",
+  "text.autoconfig.justgoatthings.option.cursedRamRadius": "Cursed horn ram radius",
+  "text.autoconfig.justgoatthings.option.cursedRamRadius.@Tooltip": "Radius in which wild adult goats (except herd mothers) may charge a cursed player. Minimum: 0.0.",
+  "text.autoconfig.justgoatthings.option.cursedRamRadius.@PrefixText": "Minimum: 0.0",
+  "text.autoconfig.justgoatthings.option.dripRestoreMinTicks": "Dripstone restore minimum (ticks)",
+  "text.autoconfig.justgoatthings.option.dripRestoreMinTicks.@Tooltip": "Minimum time for a full 0-to-4 rock salt restoration cycle when water drips from a stalactite. The cycle is split into four stage steps. Minimum: 1.",
+  "text.autoconfig.justgoatthings.option.dripRestoreMaxTicks": "Dripstone restore maximum (ticks)",
+  "text.autoconfig.justgoatthings.option.dripRestoreMaxTicks.@Tooltip": "Maximum time for a full 0-to-4 rock salt restoration cycle when water drips from a stalactite. Each step picks a random interval between minimum/4 and maximum/4. Minimum: 1."
 }
