@@ -22,8 +22,9 @@ public abstract class TargetingConditionsMixin {
 		LivingEntity target,
 		CallbackInfoReturnable<Boolean> cir
 	) {
-		if (targeter instanceof Goat goat && GoatTaming.isTamed(goat) && GoatTaming.hornCount(goat) < 2) {
-			// A tamed goat with zero or one horn never picks a ram target. Wild goats keep vanilla behavior.
+		if (targeter instanceof Goat goat && GoatTaming.isTamed(goat) && GoatTaming.hornCount(goat) < 1) {
+			// A tamed goat with no horns never picks a ram target. A one-horned tamed goat may ram players and mobs just
+			// like a wild one; wild goats keep vanilla behavior.
 			cir.setReturnValue(false);
 			return;
 		}

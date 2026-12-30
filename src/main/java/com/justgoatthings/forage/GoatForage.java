@@ -1158,7 +1158,7 @@ public final class GoatForage {
 				return false;
 			}
 
-			return GoatTaming.hornCount(goat) >= 2;
+			return GoatTaming.hornCount(goat) >= 1;
 		}
 
 		return true;
@@ -1176,7 +1176,7 @@ public final class GoatForage {
 	public static boolean canFight(Goat goat) {
 		return !goat.isBaby()
 			&& !GoatTaming.isTamingActive(goat)
-			&& (!GoatTaming.isTamed(goat) || GoatTaming.hornCount(goat) >= 2);
+			&& (!GoatTaming.isTamed(goat) || GoatTaming.hornCount(goat) >= 1);
 	}
 
 	public static boolean canStartFight(Goat goat, long now) {
