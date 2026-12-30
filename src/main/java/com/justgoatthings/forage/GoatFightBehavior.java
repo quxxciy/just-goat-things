@@ -120,8 +120,8 @@ public class GoatFightBehavior extends Behavior<Goat> {
 			if (candidate == null) {
 				this.startFailures++;
 
-				if (this.startFailures >= 3) {
-					GoatForage.abortFight(level, goat, timestamp, "no ram start position");
+				if (this.startFailures >= 3 && timestamp >= data.getNextFightRamTick()) {
+					this.startChargeWithoutRunUp(level, goat, rival, timestamp, "no ram start position");
 					return;
 				}
 
@@ -169,8 +169,8 @@ public class GoatFightBehavior extends Behavior<Goat> {
 			if (path == null || !path.canReach()) {
 				this.startFailures++;
 
-				if (this.startFailures >= 3) {
-					GoatForage.abortFight(level, goat, timestamp, "ram start unreachable");
+				if (this.startFailures >= 3 && timestamp >= data.getNextFightRamTick()) {
+					this.startChargeWithoutRunUp(level, goat, rival, timestamp, "ram start unreachable");
 					return;
 				}
 
@@ -178,6 +178,35 @@ public class GoatFightBehavior extends Behavior<Goat> {
 				this.reachedStartSince = 0L;
 			}
 		}
+	}
+
+	/**
+	 * The goat has no reachable 4-7 block run-up position. Charge directly from where it stands instead of dropping
+	 * the whole fight ("таранить без разбега").
+	 */
+	private void startChargeWithoutRunUp(
+		ServerLevel level,
+		Goat goat,
+		LivingEntity rival,
+		long timestamp,
+		String reason
+	) {
+		this.charging = true;
+		this.chargeStartTick = timestamp;
+		this.ramStartPos = null;
+		this.rivalBlockPos = null;
+		this.reachedStartSince = 0L;
+		this.nextPathCheckTick = 0L;
+		this.startFailures = 0;
+		Brain<?> brain = goat.getBrain();
+		brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(rival, false), RAM_SPEED, 0));
+		brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(rival, true));
+		level.broadcastEntityEvent(goat, (byte)58);
+		GoatForage.log("FIGHT charge goat=" + GoatTaming.goatDesc(goat)
+			+ " rival=" + targetDesc(rival)
+			+ " from=" + goat.blockPosition().toShortString()
+			+ " withoutRunUp=" + reason
+			+ " tick=" + timestamp);
 	}
 
 	private void finishCharge(ServerLevel level, Goat goat, GoatForageData data, long timestamp) {
