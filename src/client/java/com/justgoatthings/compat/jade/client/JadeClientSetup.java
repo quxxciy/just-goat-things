@@ -1,5 +1,6 @@
 package com.justgoatthings.compat.jade.client;
 
+import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.level.block.Block;
 import snownee.jade.api.IWailaClientRegistration;
 
@@ -12,5 +13,6 @@ public final class JadeClientSetup {
 
 	public static void register(IWailaClientRegistration registration) {
 		registration.registerBlockComponent(SaltVeinClientProvider.INSTANCE, Block.class);
+		registration.registerEntityComponent(GoatHornClientProvider.INSTANCE, Goat.class);
 	}
 }

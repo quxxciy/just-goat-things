@@ -10,6 +10,7 @@ import com.justgoatthings.crowd.GoatCrowdBrawl;
 import com.justgoatthings.curse.GoatOutcastHunt;
 import com.justgoatthings.fur.GoatShearing;
 import com.justgoatthings.herd.GoatHerd;
+import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.startle.GoatStartle;
@@ -1318,10 +1319,46 @@ public final class GoatForage {
 		return true;
 	}
 
+	private static String ramType(Goat goat) {
+		GoatForageData data = data(goat);
+
+		if (data.isPatienceStrike()) {
+			return "patience";
+		}
+
+		if (data.isSprintStrike()) {
+			return "sprint";
+		}
+
+		if (data.isLeashedStrike()) {
+			return "leashed";
+		}
+
+		if (data.isOffendedStrike()) {
+			return "offended";
+		}
+
+		return "fight";
+	}
+
 	/**
 	 * Approximate vanilla ram hit (damage, blocking, knockback, effects, sound) for a fight between goats.
 	 */
 	public static void performFightRam(ServerLevel level, Goat goat, LivingEntity target, long now) {
+		performFightRam(level, goat, target, now, null);
+	}
+
+	/**
+	 * @param ramTypeOverride optional name for the DULL log (for example {@code wild_leash}); when null the current
+	 *                        fight flags choose the name
+	 */
+	public static void performFightRam(
+		ServerLevel level,
+		Goat goat,
+		LivingEntity target,
+		long now,
+		@Nullable String ramTypeOverride
+	) {
 		if (target instanceof Player player
 			&& GoatTaming.isProtected(player)
 			&& !data(goat).isIgnorePlayerProtection()) {
@@ -1329,12 +1366,14 @@ public final class GoatForage {
 			return;
 		}
 
-		float damage = (float)goat.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		float baseDamage = (float)goat.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		float damage = GoatHorns.ramDamage(goat, baseDamage, false);
 		DamageSource hurtSource = level.damageSources().noAggroMobAttack(goat);
 		boolean hurt = target.hurtServer(level, hurtSource, damage);
 
 		if (hurt) {
 			EnchantmentHelper.doPostAttackEffects(level, target, hurtSource);
+			GoatHorns.onSuccessfulRam(goat, ramTypeOverride != null ? ramTypeOverride : ramType(goat), damage);
 		}
 
 		int speedLevel = goat.hasEffect(MobEffects.SPEED) ? goat.getEffect(MobEffects.SPEED).getAmplifier() + 1 : 0;

@@ -1,6 +1,7 @@
 package com.justgoatthings.compat.jade;
 
 import com.justgoatthings.JustGoatThings;
+import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.level.block.Block;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -18,6 +19,7 @@ public class JustGoatThingsJadePlugin implements IWailaPlugin {
 	@Override
 	public void register(IWailaCommonRegistration registration) {
 		registration.registerBlockDataProvider(SaltVeinServerDataProvider.INSTANCE, Block.class);
+		registration.registerEntityDataProvider(GoatHornServerDataProvider.INSTANCE, Goat.class);
 	}
 
 	@Override

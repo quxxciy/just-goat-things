@@ -1,5 +1,6 @@
 package com.justgoatthings.client;
 
+import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.riding.GoatInventoryMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -7,8 +8,11 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Inventory;
+
+import java.util.List;
 
 /**
  * Goat inventory screen. It reuses the vanilla horse-inventory background and the vanilla generic slot sprite,
@@ -17,6 +21,11 @@ import net.minecraft.world.entity.player.Inventory;
 public final class GoatInventoryScreen extends AbstractContainerScreen<GoatInventoryMenu> {
 	private static final Identifier BACKGROUND = Identifier.withDefaultNamespace("textures/gui/container/horse.png");
 	private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
+	private static final int HORN_BAR_X = 84;
+	private static final int HORN_BAR_WIDTH = 54;
+	private static final int HORN_BAR_HEIGHT = 6;
+	private static final int HORN_LEFT_BAR_Y = 18;
+	private static final int HORN_RIGHT_BAR_Y = 30;
 	private float xMouse;
 	private float yMouse;
 
@@ -47,6 +56,35 @@ public final class GoatInventoryScreen extends AbstractContainerScreen<GoatInven
 				this.yMouse,
 				goat
 			);
+			drawHornBars(graphics, goat, xo, yo);
+		}
+	}
+
+	private static void drawHornBars(GuiGraphicsExtractor graphics, Goat goat, int xo, int yo) {
+		drawHornBar(graphics, goat, true, xo + HORN_BAR_X, yo + HORN_LEFT_BAR_Y);
+		drawHornBar(graphics, goat, false, xo + HORN_BAR_X, yo + HORN_RIGHT_BAR_Y);
+	}
+
+	private static void drawHornBar(GuiGraphicsExtractor graphics, Goat goat, boolean left, int x, int y) {
+		if (!(left ? goat.hasLeftHorn() : goat.hasRightHorn())) {
+			return;
+		}
+
+		int sharpness = GoatHorns.sharpness(goat, left);
+		int max = GoatHorns.maxSharpness();
+		graphics.fill(x, y, x + HORN_BAR_WIDTH, y + HORN_BAR_HEIGHT, 0xFF000000);
+
+		if (max > 0) {
+			int filled = (int)Math.round((HORN_BAR_WIDTH - 2) * (double)sharpness / max);
+
+			if (filled > 0) {
+				int color = 0xFF000000 | Mth.hsvToRgb(
+					Math.max(0.0F, Math.min(1.0F, (float)sharpness / (float)max)) / 3.0F,
+					1.0F,
+					1.0F
+				);
+				graphics.fill(x + 1, y + 1, x + 1 + filled, y + HORN_BAR_HEIGHT, color);
+			}
 		}
 	}
 
@@ -55,5 +93,37 @@ public final class GoatInventoryScreen extends AbstractContainerScreen<GoatInven
 		this.xMouse = mouseX;
 		this.yMouse = mouseY;
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+
+		Goat goat = this.menu.getGoat();
+
+		if (goat == null) {
+			return;
+		}
+
+		int xo = this.leftPos;
+		int yo = this.topPos;
+
+		if (goat.hasLeftHorn() && isHornBarHovered(mouseX, mouseY, xo, yo, HORN_LEFT_BAR_Y)) {
+			graphics.setComponentTooltipForNextFrame(
+				this.font,
+				List.of(GoatHorns.sideTooltip(true, GoatHorns.sharpness(goat, true))),
+				mouseX,
+				mouseY
+			);
+		} else if (goat.hasRightHorn() && isHornBarHovered(mouseX, mouseY, xo, yo, HORN_RIGHT_BAR_Y)) {
+			graphics.setComponentTooltipForNextFrame(
+				this.font,
+				List.of(GoatHorns.sideTooltip(false, GoatHorns.sharpness(goat, false))),
+				mouseX,
+				mouseY
+			);
+		}
+	}
+
+	private static boolean isHornBarHovered(double mouseX, double mouseY, int xo, int yo, int barY) {
+		return mouseX >= xo + HORN_BAR_X
+			&& mouseX < xo + HORN_BAR_X + HORN_BAR_WIDTH
+			&& mouseY >= yo + barY
+			&& mouseY < yo + barY + HORN_BAR_HEIGHT;
 	}
 }

@@ -1,6 +1,7 @@
 package com.justgoatthings.registry;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.curse.CursedGoatHornItem;
 import com.justgoatthings.item.SaltOnAStickItem;
 import net.minecraft.core.Registry;
@@ -63,6 +64,19 @@ public final class ModItems {
 	public static final Item SALT_ON_A_STICK = register(
 		"salt_on_a_stick",
 		new SaltOnAStickItem(new Item.Properties().setId(itemKey("salt_on_a_stick")).durability(25))
+	);
+	public static final Item HORN_SHEARS = register(
+		"horn_shears",
+		new Item(new Item.Properties()
+			.setId(itemKey("horn_shears"))
+			.durability(JustGoatThingsConfig.hornShearsDurability()))
+	);
+	public static final Item GOAT_WHETSTONE = register(
+		"goat_whetstone",
+		new BlockItem(
+			ModBlocks.GOAT_WHETSTONE,
+			new Item.Properties().setId(itemKey("goat_whetstone")).useBlockDescriptionPrefix()
+		)
 	);
 	public static final Item GOAT_SADDLE = register(
 		"goat_saddle",

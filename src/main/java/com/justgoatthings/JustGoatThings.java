@@ -35,13 +35,15 @@ public class JustGoatThings implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		// Config is registered first so item properties that come from config (horn shears durability) see the file
+		// loaded during registry initialization.
+		JustGoatThingsConfig.register();
 		ModBlocks.register();
 		ModBlockEntities.register();
 		ModItems.register();
 		ModMenus.register();
 		ModEffects.register();
 		ModCreativeTab.register();
-		JustGoatThingsConfig.register();
 		BlockEvents.USE_ITEM_ON.register(SaltHarvest::useItemOn);
 		ModWorldgen.register();
 		ServerEntityEvents.ENTITY_LOAD.register(GoatHerd::onEntityLoad);

@@ -5,6 +5,7 @@ import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageData;
+import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
@@ -540,8 +541,9 @@ public final class GoatRiding {
 			return trySnapHorn(level, goat, ramDirection);
 		}
 
-		float damage = (float)(goat.getAttributeValue(Attributes.ATTACK_DAMAGE)
+		float baseDamage = (float)(goat.getAttributeValue(Attributes.ATTACK_DAMAGE)
 			* JustGoatThingsConfig.rideRamDamageMultiplier());
+		float damage = GoatHorns.ramDamage(goat, baseDamage, true);
 		// The goat is the physical attacker (direct entity), but the rider is the responsible entity. Mobs therefore
 		// retaliate against the player instead of the goat they were rammed by.
 		DamageSource ramSource = level.damageSources().source(DamageTypes.MOB_ATTACK, goat, rider);
@@ -549,6 +551,7 @@ public final class GoatRiding {
 
 		if (hurt) {
 			EnchantmentHelper.doPostAttackEffects(level, target, ramSource);
+			GoatHorns.onSuccessfulRam(goat, "ride", damage);
 		}
 
 		float blocked = target.applyItemBlocking(level, ramSource, damage);

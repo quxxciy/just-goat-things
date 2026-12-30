@@ -230,6 +230,25 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
+	public double hornDullChance = 0.9;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 100)
+	public int hornMaxSharpness = 12;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double hornFullSharpnessDamage = 8.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 1000)
+	public int hornShearsDurability = 12;
+
+	@ConfigEntry.Gui.Tooltip
+	public boolean hornSharpnessDamagesAllRams = true;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
 	public double followSpeed = 1.25;
 
 	@ConfigEntry.Gui.Tooltip
@@ -722,6 +741,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.climbMoodCheckIntervalTicks = Math.max(1, this.climbMoodCheckIntervalTicks);
 		this.climbMoodChance = Math.max(0.0, Math.min(1.0, this.climbMoodChance));
 		this.hornCallRadius = Math.max(1.0, this.hornCallRadius);
+		this.hornDullChance = Math.max(0.0, Math.min(1.0, this.hornDullChance));
+		this.hornMaxSharpness = Math.max(1, Math.min(100, this.hornMaxSharpness));
+		this.hornFullSharpnessDamage = Math.max(0.0, this.hornFullSharpnessDamage);
+		this.hornShearsDurability = Math.max(1, Math.min(1000, this.hornShearsDurability));
 		this.followSpeed = Math.max(0.1, this.followSpeed);
 		this.followTeleportDistance = Math.max(1.0, this.followTeleportDistance);
 		this.followTeleportAttempts = Math.max(1, this.followTeleportAttempts);
@@ -1039,6 +1062,26 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double hornCallRadius() {
 		return config().hornCallRadius;
+	}
+
+	public static double hornDullChance() {
+		return config().hornDullChance;
+	}
+
+	public static int hornMaxSharpness() {
+		return config().hornMaxSharpness;
+	}
+
+	public static double hornFullSharpnessDamage() {
+		return config().hornFullSharpnessDamage;
+	}
+
+	public static int hornShearsDurability() {
+		return config().hornShearsDurability;
+	}
+
+	public static boolean hornSharpnessDamagesAllRams() {
+		return config().hornSharpnessDamagesAllRams;
 	}
 
 	public static double followSpeed() {

@@ -193,7 +193,7 @@ public final class WildGoatLeash {
 			forageData.setIgnorePlayerProtection(true);
 			forageData.setPatienceStrike(false);
 			forageData.setSprintStrike(false);
-			GoatForage.performFightRam(level, goat, player, now);
+			GoatForage.performFightRam(level, goat, player, now, "wild_leash");
 			forageData.setIgnorePlayerProtection(previousIgnore);
 
 			// The startle roll happens only after the actual hit, never on the timeout path. A successful startle

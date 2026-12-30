@@ -30,6 +30,8 @@ public final class ModCreativeTab {
 				output.accept(ModItems.GOAT_FUR);
 				output.accept(ModItems.GOAT_SADDLE);
 				output.accept(ModItems.SALT_ON_A_STICK);
+				output.accept(ModItems.HORN_SHEARS);
+				output.accept(ModItems.GOAT_WHETSTONE);
 			})
 			.build()
 	);

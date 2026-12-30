@@ -1,6 +1,9 @@
 package com.justgoatthings.client;
 
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.horn.GoatHorns;
+import com.justgoatthings.registry.ModBlocks;
+import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.registry.ModMenus;
 import me.shedaniel.autoconfig.AutoConfigClient;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
@@ -9,8 +12,10 @@ import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Items;
 
 import java.util.Collections;
 
@@ -20,6 +25,23 @@ public class JustGoatThingsClient implements ClientModInitializer {
 		registerConfigGuiProviders();
 		MenuScreens.register(ModMenus.GOAT_INVENTORY, GoatInventoryScreen::new);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> GoatRideCamera.tick());
+		registerItemTooltips();
+	}
+
+	private static void registerItemTooltips() {
+		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			if (stack.is(Items.GOAT_HORN) && GoatHorns.hasSharpnessData(stack)) {
+				lines.add(GoatHorns.itemTooltip(stack));
+			}
+
+			if (stack.is(ModItems.HORN_SHEARS)) {
+				lines.add(Component.translatable("tooltip.justgoatthings.horn_shears"));
+			}
+
+			if (stack.is(ModBlocks.GOAT_WHETSTONE.asItem())) {
+				lines.add(Component.translatable("tooltip.justgoatthings.goat_whetstone"));
+			}
+		});
 	}
 
 	private static void registerConfigGuiProviders() {

@@ -16,6 +16,8 @@ import com.justgoatthings.fur.GoatShearingAccess;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.herd.GoatHerdAccess;
 import com.justgoatthings.herd.GoatHerdData;
+import com.justgoatthings.horn.GoatHornAccess;
+import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.patience.GoatPatienceAccess;
 import com.justgoatthings.patience.GoatPatienceData;
@@ -36,6 +38,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -46,6 +49,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -63,7 +67,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatOutcastHuntAccess, GoatRidingAccess, PlayerRideableJumping, HasCustomInventoryScreen {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatHornAccess, GoatOutcastHuntAccess, GoatRidingAccess, PlayerRideableJumping, HasCustomInventoryScreen {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -80,6 +84,12 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private static final EntityDataAccessor<Integer> jgt$RIDE_RAM_TICKS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
+
+	@Unique
+	private static final EntityDataAccessor<Integer> jgt$LEFT_HORN_SHARPNESS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
+
+	@Unique
+	private static final EntityDataAccessor<Integer> jgt$RIGHT_HORN_SHARPNESS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
 
 	@Shadow
 	protected abstract void playEatingSound();
@@ -210,6 +220,36 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		((Goat)(Object)this).getEntityData().set(jgt$SHEARED, sheared);
 	}
 
+	@Override
+	public void jgt$setLeftHorn(boolean present) {
+		((Goat)(Object)this).getEntityData().set(DATA_HAS_LEFT_HORN, present);
+	}
+
+	@Override
+	public void jgt$setRightHorn(boolean present) {
+		((Goat)(Object)this).getEntityData().set(DATA_HAS_RIGHT_HORN, present);
+	}
+
+	@Override
+	public int jgt$getLeftHornSharpness() {
+		return ((Goat)(Object)this).getEntityData().get(jgt$LEFT_HORN_SHARPNESS);
+	}
+
+	@Override
+	public void jgt$setLeftHornSharpness(int sharpness) {
+		((Goat)(Object)this).getEntityData().set(jgt$LEFT_HORN_SHARPNESS, sharpness);
+	}
+
+	@Override
+	public int jgt$getRightHornSharpness() {
+		return ((Goat)(Object)this).getEntityData().get(jgt$RIGHT_HORN_SHARPNESS);
+	}
+
+	@Override
+	public void jgt$setRightHornSharpness(int sharpness) {
+		((Goat)(Object)this).getEntityData().set(jgt$RIGHT_HORN_SHARPNESS, sharpness);
+	}
+
 	@Inject(method = "isFood", at = @At("HEAD"), cancellable = true)
 	private void jgt$removeWheatFood(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
 		cir.setReturnValue(false);
@@ -235,6 +275,18 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	private void jgt$mobInteract(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
 		Goat goat = (Goat)(Object)this;
 		ItemStack stack = player.getItemInHand(hand);
+
+		// Horn shears: cut a horn from the owner's tamed adult goat. Wild goats and other players' goats are denied
+		// and use the same ram-and-flee reaction as shearing/hitting a wild goat.
+		if (stack.is(ModItems.HORN_SHEARS)) {
+			if (goat.level() instanceof ServerLevel serverLevel) {
+				cir.setReturnValue(GoatHorns.useHornShears(serverLevel, goat, player, stack, hand));
+			} else {
+				cir.setReturnValue(InteractionResult.CONSUME);
+			}
+
+			return;
+		}
 
 		// Goat fur: shearing works on wild and tamed adult goats, exactly like sheep. Repeated attempts do nothing
 		// until the fur grows back.
@@ -289,26 +341,30 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 			if (!goat.level().isClientSide()) {
 				boolean left = goat.hasLeftHorn();
 				boolean right = goat.hasRightHorn();
+				boolean installedLeft;
 
 				if (!left && !right) {
-					if (goat.getRandom().nextBoolean()) {
-						left = true;
-					} else {
-						right = true;
-					}
+					installedLeft = goat.getRandom().nextBoolean();
+					left = installedLeft;
+					right = !installedLeft;
 				} else if (!left) {
+					installedLeft = true;
 					left = true;
 				} else {
+					installedLeft = false;
 					right = true;
 				}
 
+				int sharpness = GoatHorns.itemSharpness(stack);
 				goat.getEntityData().set(DATA_HAS_LEFT_HORN, left);
 				goat.getEntityData().set(DATA_HAS_RIGHT_HORN, right);
+				GoatHorns.setSharpness(goat, installedLeft, sharpness);
 				stack.consume(1, player);
 				goat.level().playSound(null, goat, SoundEvents.GOAT_HORN_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
 				GoatTaming.log("HORN install goat=" + GoatTaming.goatDesc(goat)
 					+ " player=" + GoatTaming.playerDesc(player)
 					+ " left=" + left + " right=" + right
+					+ " sharpness=" + sharpness
 					+ " remaining=" + stack.getCount());
 			}
 
@@ -394,6 +450,59 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		}
 	}
 
+	/**
+	 * Vanilla dropHorn() is reimplemented only to carry the sharpness and origin into the dropped horn item. The choice
+	 * of side, random item motion and the item itself still follow the vanilla method.
+	 */
+	@Inject(method = "dropHorn", at = @At("HEAD"), cancellable = true)
+	private void jgt$dropHorn(CallbackInfoReturnable<Boolean> cir) {
+		Goat goat = (Goat)(Object)this;
+
+		if (goat.isBaby()) {
+			cir.setReturnValue(false);
+			return;
+		}
+
+		boolean hasLeft = goat.hasLeftHorn();
+		boolean hasRight = goat.hasRightHorn();
+
+		if (!hasLeft && !hasRight) {
+			cir.setReturnValue(false);
+			return;
+		}
+
+		boolean dropLeft;
+		if (!hasLeft) {
+			dropLeft = false;
+		} else if (!hasRight) {
+			dropLeft = true;
+		} else {
+			dropLeft = goat.getRandom().nextBoolean();
+		}
+
+		int sharpness = GoatHorns.sharpness(goat, dropLeft);
+		GoatHorns.setHornPresent(goat, dropLeft, false);
+		GoatHorns.setSharpness(goat, dropLeft, 0);
+		ItemStack item = goat.createHorn();
+		GoatHorns.tagHornItem(item, dropLeft, sharpness, goat);
+		Vec3 bodyPosition = goat.position();
+		double deltaX = Mth.randomBetween(goat.getRandom(), -0.2F, 0.2F);
+		double deltaY = Mth.randomBetween(goat.getRandom(), 0.3F, 0.7F);
+		double deltaZ = Mth.randomBetween(goat.getRandom(), -0.2F, 0.2F);
+		ItemEntity itemEntity = new ItemEntity(
+			goat.level(),
+			bodyPosition.x(),
+			bodyPosition.y(),
+			bodyPosition.z(),
+			item,
+			deltaX,
+			deltaY,
+			deltaZ
+		);
+		goat.level().addFreshEntity(itemEntity);
+		cir.setReturnValue(true);
+	}
+
 	@Inject(method = "getBreedOffspring", at = @At("RETURN"))
 	private void jgt$inheritOwner(ServerLevel level, AgeableMob partner, CallbackInfoReturnable<Goat> cir) {
 		Goat child = cir.getReturnValue();
@@ -436,6 +545,8 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		builder.define(jgt$SHEARED, false);
 		builder.define(jgt$SADDLED, false);
 		builder.define(jgt$RIDE_RAM_TICKS, 0);
+		builder.define(jgt$LEFT_HORN_SHARPNESS, GoatHorns.maxSharpness());
+		builder.define(jgt$RIGHT_HORN_SHARPNESS, GoatHorns.maxSharpness());
 	}
 
 	@Override
@@ -506,6 +617,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	private void jgt$saveTaming(ValueOutput output, CallbackInfo ci) {
 		GoatTaming.save((Goat)(Object)this, output);
 		GoatShearing.save((Goat)(Object)this, output);
+		GoatHorns.save((Goat)(Object)this, output);
 		GoatRiding.save((Goat)(Object)this, output);
 	}
 
@@ -513,6 +625,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	private void jgt$loadTaming(ValueInput input, CallbackInfo ci) {
 		GoatTaming.load((Goat)(Object)this, input);
 		GoatShearing.load((Goat)(Object)this, input);
+		GoatHorns.load((Goat)(Object)this, input);
 		GoatRiding.load((Goat)(Object)this, input);
 		GoatStartle.resetAfterLoad((Goat)(Object)this);
 		GoatClimb.resetAfterLoad((Goat)(Object)this);

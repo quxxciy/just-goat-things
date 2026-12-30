@@ -2,6 +2,7 @@ package com.justgoatthings.registry;
 
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.block.DepletedCalciteBlock;
+import com.justgoatthings.block.GoatWhetstoneBlock;
 import com.justgoatthings.block.RockSaltBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -65,6 +66,23 @@ public final class ModBlocks {
 				.requiresCorrectToolForDrops()
 				.strength(1.5F, 6.0F)
 				.setId(ROCK_SALT_KEY)
+		)
+	);
+
+	public static final ResourceKey<Block> GOAT_WHETSTONE_KEY = ResourceKey.create(
+		Registries.BLOCK,
+		JustGoatThings.id("goat_whetstone")
+	);
+	public static final Block GOAT_WHETSTONE = Registry.register(
+		BuiltInRegistries.BLOCK,
+		GOAT_WHETSTONE_KEY,
+		new GoatWhetstoneBlock(
+			BlockBehaviour.Properties.of()
+				.mapColor(MapColor.STONE)
+				.instrument(NoteBlockInstrument.BASEDRUM)
+				.sound(SoundType.STONE)
+				.strength(2.0F)
+				.setId(GOAT_WHETSTONE_KEY)
 		)
 	);
 

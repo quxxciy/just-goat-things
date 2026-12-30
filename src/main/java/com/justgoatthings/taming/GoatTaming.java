@@ -485,9 +485,17 @@ public final class GoatTaming {
 	 * affected; a startle in progress is never overridden.
 	 */
 	public static void startHitReaction(ServerLevel level, Goat goat, Player player, long now) {
+		startHitReaction(level, goat, player, now, false);
+	}
+
+	/**
+	 * Same reaction as a direct hit. {@code allowTamed} is used by horn shears: shearing another player's tamed goat
+	 * is denied and must provoke the same ram, while ordinary direct hits still affect only wild goats.
+	 */
+	public static void startHitReaction(ServerLevel level, Goat goat, Player player, long now, boolean allowTamed) {
 		GoatTamingData data = data(goat);
 
-		if (data.isTamed()
+		if ((!allowTamed && data.isTamed())
 			|| goat.isBaby()
 			|| goat.isRemoved()
 			|| !goat.isAlive()

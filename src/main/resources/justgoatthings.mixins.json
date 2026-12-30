@@ -9,6 +9,7 @@
 		"InstrumentItemMixin",
 		"LightningBoltMixin",
 		"PointedDripstoneBlockMixin",
+		"RamTargetMixin",
 		"ServerExplosionMixin",
 		"SnowballMixin",
 		"TargetingConditionsMixin"

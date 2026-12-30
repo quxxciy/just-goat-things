@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:goat_horn"
+  },
+  "pattern": [
+    "G ",
+    " G"
+  ],
+  "result": {
+    "id": "justgoatthings:horn_shears"
+  }
+}
