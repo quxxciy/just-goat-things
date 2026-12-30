@@ -634,15 +634,19 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double rideChargeSpeedMultiplier = 1.25;
+	public double rideJumpMaxHeight = 10.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double rideRamSpeedMultiplier = 1.25;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
-	public int rideChargeDurationTicks = 10;
+	public int rideRamDurationTicks = 10;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
-	public int rideChargeCooldownTicks = 80;
+	public int rideRamCooldownTicks = 80;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
@@ -832,9 +836,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.cursedHuntSpeed = Math.max(0.1, Math.min(3.0, this.cursedHuntSpeed));
 		this.cursedHuntSearchIntervalTicks = Math.max(1, this.cursedHuntSearchIntervalTicks);
 		this.rideSpeedMultiplier = Math.max(0.1, Math.min(3.0, this.rideSpeedMultiplier));
-		this.rideChargeSpeedMultiplier = Math.max(0.1, Math.min(4.0, this.rideChargeSpeedMultiplier));
-		this.rideChargeDurationTicks = Math.max(1, this.rideChargeDurationTicks);
-		this.rideChargeCooldownTicks = Math.max(0, this.rideChargeCooldownTicks);
+		this.rideJumpMaxHeight = Math.max(1.0, Math.min(10.0, this.rideJumpMaxHeight));
+		this.rideRamSpeedMultiplier = Math.max(0.1, Math.min(4.0, this.rideRamSpeedMultiplier));
+		this.rideRamDurationTicks = Math.max(1, this.rideRamDurationTicks);
+		this.rideRamCooldownTicks = Math.max(0, this.rideRamCooldownTicks);
 		this.rideRamDamageMultiplier = Math.max(0.1, Math.min(10.0, this.rideRamDamageMultiplier));
 		this.rideRamKnockback = Math.max(0.0, this.rideRamKnockback);
 
@@ -1425,16 +1430,20 @@ public final class JustGoatThingsConfig implements ConfigData {
 		return config().rideSpeedMultiplier;
 	}
 
-	public static double rideChargeSpeedMultiplier() {
-		return config().rideChargeSpeedMultiplier;
+	public static double rideJumpMaxHeight() {
+		return config().rideJumpMaxHeight;
 	}
 
-	public static int rideChargeDurationTicks() {
-		return config().rideChargeDurationTicks;
+	public static double rideRamSpeedMultiplier() {
+		return config().rideRamSpeedMultiplier;
 	}
 
-	public static int rideChargeCooldownTicks() {
-		return config().rideChargeCooldownTicks;
+	public static int rideRamDurationTicks() {
+		return config().rideRamDurationTicks;
+	}
+
+	public static int rideRamCooldownTicks() {
+		return config().rideRamCooldownTicks;
 	}
 
 	public static double rideRamDamageMultiplier() {

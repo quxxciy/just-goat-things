@@ -10,13 +10,12 @@ import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -39,13 +38,16 @@ import java.util.UUID;
 /**
  * Riding a tamed adult goat with a mod saddle.
  *
- * <p>The saddle flag and charge countdown are synced and the player's vehicle movement is client-authoritative in
- * this Minecraft version. The actual charge, collision/ram, damage and knockback are computed on the server.</p>
+ * <p>Riding uses salt on a stick in either hand. Jumping uses the vanilla rideable-vehicle charge and runs on the
+ * client (vehicle movement is client-authoritative in this version); the max height is derived from the configured
+ * maximum. A ram is triggered by right-clicking with salt on a stick in the main hand, uses the main-hand item's
+ * vanilla {@code ItemCooldown}, and is resolved as a directional collision on the server.</p>
  */
 public final class GoatRiding {
 	/** Empty activity used while a rider is in control, so no vanilla goat brain behavior runs. */
 	public static final Activity ACTIVITY = new Activity("justgoatthings:riding");
 	private static final String SADDLED_TAG = "Saddled";
+	private static final float MIN_JUMP_POWER = 0.42F;
 
 	private GoatRiding() {
 	}
@@ -77,6 +79,10 @@ public final class GoatRiding {
 	public static boolean isHoldingControl(Player player) {
 		return player.getMainHandItem().is(ModItems.SALT_ON_A_STICK)
 			|| player.getOffhandItem().is(ModItems.SALT_ON_A_STICK);
+	}
+
+	public static boolean isHoldingControlInMainHand(Player player) {
+		return player.getMainHandItem().is(ModItems.SALT_ON_A_STICK);
 	}
 
 	public static boolean isOwner(Goat goat, Player player) {
@@ -172,17 +178,17 @@ public final class GoatRiding {
 	}
 
 	public static Vec3 getRiddenInput(Goat goat, Player controller, Vec3 selfInput) {
-		boolean charging = getChargeTicks(goat) > 0;
+		boolean ramming = getRamTicks(goat) > 0;
 
-		if (!isSaddled(goat) || (!isHoldingControl(controller) && !charging)) {
+		if (!isSaddled(goat) || (!isHoldingControl(controller) && !ramming)) {
 			return Vec3.ZERO;
 		}
 
 		float forward = controller.zza;
 
-		if (charging) {
-			// The charge keeps a short forward lunge even if W is not held. It also keeps going if the salt on a
-			// stick broke on the very use that started the charge.
+		if (ramming) {
+			// The ram keeps a short forward lunge even if W is not held. It also keeps going if the salt on a stick
+			// broke on the very use that started the ram.
 			forward = Math.max(forward, 1.0F);
 		}
 
@@ -192,8 +198,8 @@ public final class GoatRiding {
 	public static float getRiddenSpeed(Goat goat) {
 		double multiplier = JustGoatThingsConfig.rideSpeedMultiplier();
 
-		if (getChargeTicks(goat) > 0) {
-			multiplier *= JustGoatThingsConfig.rideChargeSpeedMultiplier();
+		if (getRamTicks(goat) > 0) {
+			multiplier *= JustGoatThingsConfig.rideRamSpeedMultiplier();
 		}
 
 		return (float)(goat.getAttributeValue(Attributes.MOVEMENT_SPEED) * multiplier);
@@ -207,104 +213,147 @@ public final class GoatRiding {
 	}
 
 	/**
-	 * Server-side tick for the charge cooldown, the jump-edge trigger and the directional collision ram. It runs
-	 * for ridden goats even though they are client-authoritative: {@code isEffectiveAi} is forced true for them so
-	 * {@code customServerAiStep} still reaches this method. Any leftover charge is cancelled when the rider leaves.
+	 * Vanilla rideable-vehicle callback. It runs on the client while releasing Space. The charge length is already
+	 * encoded in {@code amount}; the max jump height is the configured value (capped to 10 blocks by validation).
 	 */
-	public static void tick(ServerLevel level, Goat goat) {
-		GoatRidingData data = data(goat);
-		int cooldown = data.getChargeCooldownTicks();
-
-		if (cooldown > 0) {
-			data.setChargeCooldownTicks(cooldown - 1);
-		}
-
-		if (!isRidden(goat)) {
-			if (getChargeTicks(goat) != 0) {
-				setChargeTicks(goat, 0);
-			}
-
-			data.setChargeRammed(false);
-			data.setLastJumpHeld(false);
-			data.setLastChargePosition(null);
+	public static void onPlayerJump(Goat goat, int amount) {
+		if (!isSaddled(goat) || !isRidden(goat) || !goat.onGround()) {
 			return;
 		}
 
 		Player rider = getRider(goat);
-		boolean jumpHeld = rider instanceof ServerPlayer serverPlayer && serverPlayer.getLastClientInput().jump();
 
-		if (jumpHeld
-			&& !data.isLastJumpHeld()
-			&& data.getChargeCooldownTicks() == 0
-			&& getChargeTicks(goat) == 0) {
-			startCharge(level, goat);
-		}
-
-		data.setLastJumpHeld(jumpHeld);
-		int chargeTicks = getChargeTicks(goat);
-
-		if (chargeTicks <= 0) {
-			data.setChargeRammed(false);
-			data.setLastChargePosition(null);
+		if (rider == null || !isHoldingControl(rider)) {
 			return;
 		}
 
-		if (rider != null && !data.isChargeRammed() && tryRam(level, goat, rider)) {
-			data.setChargeRammed(true);
+		float scale = jumpScale(amount);
+		float normalized = Mth.clamp((scale - 0.4F) / 0.6F, 0.0F, 1.0F);
+		float maxPower = Math.max(MIN_JUMP_POWER, jumpPowerForHeight(JustGoatThingsConfig.rideJumpMaxHeight()));
+		float power = Mth.lerp(normalized, MIN_JUMP_POWER, maxPower);
+		Vec3 motion = goat.getDeltaMovement();
+		goat.setDeltaMovement(motion.x, Math.max(motion.y, power), motion.z);
+	}
+
+	private static float jumpScale(int amount) {
+		return amount >= 90 ? 1.0F : 0.4F + 0.4F * amount / 90.0F;
+	}
+
+	/**
+	 * Inverts the discrete air movement (gravity 0.08, vertical drag 0.98) so the configured maximum height is
+	 * respected regardless of the goat's jump-strength attribute or temporary jump boosts.
+	 */
+	private static float jumpPowerForHeight(double targetHeight) {
+		double low = 0.0;
+		double high = 4.0;
+
+		for (int iteration = 0; iteration < 32; iteration++) {
+			double mid = (low + high) / 2.0;
+
+			if (simulateJumpHeight(mid) < targetHeight) {
+				low = mid;
+			} else {
+				high = mid;
+			}
 		}
 
-		data.setLastChargePosition(goat.position());
+		return (float)((low + high) / 2.0);
+	}
 
-		if (getChargeTicks(goat) > 0) {
-			setChargeTicks(goat, getChargeTicks(goat) - 1);
+	private static double simulateJumpHeight(double power) {
+		double velocity = power;
+		double height = 0.0;
+		double maxHeight = 0.0;
+
+		for (int tick = 0; tick < 200; tick++) {
+			height += velocity;
+			maxHeight = Math.max(maxHeight, height);
+			velocity = (velocity - 0.08) * 0.98;
+
+			if (velocity <= 0.0 && height <= 0.0) {
+				break;
+			}
+		}
+
+		return maxHeight;
+	}
+
+	/**
+	 * Server-side tick for the active ram. It runs for ridden goats even though they are client-authoritative:
+	 * {@code isEffectiveAi} is forced true for them so {@code customServerAiStep} still reaches this method.
+	 */
+	public static void tick(ServerLevel level, Goat goat) {
+		GoatRidingData data = data(goat);
+
+		if (!isRidden(goat)) {
+			if (getRamTicks(goat) != 0) {
+				setRamTicks(goat, 0);
+			}
+
+			data.setRammed(false);
+			data.setLastRamPosition(null);
+			return;
+		}
+
+		int ramTicks = getRamTicks(goat);
+
+		if (ramTicks <= 0) {
+			data.setRammed(false);
+			data.setLastRamPosition(null);
+			return;
+		}
+
+		Player rider = getRider(goat);
+
+		if (rider != null && !data.isRammed() && tryRam(level, goat, rider)) {
+			data.setRammed(true);
+		}
+
+		data.setLastRamPosition(goat.position());
+
+		if (getRamTicks(goat) > 0) {
+			setRamTicks(goat, getRamTicks(goat) - 1);
 		}
 	}
 
-	public static boolean canCharge(Goat goat, @Nullable Player rider) {
+	public static boolean canRam(Goat goat, @Nullable Player rider) {
 		return rider != null
 			&& isSaddled(goat)
 			&& !goat.isBaby()
 			&& goat.onGround()
 			&& getRider(goat) == rider
-			&& isHoldingControl(rider)
+			&& isHoldingControlInMainHand(rider)
 			&& GoatTaming.isTamed(goat)
 			&& isOwner(goat, rider)
 			&& !rider.isSpectator();
 	}
 
-	public static void startCharge(ServerLevel level, Goat goat) {
+	/**
+	 * Starts a ram from a main-hand item use. The caller is the salt-on-a-stick item; the item cooldown is on that
+	 * stack, so the cooldown overlay is rendered by vanilla on the rod slot.
+	 */
+	public static boolean startRam(ServerLevel level, Goat goat, Player player, ItemStack stack) {
 		GoatRidingData data = data(goat);
-		Player rider = getRider(goat);
 
-		if (!canCharge(goat, rider)) {
-			return;
+		if (!canRam(goat, player)) {
+			return false;
 		}
 
-		if (data.getChargeCooldownTicks() > 0 || getChargeTicks(goat) > 0) {
-			return;
+		if (getRamTicks(goat) > 0 || player.getCooldowns().isOnCooldown(stack)) {
+			return false;
 		}
 
-		data.setChargeRammed(false);
-		data.setLastChargePosition(goat.position());
-		setChargeTicks(goat, JustGoatThingsConfig.rideChargeDurationTicks());
-		data.setChargeCooldownTicks(JustGoatThingsConfig.rideChargeCooldownTicks());
-		damageControlItem(rider);
-		level.playSound(null, goat, SoundEvents.GOAT_RAM_IMPACT, SoundSource.NEUTRAL, 0.6F, 0.8F);
-		log("CHARGE goat=" + GoatTaming.goatDesc(goat)
-			+ " player=" + GoatTaming.playerDesc(rider)
-			+ " duration=" + getChargeTicks(goat)
-			+ " cooldown=" + data.getChargeCooldownTicks());
-	}
-
-	private static void damageControlItem(Player player) {
-		InteractionHand hand = player.getMainHandItem().is(ModItems.SALT_ON_A_STICK)
-			? InteractionHand.MAIN_HAND
-			: InteractionHand.OFF_HAND;
-		ItemStack stack = player.getItemInHand(hand);
-
-		if (stack.is(ModItems.SALT_ON_A_STICK)) {
-			stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
-		}
+		data.setRammed(false);
+		data.setLastRamPosition(goat.position());
+		setRamTicks(goat, JustGoatThingsConfig.rideRamDurationTicks());
+		player.getCooldowns().addCooldown(stack, JustGoatThingsConfig.rideRamCooldownTicks());
+		stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+		level.playSound(null, goat, SoundEvents.GOAT_PREPARE_RAM, SoundSource.NEUTRAL, 0.7F, 0.9F);
+		log("RAM start goat=" + GoatTaming.goatDesc(goat)
+			+ " player=" + GoatTaming.playerDesc(player)
+			+ " duration=" + getRamTicks(goat)
+			+ " cooldown=" + JustGoatThingsConfig.rideRamCooldownTicks());
+		return true;
 	}
 
 	private static boolean tryRam(ServerLevel level, Goat goat, Player rider) {
@@ -315,7 +364,7 @@ public final class GoatRiding {
 		}
 
 		GoatRidingData data = data(goat);
-		Vec3 last = data.getLastChargePosition();
+		Vec3 last = data.getLastRamPosition();
 		Vec3 movement = last == null ? Vec3.ZERO : goat.position().subtract(last);
 		Vec3 movementDirection = movement.multiply(1.0, 0.0, 1.0);
 		Vec3 ramDirection = movementDirection.lengthSqr() > 1.0E-4
@@ -355,14 +404,14 @@ public final class GoatRiding {
 		Vec3 direction = goat.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
 
 		if (direction.lengthSqr() < 1.0E-4) {
-			direction = forward;
+			direction = ramDirection;
 		}
 
 		double knockback = 0.0;
 
 		if (direction.lengthSqr() > 1.0E-4) {
 			direction = direction.normalize();
-			// The server does not simulate client-authoritative vehicle travel, so use the configured charge speed as
+			// The server does not simulate client-authoritative vehicle travel, so use the configured ram speed as
 			// the speed factor instead of the possibly stale server-side getSpeed().
 			float speedFactor = Mth.clamp(getRiddenSpeed(goat) * 1.65F, 0.2F, 3.0F);
 			knockback = factor * speedFactor * JustGoatThingsConfig.rideRamKnockback();
@@ -377,7 +426,7 @@ public final class GoatRiding {
 			1.0F,
 			1.0F
 		);
-		log("RAM goat=" + GoatTaming.goatDesc(goat)
+		log("RAM hit goat=" + GoatTaming.goatDesc(goat)
 			+ " player=" + GoatTaming.playerDesc(rider)
 			+ " target=" + (target instanceof Goat other ? GoatTaming.goatDesc(other) : target.getName().getString())
 			+ " hurt=" + hurt
@@ -409,7 +458,7 @@ public final class GoatRiding {
 			level.playSound(null, goat, SoundEvents.GOAT_HORN_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		}
 
-		setChargeTicks(goat, 0);
+		setRamTicks(goat, 0);
 		log("HORN SNAP goat=" + GoatTaming.goatDesc(goat)
 			+ " block=" + facing.toShortString()
 			+ " dropped=" + dropped);
@@ -449,16 +498,12 @@ public final class GoatRiding {
 		return delta.normalize().dot(forward) >= 0.0;
 	}
 
-	public static int getChargeTicks(Goat goat) {
-		return ((GoatRidingAccess)(Object)goat).jgt$getRideChargeTicks();
+	public static int getRamTicks(Goat goat) {
+		return ((GoatRidingAccess)(Object)goat).jgt$getRideRamTicks();
 	}
 
-	public static void setChargeTicks(Goat goat, int ticks) {
-		((GoatRidingAccess)(Object)goat).jgt$setRideChargeTicks(Math.max(0, ticks));
-	}
-
-	public static int getChargeCooldownTicks(Goat goat) {
-		return data(goat).getChargeCooldownTicks();
+	public static void setRamTicks(Goat goat, int ticks) {
+		((GoatRidingAccess)(Object)goat).jgt$setRideRamTicks(Math.max(0, ticks));
 	}
 
 	public static void save(Goat goat, ValueOutput output) {
@@ -469,7 +514,7 @@ public final class GoatRiding {
 		boolean saddled = input.getBooleanOr(SADDLED_TAG, false) && GoatTaming.isTamed(goat) && !goat.isBaby();
 		setSaddled(goat, saddled);
 		data(goat).resetTransient();
-		setChargeTicks(goat, 0);
+		setRamTicks(goat, 0);
 	}
 
 	public static void dropSaddleOnDeath(Goat goat) {

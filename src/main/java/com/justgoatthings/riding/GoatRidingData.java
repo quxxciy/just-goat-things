@@ -4,52 +4,32 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Server-side riding bookkeeping. The saddle flag and charge countdown are synced through
+ * Server-side riding bookkeeping. The saddle flag and ram countdown are synced through
  * {@code SynchedEntityData} by {@link com.justgoatthings.mixin.GoatMixin} and are not saved in NBT.
- * The cooldown and the previous charge position are server-only transient state.
+ * The previous ram position is server-only transient state used for the swept collision check.
  */
 public final class GoatRidingData {
-	private boolean chargeRammed;
-	private int chargeCooldownTicks;
-	private boolean lastJumpHeld;
-	private @Nullable Vec3 lastChargePosition;
+	private boolean rammed;
+	private @Nullable Vec3 lastRamPosition;
 
-	public boolean isChargeRammed() {
-		return this.chargeRammed;
+	public boolean isRammed() {
+		return this.rammed;
 	}
 
-	public void setChargeRammed(boolean chargeRammed) {
-		this.chargeRammed = chargeRammed;
+	public void setRammed(boolean rammed) {
+		this.rammed = rammed;
 	}
 
-	public int getChargeCooldownTicks() {
-		return this.chargeCooldownTicks;
+	public @Nullable Vec3 getLastRamPosition() {
+		return this.lastRamPosition;
 	}
 
-	public void setChargeCooldownTicks(int chargeCooldownTicks) {
-		this.chargeCooldownTicks = Math.max(0, chargeCooldownTicks);
-	}
-
-	public boolean isLastJumpHeld() {
-		return this.lastJumpHeld;
-	}
-
-	public void setLastJumpHeld(boolean lastJumpHeld) {
-		this.lastJumpHeld = lastJumpHeld;
-	}
-
-	public @Nullable Vec3 getLastChargePosition() {
-		return this.lastChargePosition;
-	}
-
-	public void setLastChargePosition(@Nullable Vec3 lastChargePosition) {
-		this.lastChargePosition = lastChargePosition;
+	public void setLastRamPosition(@Nullable Vec3 lastRamPosition) {
+		this.lastRamPosition = lastRamPosition;
 	}
 
 	public void resetTransient() {
-		this.chargeRammed = false;
-		this.chargeCooldownTicks = 0;
-		this.lastJumpHeld = false;
-		this.lastChargePosition = null;
+		this.rammed = false;
+		this.lastRamPosition = null;
 	}
 }

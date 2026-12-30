@@ -7,7 +7,7 @@ public interface GoatRidingAccess {
 
 	void jgt$setSaddled(boolean saddled);
 
-	int jgt$getRideChargeTicks();
+	int jgt$getRideRamTicks();
 
-	void jgt$setRideChargeTicks(int chargeTicks);
+	void jgt$setRideRamTicks(int ramTicks);
 }

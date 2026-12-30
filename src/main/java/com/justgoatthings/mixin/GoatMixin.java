@@ -42,6 +42,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
@@ -61,7 +62,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatOutcastHuntAccess, GoatRidingAccess {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatOutcastHuntAccess, GoatRidingAccess, PlayerRideableJumping {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -77,7 +78,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	private static final EntityDataAccessor<Boolean> jgt$SADDLED = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
 
 	@Unique
-	private static final EntityDataAccessor<Integer> jgt$RIDE_CHARGE_TICKS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> jgt$RIDE_RAM_TICKS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
 
 	@Shadow
 	protected abstract void playEatingSound();
@@ -189,13 +190,13 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	}
 
 	@Override
-	public int jgt$getRideChargeTicks() {
-		return ((Goat)(Object)this).getEntityData().get(jgt$RIDE_CHARGE_TICKS);
+	public int jgt$getRideRamTicks() {
+		return ((Goat)(Object)this).getEntityData().get(jgt$RIDE_RAM_TICKS);
 	}
 
 	@Override
-	public void jgt$setRideChargeTicks(int chargeTicks) {
-		((Goat)(Object)this).getEntityData().set(jgt$RIDE_CHARGE_TICKS, chargeTicks);
+	public void jgt$setRideRamTicks(int ramTicks) {
+		((Goat)(Object)this).getEntityData().set(jgt$RIDE_RAM_TICKS, ramTicks);
 	}
 
 	@Override
@@ -422,7 +423,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	private void jgt$defineSheared(SynchedEntityData.Builder builder, CallbackInfo ci) {
 		builder.define(jgt$SHEARED, false);
 		builder.define(jgt$SADDLED, false);
-		builder.define(jgt$RIDE_CHARGE_TICKS, 0);
+		builder.define(jgt$RIDE_RAM_TICKS, 0);
 	}
 
 	public LivingEntity getControllingPassenger() {
@@ -449,6 +450,30 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	protected void tickRidden(Player controller, Vec3 riddenInput) {
 		GoatRiding.tickRidden((Goat)(Object)this, controller);
+	}
+
+	@Override
+	public void onPlayerJump(int jumpAmount) {
+		GoatRiding.onPlayerJump((Goat)(Object)this, jumpAmount);
+	}
+
+	@Override
+	public boolean canJump() {
+		Goat goat = (Goat)(Object)this;
+		Player rider = GoatRiding.getRider(goat);
+		return GoatRiding.isSaddled(goat)
+			&& rider != null
+			&& GoatRiding.isHoldingControl(rider);
+	}
+
+	@Override
+	public void handleStartJump(int jumpScale) {
+		Goat goat = (Goat)(Object)this;
+		GoatRiding.log("JUMP goat=" + GoatTaming.goatDesc(goat) + " scale=" + jumpScale);
+	}
+
+	@Override
+	public void handleStopJump() {
 	}
 
 	@Inject(method = "aiStep", at = @At("TAIL"))
