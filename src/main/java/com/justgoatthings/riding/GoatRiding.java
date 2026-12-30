@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
@@ -541,15 +542,16 @@ public final class GoatRiding {
 
 		float damage = (float)(goat.getAttributeValue(Attributes.ATTACK_DAMAGE)
 			* JustGoatThingsConfig.rideRamDamageMultiplier());
-		DamageSource hurtSource = level.damageSources().mobAttack(goat);
-		boolean hurt = target.hurtServer(level, hurtSource, damage);
+		// The goat is the physical attacker (direct entity), but the rider is the responsible entity. Mobs therefore
+		// retaliate against the player instead of the goat they were rammed by.
+		DamageSource ramSource = level.damageSources().source(DamageTypes.MOB_ATTACK, goat, rider);
+		boolean hurt = target.hurtServer(level, ramSource, damage);
 
 		if (hurt) {
-			EnchantmentHelper.doPostAttackEffects(level, target, hurtSource);
+			EnchantmentHelper.doPostAttackEffects(level, target, ramSource);
 		}
 
-		DamageSource knockbackSource = level.damageSources().mobAttack(goat);
-		float blocked = target.applyItemBlocking(level, knockbackSource, damage);
+		float blocked = target.applyItemBlocking(level, ramSource, damage);
 		float factor = blocked > 0.0F ? 0.5F : 1.0F;
 		Vec3 direction = goat.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
 
@@ -565,7 +567,7 @@ public final class GoatRiding {
 			// the speed factor instead of the possibly stale server-side getSpeed().
 			float speedFactor = Mth.clamp(getRiddenSpeed(goat) * 1.65F, 0.2F, 3.0F);
 			knockback = factor * speedFactor * JustGoatThingsConfig.rideRamKnockback();
-			target.knockback(knockback, direction.x, direction.z, knockbackSource, damage);
+			target.knockback(knockback, direction.x, direction.z, ramSource, damage);
 		}
 
 		level.playSound(
