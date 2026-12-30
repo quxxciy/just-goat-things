@@ -112,6 +112,11 @@ public abstract class GoatAiMixin {
 			0,
 			ImmutableList.of(new GoatOutcastHuntBehavior())
 		));
+		modified.add(ActivityData.create(
+			GoatRiding.ACTIVITY,
+			0,
+			ImmutableList.of()
+		));
 		cir.setReturnValue(modified);
 	}
 
@@ -125,8 +130,9 @@ public abstract class GoatAiMixin {
 		}
 
 		if (GoatRiding.isRidden(body)) {
-			// The rider owns movement. Keep the brain idle; the goat's own activities resume after dismounting.
-			body.getBrain().setActiveActivityToFirstValid(List.of(Activity.IDLE));
+			// The rider owns movement. An empty riding activity prevents all ordinary goat brain behaviors from
+			// running; the goat's own activities resume after dismounting.
+			body.getBrain().setActiveActivityToFirstValid(List.of(GoatRiding.ACTIVITY));
 			ci.cancel();
 			return;
 		}

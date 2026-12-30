@@ -630,23 +630,19 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double rideSpeedMultiplier = 1.25;
+	public double rideSpeedMultiplier = 0.8;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double rideChargeSpeedMultiplier = 1.75;
+	public double rideChargeSpeedMultiplier = 1.25;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
-	public int rideChargeDurationTicks = 20;
+	public int rideChargeDurationTicks = 10;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
-	public int rideChargeCooldownTicks = 40;
-
-	@ConfigEntry.Gui.Tooltip
-	@ConfigEntry.Gui.PrefixText
-	public double rideRamRadius = 2.5;
+	public int rideChargeCooldownTicks = 80;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
@@ -839,7 +835,6 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.rideChargeSpeedMultiplier = Math.max(0.1, Math.min(4.0, this.rideChargeSpeedMultiplier));
 		this.rideChargeDurationTicks = Math.max(1, this.rideChargeDurationTicks);
 		this.rideChargeCooldownTicks = Math.max(0, this.rideChargeCooldownTicks);
-		this.rideRamRadius = Math.max(0.5, this.rideRamRadius);
 		this.rideRamDamageMultiplier = Math.max(0.1, Math.min(10.0, this.rideRamDamageMultiplier));
 		this.rideRamKnockback = Math.max(0.0, this.rideRamKnockback);
 
@@ -1440,10 +1435,6 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int rideChargeCooldownTicks() {
 		return config().rideChargeCooldownTicks;
-	}
-
-	public static double rideRamRadius() {
-		return config().rideRamRadius;
 	}
 
 	public static double rideRamDamageMultiplier() {

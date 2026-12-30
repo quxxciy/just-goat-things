@@ -10,8 +10,4 @@ public interface GoatRidingAccess {
 	int jgt$getRideChargeTicks();
 
 	void jgt$setRideChargeTicks(int chargeTicks);
-
-	int jgt$getRideChargeCooldownTicks();
-
-	void jgt$setRideChargeCooldownTicks(int cooldownTicks);
 }

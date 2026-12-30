@@ -42,7 +42,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
@@ -62,7 +61,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatOutcastHuntAccess, GoatRidingAccess, PlayerRideableJumping {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatOutcastHuntAccess, GoatRidingAccess {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -79,12 +78,6 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private static final EntityDataAccessor<Integer> jgt$RIDE_CHARGE_TICKS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
-
-	@Unique
-	private static final EntityDataAccessor<Integer> jgt$RIDE_CHARGE_COOLDOWN_TICKS = SynchedEntityData.defineId(
-		Goat.class,
-		EntityDataSerializers.INT
-	);
 
 	@Shadow
 	protected abstract void playEatingSound();
@@ -203,16 +196,6 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	@Override
 	public void jgt$setRideChargeTicks(int chargeTicks) {
 		((Goat)(Object)this).getEntityData().set(jgt$RIDE_CHARGE_TICKS, chargeTicks);
-	}
-
-	@Override
-	public int jgt$getRideChargeCooldownTicks() {
-		return ((Goat)(Object)this).getEntityData().get(jgt$RIDE_CHARGE_COOLDOWN_TICKS);
-	}
-
-	@Override
-	public void jgt$setRideChargeCooldownTicks(int cooldownTicks) {
-		((Goat)(Object)this).getEntityData().set(jgt$RIDE_CHARGE_COOLDOWN_TICKS, cooldownTicks);
 	}
 
 	@Override
@@ -440,11 +423,20 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		builder.define(jgt$SHEARED, false);
 		builder.define(jgt$SADDLED, false);
 		builder.define(jgt$RIDE_CHARGE_TICKS, 0);
-		builder.define(jgt$RIDE_CHARGE_COOLDOWN_TICKS, 0);
 	}
 
 	public LivingEntity getControllingPassenger() {
 		return GoatRiding.getControllingPassenger((Goat)(Object)this);
+	}
+
+	/**
+	 * A player-controlled vehicle is client-authoritative in 26.3, so the server normally skips serverAiStep.
+	 * Riding still needs the server-side charge tick and jump-input check, so keep server AI effective for a ridden
+	 * goat. The riding activity is empty, hence no ordinary goat brain behavior runs.
+	 */
+	public boolean isEffectiveAi() {
+		Goat goat = (Goat)(Object)this;
+		return !goat.isNoAi() && (GoatRiding.isRidden(goat) || goat.isLocalInstanceAuthoritative());
 	}
 
 	protected Vec3 getRiddenInput(Player controller, Vec3 selfInput) {
@@ -457,34 +449,6 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	protected void tickRidden(Player controller, Vec3 riddenInput) {
 		GoatRiding.tickRidden((Goat)(Object)this, controller);
-	}
-
-	@Override
-	public void onPlayerJump(int jumpAmount) {
-		// The charge starts on the server when START_RIDING_JUMP arrives; this callback only keeps the vanilla
-		// rideable-jump interface happy on the client.
-	}
-
-	@Override
-	public boolean canJump() {
-		Goat goat = (Goat)(Object)this;
-		return GoatRiding.isSaddled(goat) && GoatRiding.isRidden(goat);
-	}
-
-	@Override
-	public void handleStartJump(int jumpScale) {
-		if (((Goat)(Object)this).level() instanceof ServerLevel level) {
-			GoatRiding.startCharge(level, (Goat)(Object)this, jumpScale);
-		}
-	}
-
-	@Override
-	public void handleStopJump() {
-	}
-
-	@Override
-	public int getJumpCooldown() {
-		return GoatRiding.getChargeCooldownTicks((Goat)(Object)this);
 	}
 
 	@Inject(method = "aiStep", at = @At("TAIL"))
