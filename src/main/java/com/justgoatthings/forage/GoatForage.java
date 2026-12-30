@@ -111,7 +111,7 @@ public final class GoatForage {
 			return;
 		}
 
-		if (GoatTaming.isTamingActive(goat) && !data.isOffendedStrike()) {
+		if (GoatTaming.isTamingActive(goat) && !data.isOffendedStrike() && !data.isPatienceStrike()) {
 			if (data.isFighting()) {
 				finishFight(level, goat, "taming started", now);
 			}
@@ -1056,7 +1056,9 @@ public final class GoatForage {
 			return false;
 		}
 
-		if (!allowFence && goat.getLeashHolder() instanceof LeashFenceKnotEntity) {
+		if (!allowFence
+			&& !data.isPatienceStrike()
+			&& goat.getLeashHolder() instanceof LeashFenceKnotEntity) {
 			return false;
 		}
 
@@ -1064,11 +1066,13 @@ public final class GoatForage {
 			return false;
 		}
 
-		if (GoatTaming.isTamingActive(goat) && !data.isOffendedStrike()) {
+		if (GoatTaming.isTamingActive(goat) && !data.isOffendedStrike() && !data.isPatienceStrike()) {
 			return false;
 		}
 
-		if (now < GoatTaming.data(goat).getOffendedUntil() && !data.isOffendedStrike()) {
+		if (now < GoatTaming.data(goat).getOffendedUntil()
+			&& !data.isOffendedStrike()
+			&& !data.isPatienceStrike()) {
 			return false;
 		}
 
@@ -1119,7 +1123,7 @@ public final class GoatForage {
 	public static boolean startPlayerStrike(ServerLevel level, Goat goat, Player player, long now, int durationTicks) {
 		GoatForageData data = data(goat);
 
-		if (!canStartFight(goat, data, now)) {
+		if (!canStartPatienceStrike(goat, data, now)) {
 			return false;
 		}
 
@@ -1131,6 +1135,10 @@ public final class GoatForage {
 			return false;
 		}
 
+		if (GoatClimb.isDriving(goat)) {
+			GoatClimb.cancel(level, goat, "patience strike");
+		}
+
 		data.clearForage();
 		data.startFight(player.getUUID(), now + durationTicks, now, 0);
 		data.setPatienceStrike(true);
@@ -1138,6 +1146,23 @@ public final class GoatForage {
 		log("PATIENCE strike start goat=" + GoatTaming.goatDesc(goat)
 			+ " player=" + GoatTaming.playerDesc(player));
 		return true;
+	}
+
+	/**
+	 * Patience is the wild-goat "you stayed too close" trigger: it intentionally ignores the taming, offended,
+	 * leash/fence and climbing state. A goat that is a passenger or in love still cannot start the fight until that
+	 * state ends, but the patience timer keeps running.
+	 */
+	private static boolean canStartPatienceStrike(Goat goat, GoatForageData data, long now) {
+		if (data.isFighting() || now < data.getFightCooldownUntil()) {
+			return false;
+		}
+
+		if (goat.isBaby() || !goat.isAlive() || goat.isRemoved() || goat.isPassenger()) {
+			return false;
+		}
+
+		return !goat.isInLove() && !goat.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET);
 	}
 
 	private static boolean startOffendedPlayerStrike(

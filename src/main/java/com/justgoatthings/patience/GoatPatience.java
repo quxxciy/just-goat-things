@@ -6,7 +6,6 @@ import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatTaming;
-import com.justgoatthings.taming.GoatTamingData;
 import com.justgoatthings.taming.WildGoatLeash;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,46 +59,9 @@ public final class GoatPatience {
 			return;
 		}
 
-		GoatTamingData taming = GoatTaming.data(goat);
-		int tamingState = taming.getTamingState();
-
-		if (tamingState == GoatTamingData.STATE_INTERESTED || tamingState == GoatTamingData.STATE_LICKING) {
-			UUID tracked = data.getTrackedPlayer();
-
-			if (tracked != null && tracked.equals(taming.getTamingPlayer())) {
-				// The goat is busy with the taming ritual: freeze the counter instead of resetting it.
-				return;
-			}
-
-			reset(level, goat, data, "taming another player");
-			return;
-		}
-
-		if (tamingState == GoatTamingData.STATE_OFFENDED) {
-			reset(level, goat, data, "taming failed");
-			return;
-		}
-
-		if (goat.isPassenger() || goat.getLeashHolder() != null) {
-			reset(level, goat, data, "leashed");
-			return;
-		}
-
-		if (GoatForage.isFighting(goat)) {
-			reset(level, goat, data, "fight");
-			return;
-		}
-
-		if (goat.isInLove() || goat.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET)) {
-			reset(level, goat, data, "breeding");
-			return;
-		}
-
-		// A target can disappear after a visit or a self-buried jump. Those are normal parts of the forage cycle,
-		// so the timer freezes instead of resetting. This is what makes the deadline reachable in play.
-		boolean busy = GoatForage.hasForageTarget(goat)
-			|| (GoatForage.isSeeking(goat, now) && !GoatForage.isSelfBuriedJumpActive(goat, now));
-
+		// Patience is intentionally independent of the goat's current activity/state: wild adult goats accumulate
+		// it in forage, idle, taming, offended, leashed, fight and breeding states alike. Only tamed goats and
+		// babies are excluded (checked above); shift+salt still freezes the counter below.
 		double radius = GoatHerd.isMother(goat)
 			? JustGoatThingsConfig.herdMotherPatienceTriggerRadius()
 			: JustGoatThingsConfig.patienceTriggerRadius();
@@ -143,7 +105,7 @@ public final class GoatPatience {
 				data.setDeadlineTicks(rollDeadline(level, goat));
 			}
 
-			if (busy && !GoatTaming.isProtected(tracked)) {
+			if (!GoatTaming.isProtected(tracked)) {
 				int previous = data.getPatienceTicks();
 				int step = JustGoatThingsConfig.patienceCheckIntervalTicks();
 
