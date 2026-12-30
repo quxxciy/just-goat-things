@@ -347,13 +347,27 @@ public final class GoatRiding {
 		data.setLastRamPosition(goat.position());
 		setRamTicks(goat, JustGoatThingsConfig.rideRamDurationTicks());
 		player.getCooldowns().addCooldown(stack, JustGoatThingsConfig.rideRamCooldownTicks());
-		stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+		damageRamItem(level, player, stack);
 		level.playSound(null, goat, SoundEvents.GOAT_PREPARE_RAM, SoundSource.NEUTRAL, 0.7F, 0.9F);
 		log("RAM start goat=" + GoatTaming.goatDesc(goat)
 			+ " player=" + GoatTaming.playerDesc(player)
 			+ " duration=" + getRamTicks(goat)
 			+ " cooldown=" + JustGoatThingsConfig.rideRamCooldownTicks());
 		return true;
+	}
+
+	private static void damageRamItem(ServerLevel level, Player player, ItemStack stack) {
+		if (player.hasInfiniteMaterials()) {
+			// Creative normally does not damage items, but a ram must always consume one point of the rod.
+			stack.hurtAndBreak(
+				1,
+				level,
+				null,
+				broken -> player.onEquippedItemBroken(broken, EquipmentSlot.MAINHAND)
+			);
+		} else {
+			stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+		}
 	}
 
 	private static boolean tryRam(ServerLevel level, Goat goat, Player rider) {
