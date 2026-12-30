@@ -27,6 +27,7 @@ public final class GoatForageData {
 	private boolean sprintStrike;
 	private boolean leashedStrike;
 	private boolean offendedStrike;
+	private boolean brawlFight;
 	private boolean ignorePlayerProtection;
 	private long fightUntil;
 	private long nextFightRamTick;
@@ -116,6 +117,7 @@ public final class GoatForageData {
 		this.sprintStrike = false;
 		this.leashedStrike = false;
 		this.offendedStrike = false;
+		this.brawlFight = false;
 		this.ignorePlayerProtection = false;
 		this.fightUntil = until;
 		this.nextFightRamTick = nextRamTick;
@@ -128,6 +130,7 @@ public final class GoatForageData {
 		this.sprintStrike = false;
 		this.leashedStrike = false;
 		this.offendedStrike = false;
+		this.brawlFight = false;
 		this.ignorePlayerProtection = false;
 		this.fightUntil = 0L;
 		this.nextFightRamTick = 0L;
@@ -164,6 +167,14 @@ public final class GoatForageData {
 
 	public void setOffendedStrike(boolean offendedStrike) {
 		this.offendedStrike = offendedStrike;
+	}
+
+	public boolean isBrawlFight() {
+		return this.brawlFight;
+	}
+
+	public void setBrawlFight(boolean brawlFight) {
+		this.brawlFight = brawlFight;
 	}
 
 	public boolean isIgnorePlayerProtection() {

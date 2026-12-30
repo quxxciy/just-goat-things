@@ -161,6 +161,34 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public double startleExplosionRadius = 32.0;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int crowdCheckIntervalTicks = 5;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int crowdContactTicks = 100;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int crowdContactGraceTicks = 20;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 2, max = 16)
+	public int crowdBrawlMinGoats = 2;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int crowdBrawlCooldownTicks = 1200;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double crowdBlockClaimRadius = 16.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int crowdBlockClaimTicks = 1200;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
 	public int offendedDurationTicks = 100;
 
@@ -593,6 +621,13 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.startleDurationTicks = Math.max(1, this.startleDurationTicks);
 		this.startleLightningRadius = Math.max(1.0, this.startleLightningRadius);
 		this.startleExplosionRadius = Math.max(0.0, this.startleExplosionRadius);
+		this.crowdCheckIntervalTicks = Math.max(1, this.crowdCheckIntervalTicks);
+		this.crowdContactTicks = Math.max(1, this.crowdContactTicks);
+		this.crowdContactGraceTicks = Math.max(0, this.crowdContactGraceTicks);
+		this.crowdBrawlMinGoats = Math.max(2, Math.min(16, this.crowdBrawlMinGoats));
+		this.crowdBrawlCooldownTicks = Math.max(0, this.crowdBrawlCooldownTicks);
+		this.crowdBlockClaimRadius = Math.max(1.0, this.crowdBlockClaimRadius);
+		this.crowdBlockClaimTicks = Math.max(0, this.crowdBlockClaimTicks);
 		this.offendedDurationTicks = Math.max(0, this.offendedDurationTicks);
 		this.offendedButtRadius = Math.max(0.0, this.offendedButtRadius);
 		this.lickIntervalTicks = Math.max(1, this.lickIntervalTicks);
@@ -822,6 +857,34 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double startleExplosionRadius() {
 		return config().startleExplosionRadius;
+	}
+
+	public static int crowdCheckIntervalTicks() {
+		return config().crowdCheckIntervalTicks;
+	}
+
+	public static int crowdContactTicks() {
+		return config().crowdContactTicks;
+	}
+
+	public static int crowdContactGraceTicks() {
+		return config().crowdContactGraceTicks;
+	}
+
+	public static int crowdBrawlMinGoats() {
+		return config().crowdBrawlMinGoats;
+	}
+
+	public static int crowdBrawlCooldownTicks() {
+		return config().crowdBrawlCooldownTicks;
+	}
+
+	public static double crowdBlockClaimRadius() {
+		return config().crowdBlockClaimRadius;
+	}
+
+	public static int crowdBlockClaimTicks() {
+		return config().crowdBlockClaimTicks;
 	}
 
 	public static int offendedDurationTicks() {

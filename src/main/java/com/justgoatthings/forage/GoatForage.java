@@ -6,6 +6,7 @@ import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.crowd.GoatCrowdBrawl;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.registry.ModBlocks;
@@ -250,6 +251,10 @@ public final class GoatForage {
 
 	public static boolean isValidTarget(ServerLevel level, Goat goat, GoatForageData data, BlockPos pos, long now) {
 		if (!level.isLoaded(pos)) {
+			return false;
+		}
+
+		if (GoatCrowdBrawl.isClaimedByOther(level, pos, goat, now)) {
 			return false;
 		}
 
@@ -775,6 +780,66 @@ public final class GoatForage {
 			+ " cooldown=" + cooldownTicks);
 	}
 
+	/**
+	 * Starts one side of a crowd brawl. Unlike a normal fight this does not set the rival's fight state, so every goat
+	 * in the cluster can fight a different neighbor at the same time (a non-mutual, directed brawl).
+	 */
+	public static boolean startCrowdBrawlFight(
+		ServerLevel level,
+		Goat goat,
+		Goat rival,
+		long now,
+		int cooldownTicks
+	) {
+		GoatForageData data = data(goat);
+
+		if (rival == goat || !canStartFight(goat, data, now)) {
+			return false;
+		}
+
+		data.clearForage();
+		data.startFight(
+			rival.getUUID(),
+			now + JustGoatThingsConfig.fightDurationTicks(),
+			now,
+			cooldownTicks
+		);
+		data.setBrawlFight(true);
+		clearFightBrain(level, goat);
+		log("FIGHT start goat=" + GoatTaming.goatDesc(goat)
+			+ " rival=" + GoatTaming.goatDesc(rival)
+			+ " reason=\"crowd brawl\""
+			+ " duration=" + JustGoatThingsConfig.fightDurationTicks()
+			+ " cooldown=" + cooldownTicks);
+		return true;
+	}
+
+	/**
+	 * Gives a crowd-brawl winner its block as the current forage target. The claim check in
+	 * {@link #isValidTarget} prevents other goats from taking the same block while the claim is active.
+	 */
+	public static boolean claimCrowdBlock(ServerLevel level, Goat goat, BlockPos pos, long now) {
+		GoatForageData data = data(goat);
+
+		if (!canForage(goat, data, now) || !isValidTarget(level, goat, data, pos, now)) {
+			return false;
+		}
+
+		int lickLimit = level.getBlockState(pos).is(ModBlocks.ROCK_SALT)
+			? Mth.nextInt(
+				level.getRandom(),
+				JustGoatThingsConfig.forageSaltLicksMin(),
+				JustGoatThingsConfig.forageSaltLicksMax()
+			)
+			: JustGoatThingsConfig.forageLicksPerVisit();
+		data.clearForage();
+		data.startForage(pos, lickLimit);
+		log("CROWD claim goat=" + GoatTaming.goatDesc(goat)
+			+ " block=" + pos.toShortString()
+			+ " tick=" + now);
+		return true;
+	}
+
 	private static void tickFight(ServerLevel level, Goat goat, GoatForageData data, long now) {
 		UUID rivalId = data.getFightRival();
 
@@ -792,7 +857,7 @@ public final class GoatForage {
 		if (rival instanceof Goat other) {
 			GoatForageData otherData = data(other);
 
-			if (!goat.getUUID().equals(otherData.getFightRival())) {
+			if (!data.isBrawlFight() && !goat.getUUID().equals(otherData.getFightRival())) {
 				finishFight(level, goat, "rival state mismatch", now);
 				return;
 			}
@@ -846,11 +911,12 @@ public final class GoatForage {
 		}
 
 		int cooldownTicks = data.getFightCooldownTicks();
+		boolean brawl = data.isBrawlFight();
 		data.clearFight();
 		data.setFightCooldownUntil(Math.max(data.getFightCooldownUntil(), now + cooldownTicks));
 		clearFightBrain(level, goat);
 
-		if (level.getEntity(rivalId) instanceof Goat rival) {
+		if (!brawl && level.getEntity(rivalId) instanceof Goat rival) {
 			GoatForageData otherData = data(rival);
 
 			if (goat.getUUID().equals(otherData.getFightRival())) {
