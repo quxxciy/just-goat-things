@@ -3,6 +3,8 @@ package com.justgoatthings.mixin;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.climb.GoatClimbBehavior;
 import com.justgoatthings.climb.GoatClimbData;
+import com.justgoatthings.curse.GoatOutcastHunt;
+import com.justgoatthings.curse.GoatOutcastHuntBehavior;
 import com.justgoatthings.forage.GoatFightBehavior;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageBehavior;
@@ -104,6 +106,11 @@ public abstract class GoatAiMixin {
 			0,
 			ImmutableList.of()
 		));
+		modified.add(ActivityData.create(
+			GoatOutcastHunt.HUNT_ACTIVITY,
+			0,
+			ImmutableList.of(new GoatOutcastHuntBehavior())
+		));
 		cir.setReturnValue(modified);
 	}
 
@@ -126,6 +133,17 @@ public abstract class GoatAiMixin {
 		if (WildGoatLeash.isActive(body)) {
 			// The scripted launch/air ram owns the goat; normal forage, herd and climb activities wait.
 			body.getBrain().setActiveActivityToFirstValid(List.of(WildGoatLeash.ACTIVITY));
+			ci.cancel();
+			return;
+		}
+
+		if (GoatOutcastHunt.isHunting(body)
+			&& !body.isBaby()
+			&& !GoatTaming.isTamed(body)
+			&& !GoatHerd.isMother(body)) {
+			// The outcast hunt drops ordinary activities, but fights (including goat-vs-goat fights, which are checked
+			// above) keep their priority. The hunt data clears itself if the target leaves the biome.
+			body.getBrain().setActiveActivityToFirstValid(List.of(GoatOutcastHunt.HUNT_ACTIVITY));
 			ci.cancel();
 			return;
 		}

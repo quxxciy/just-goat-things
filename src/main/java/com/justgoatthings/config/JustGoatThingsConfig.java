@@ -616,6 +616,18 @@ public final class JustGoatThingsConfig implements ConfigData {
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int dripRestoreMaxTicks = 10800;
 
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double cursedHuntRadius = 32.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double cursedHuntSpeed = 1.5;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int cursedHuntSearchIntervalTicks = 20;
+
 	@Override
 	public void validatePostLoad() {
 		// AutoConfig's BoundedDiscrete annotation only configures the GUI in Cloth Config 26.3;
@@ -792,6 +804,9 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.cursedRamRadius = Math.max(0.0, this.cursedRamRadius);
 		this.dripRestoreMinTicks = Math.max(1, this.dripRestoreMinTicks);
 		this.dripRestoreMaxTicks = Math.max(1, this.dripRestoreMaxTicks);
+		this.cursedHuntRadius = Math.max(0.0, this.cursedHuntRadius);
+		this.cursedHuntSpeed = Math.max(0.1, Math.min(3.0, this.cursedHuntSpeed));
+		this.cursedHuntSearchIntervalTicks = Math.max(1, this.cursedHuntSearchIntervalTicks);
 
 		if (this.dripRestoreMinTicks > this.dripRestoreMaxTicks) {
 			int swap = this.dripRestoreMinTicks;
@@ -1362,5 +1377,17 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int dripRestoreMaxTicks() {
 		return config().dripRestoreMaxTicks;
+	}
+
+	public static double cursedHuntRadius() {
+		return config().cursedHuntRadius;
+	}
+
+	public static double cursedHuntSpeed() {
+		return config().cursedHuntSpeed;
+	}
+
+	public static int cursedHuntSearchIntervalTicks() {
+		return config().cursedHuntSearchIntervalTicks;
 	}
 }

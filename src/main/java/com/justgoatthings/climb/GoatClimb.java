@@ -7,6 +7,7 @@ import com.justgoatthings.climb.GoatClimbData.RoutePurpose;
 import com.justgoatthings.climb.GoatClimbData.Step;
 import com.justgoatthings.climb.GoatClimbData.StepType;
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.curse.GoatOutcastHunt;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageData;
 import com.justgoatthings.startle.GoatStartle;
@@ -594,6 +595,14 @@ public final class GoatClimb {
 	public static void tick(ServerLevel level, Goat goat) {
 		GoatClimbData data = data(goat);
 		long now = level.getGameTime();
+
+		if (GoatOutcastHunt.isHunting(goat)) {
+			if (data.hasRoute()) {
+				cancel(level, goat, "outcast hunt");
+			}
+
+			return;
+		}
 
 		if (GoatStartle.isActive(goat)) {
 			if (data.hasRoute()) {

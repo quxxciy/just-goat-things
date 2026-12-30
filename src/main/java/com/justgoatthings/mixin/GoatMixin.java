@@ -5,6 +5,9 @@ import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.climb.GoatClimbAccess;
 import com.justgoatthings.climb.GoatClimbData;
 import com.justgoatthings.curse.GoatCurse;
+import com.justgoatthings.curse.GoatOutcastHunt;
+import com.justgoatthings.curse.GoatOutcastHuntAccess;
+import com.justgoatthings.curse.GoatOutcastHuntData;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageAccess;
 import com.justgoatthings.forage.GoatForageData;
@@ -53,7 +56,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatOutcastHuntAccess {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -85,6 +88,9 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private GoatStartleData jgt$startleData;
+
+	@Unique
+	private GoatOutcastHuntData jgt$outcastHuntData;
 
 	@Override
 	public GoatTamingData jgt$getTamingData() {
@@ -138,6 +144,15 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		}
 
 		return this.jgt$startleData;
+	}
+
+	@Override
+	public GoatOutcastHuntData jgt$getOutcastHuntData() {
+		if (this.jgt$outcastHuntData == null) {
+			this.jgt$outcastHuntData = new GoatOutcastHuntData();
+		}
+
+		return this.jgt$outcastHuntData;
 	}
 
 	@Override
@@ -326,6 +341,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		GoatClimb.tick(level, goat);
 		GoatPatience.tick(level, goat);
 		GoatCurse.tickGoat(level, goat);
+		GoatOutcastHunt.tick(level, goat);
 		GoatHerd.tick(level, goat);
 	}
 

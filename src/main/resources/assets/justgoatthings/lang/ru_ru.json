@@ -352,5 +352,13 @@
   "text.autoconfig.justgoatthings.option.dripRestoreMinTicks": "Восстановление от капельника: минимум (тиков)",
   "text.autoconfig.justgoatthings.option.dripRestoreMinTicks.@Tooltip": "Минимальное время полного цикла восстановления каменной соли со стадии 0 до 4, если на неё капает вода со сталактита. Цикл делится на четыре ступени. Минимум: 1.",
   "text.autoconfig.justgoatthings.option.dripRestoreMaxTicks": "Восстановление от капельника: максимум (тиков)",
-  "text.autoconfig.justgoatthings.option.dripRestoreMaxTicks.@Tooltip": "Максимальное время полного цикла восстановления каменной соли со стадии 0 до 4, если на неё капает вода со сталактита. Каждая ступень выбирает случайный интервал от минимума/4 до максимума/4. Минимум: 1."
+  "text.autoconfig.justgoatthings.option.dripRestoreMaxTicks.@Tooltip": "Максимальное время полного цикла восстановления каменной соли со стадии 0 до 4, если на неё капает вода со сталактита. Каждая ступень выбирает случайный интервал от минимума/4 до максимума/4. Минимум: 1.",
+  "text.autoconfig.justgoatthings.option.cursedHuntRadius": "Радиус охоты на изгоя",
+  "text.autoconfig.justgoatthings.option.cursedHuntRadius.@Tooltip": "Радиус, в котором дикая взрослая коза замечает проклятого игрока в своём биоме и начинает охоту. Минимум: 0.0.",
+  "text.autoconfig.justgoatthings.option.cursedHuntRadius.@PrefixText": "Минимум: 0.0",
+  "text.autoconfig.justgoatthings.option.cursedHuntSpeed": "Скорость охоты на изгоя",
+  "text.autoconfig.justgoatthings.option.cursedHuntSpeed.@Tooltip": "Множитель скорости движения во время охоты на проклятого игрока. Диапазон: 0.1 - 3.0.",
+  "text.autoconfig.justgoatthings.option.cursedHuntSpeed.@PrefixText": "Диапазон: 0.1 - 3.0",
+  "text.autoconfig.justgoatthings.option.cursedHuntSearchIntervalTicks": "Интервал поиска изгоя (тиков)",
+  "text.autoconfig.justgoatthings.option.cursedHuntSearchIntervalTicks.@Tooltip": "Как часто коза ищет проклятого игрока для охоты. Минимум: 1."
 }

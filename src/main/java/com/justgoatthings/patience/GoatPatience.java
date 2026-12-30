@@ -3,6 +3,7 @@ package com.justgoatthings.patience;
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.curse.GoatCurse;
+import com.justgoatthings.curse.GoatOutcastHunt;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.startle.GoatStartle;
@@ -53,6 +54,13 @@ public final class GoatPatience {
 		if (GoatStartle.isActive(goat) || WildGoatLeash.isActive(goat)) {
 			return;
 		}
+
+		if (GoatOutcastHunt.isHunting(goat)) {
+			// The hunt owns the goat's attention; do not let patience pick a different player meanwhile.
+			reset(level, goat, data, "outcast hunt");
+			return;
+		}
+
 		data.pruneCooldowns(now);
 
 		if (goat.isBaby() || GoatTaming.isTamed(goat)) {

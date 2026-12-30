@@ -88,6 +88,10 @@ public final class GoatCurse {
 		return cursedPlayers.contains(player.getUUID());
 	}
 
+	public static boolean hasCursedPlayers() {
+		return !cursedPlayers.isEmpty();
+	}
+
 	public static void tick(MinecraftServer server) {
 		int interval = JustGoatThingsConfig.curseCheckIntervalTicks();
 
@@ -204,6 +208,7 @@ public final class GoatCurse {
 				&& !candidate.isSpectator()
 				&& candidate.level() == level
 				&& isCursed(candidate)
+				&& GoatOutcastHunt.sameBiome(level, goat, candidate)
 				&& !GoatTaming.isProtected(candidate)
 				&& goat.distanceToSqr(candidate) <= radiusSqr
 		)) {

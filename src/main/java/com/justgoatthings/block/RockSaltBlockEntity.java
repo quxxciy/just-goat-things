@@ -40,13 +40,18 @@ public class RockSaltBlockEntity extends BlockEntity {
 		int stage = state.getValue(RockSaltBlock.STAGE);
 
 		// Dripstone water path: the vanilla dripstone mixin starts this timer when a water drip would otherwise fall
-		// into a cauldron. A cheap once-per-second probe starts it as soon as dripping water conditions exist, so
-		// the 8-9 minute cycle does not depend on waiting for the rare random tick that actually spawns a drip.
-		if (stage < 4
-			&& rockSalt.dripNextStageGameTime < 0L
-			&& Math.floorMod(now + pos.asLong(), 20L) == 0L
-			&& RockSaltDrip.hasWaterDripAbove(level, pos)) {
-			rockSalt.startDripRestore(now, level.getRandom());
+		// into a cauldron. A cheap once-per-second probe starts it as soon as dripping water conditions exist and
+		// stops the cycle again if the stalactite/water is removed or the drip path is blocked.
+		if (stage < 4 && Math.floorMod(now + pos.asLong(), 20L) == 0L) {
+			if (RockSaltDrip.hasWaterDripAbove(level, pos)) {
+				if (rockSalt.dripNextStageGameTime < 0L) {
+					rockSalt.startDripRestore(now, level.getRandom());
+				}
+			} else if (rockSalt.dripNextStageGameTime >= 0L) {
+				rockSalt.dripNextStageGameTime = -1L;
+				rockSalt.dripStepTicks = 0L;
+				rockSalt.setChanged();
+			}
 		}
 
 		// Dripstone water path: it is independent from the rain and stone paths and can advance any stage below 4.

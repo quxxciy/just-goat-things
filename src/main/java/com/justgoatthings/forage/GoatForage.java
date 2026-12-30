@@ -7,6 +7,7 @@ import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.crowd.GoatCrowdBrawl;
+import com.justgoatthings.curse.GoatOutcastHunt;
 import com.justgoatthings.fur.GoatShearing;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.patience.GoatPatience;
@@ -110,6 +111,18 @@ public final class GoatForage {
 
 		if (WildGoatLeash.isActive(goat)) {
 			data.clearForage();
+			return;
+		}
+
+		if (GoatOutcastHunt.isHunting(goat)) {
+			// The hunt owns the goat's ordinary activities, but random/crowd goat-vs-goat fights must remain possible.
+			if (data.isFighting()) {
+				tickFight(level, goat, data, now);
+			} else {
+				data.clearForage();
+				tickRandomFight(level, goat, data, now);
+			}
+
 			return;
 		}
 

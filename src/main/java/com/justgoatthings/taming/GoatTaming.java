@@ -6,6 +6,7 @@ import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.curse.GoatOutcastHunt;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageData;
 import com.justgoatthings.herd.GoatHerd;
@@ -176,6 +177,11 @@ public final class GoatTaming {
 		if (GoatStartle.isActive(goat)) {
 			// Startle pauses taming/follow processing without discarding the taming state, tamed state or offended
 			// window. The state resumes after the goat gets up.
+			return;
+		}
+
+		if (GoatOutcastHunt.isHunting(goat)) {
+			// Taming is paused, not discarded, while the goat is busy hunting an outcast.
 			return;
 		}
 
