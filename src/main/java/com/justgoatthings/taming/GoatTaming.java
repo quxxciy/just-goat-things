@@ -466,6 +466,62 @@ public final class GoatTaming {
 	 * Salted wheat ends FOLLOW_PUSH: the goat returns to WANDER and stops pushing. The push mood check is postponed by
 	 * one full interval so the same-tick push roll cannot put the goat straight back into FOLLOW_PUSH.
 	 */
+	/**
+	 * Reaction to a direct player hit on a wild adult goat. If the hit itself did not start a startle, the goat
+	 * becomes offended, tries to ram the attacker when close enough and then flees. Tamed goats and babies are not
+	 * affected; a startle in progress is never overridden.
+	 */
+	public static void startHitReaction(ServerLevel level, Goat goat, Player player, long now) {
+		GoatTamingData data = data(goat);
+
+		if (data.isTamed()
+			|| goat.isBaby()
+			|| goat.isRemoved()
+			|| !goat.isAlive()
+			|| GoatStartle.isActive(goat)) {
+			return;
+		}
+
+		if (GoatForage.isFighting(goat)) {
+			GoatForage.abortFight(level, goat, now, "hit by player");
+		}
+
+		if (GoatClimb.isDriving(goat)) {
+			GoatClimb.cancel(level, goat, "hit by player");
+		}
+
+		clearBlockSession(level, data);
+		data.clearWildLeash();
+		data.startOffended(now + JustGoatThingsConfig.offendedDurationTicks());
+		log("HIT OFFENDED start goat=" + goatDesc(goat)
+			+ " player=" + playerDesc(player)
+			+ " until=" + data.getOffendedUntil()
+			+ " now=" + now);
+
+		if (!isUsableTarget(player, level)) {
+			return;
+		}
+
+		double radius = JustGoatThingsConfig.offendedButtRadius();
+		double distanceSqr = goat.distanceToSqr(player);
+
+		if (radius > 0.0 && distanceSqr <= radius * radius) {
+			if (!GoatForage.startHitStrike(
+				level,
+				goat,
+				player,
+				now,
+				JustGoatThingsConfig.fightDurationTicks()
+			)) {
+				log("HIT ram not started goat=" + goatDesc(goat) + " player=" + playerDesc(player));
+			}
+		} else {
+			log("HIT no ram: target too far goat=" + goatDesc(goat)
+				+ " dist=" + fmt(Math.sqrt(distanceSqr))
+				+ " radius=" + fmt(radius));
+		}
+	}
+
 	public static void leaveFollowPushAfterFeeding(ServerLevel level, Goat goat) {
 		GoatTamingData data = data(goat);
 

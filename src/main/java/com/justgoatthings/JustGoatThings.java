@@ -9,6 +9,7 @@ import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModCreativeTab;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.startle.GoatStartle;
+import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.world.ModWorldgen;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -18,6 +19,7 @@ import net.fabricmc.fabric.api.event.player.BlockEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,10 +39,21 @@ public class JustGoatThings implements ModInitializer {
 		ServerEntityEvents.ENTITY_LOAD.register(GoatHerd::onEntityLoad);
 		ServerLivingEntityEvents.AFTER_DEATH.register(GoatHerd::onAfterDeath);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, amount, taken, blocked) -> {
-			if (entity instanceof Goat goat
-				&& entity.level() instanceof ServerLevel level
-				&& !GoatStartle.isEventDamageSource(source)) {
-				GoatStartle.tryStartFromDamage(level, goat, "damage", level.getGameTime());
+			if (!(entity instanceof Goat goat) || !(entity.level() instanceof ServerLevel level)) {
+				return;
+			}
+
+			if (GoatStartle.isEventDamageSource(source)) {
+				return;
+			}
+
+			long now = level.getGameTime();
+			boolean startled = GoatStartle.tryStartFromDamage(level, goat, "damage", now);
+
+			if (!startled
+				&& !GoatStartle.isActive(goat)
+				&& source.getDirectEntity() instanceof Player player) {
+				GoatTaming.startHitReaction(level, goat, player, now);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> ForageVeinLocks.clear());

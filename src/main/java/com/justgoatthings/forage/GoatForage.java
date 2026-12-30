@@ -1192,6 +1192,26 @@ public final class GoatForage {
 	}
 
 	/**
+	 * Starts the offended-butts-player ram after a direct player hit. The goat is already in the offended taming
+	 * state, so the normal taming eligibility checks do not apply; the fight activity takes over until the hit.
+	 */
+	public static boolean startHitStrike(
+		ServerLevel level,
+		Goat goat,
+		Player player,
+		long now,
+		int durationTicks
+	) {
+		if (!startOffendedPlayerStrike(level, goat, player, now, durationTicks)) {
+			return false;
+		}
+
+		log("HIT strike start goat=" + GoatTaming.goatDesc(goat)
+			+ " player=" + GoatTaming.playerDesc(player));
+		return true;
+	}
+
+	/**
 	 * Starts the offended-butts-player ram after a failed taming attempt. The goat is already in the offended taming
 	 * state, so the normal taming eligibility checks do not apply; the fight activity takes over until the hit.
 	 */
