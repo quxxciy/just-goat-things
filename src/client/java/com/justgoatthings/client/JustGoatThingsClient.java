@@ -1,16 +1,12 @@
 package com.justgoatthings.client;
 
 import com.justgoatthings.config.JustGoatThingsConfig;
-import com.justgoatthings.fur.client.BabyGoatFurModel;
-import com.justgoatthings.fur.client.GoatFurLayer;
-import com.justgoatthings.fur.client.GoatFurModel;
 import me.shedaniel.autoconfig.AutoConfigClient;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 import me.shedaniel.autoconfig.util.Utils;
 import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.network.chat.Component;
 
 import java.util.Collections;
@@ -19,8 +15,6 @@ public class JustGoatThingsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		registerConfigGuiProviders();
-		ModelLayerRegistry.registerModelLayer(GoatFurLayer.ADULT_MODEL_LAYER, GoatFurModel::createFurLayer);
-		ModelLayerRegistry.registerModelLayer(GoatFurLayer.BABY_MODEL_LAYER, BabyGoatFurModel::createFurLayer);
 	}
 
 	private static void registerConfigGuiProviders() {

@@ -2,9 +2,7 @@ package com.justgoatthings.mixin.client;
 
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.fur.GoatShearing;
-import com.justgoatthings.fur.client.GoatFurLayer;
 import com.justgoatthings.fur.client.GoatFurRenderState;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.GoatRenderer;
 import net.minecraft.client.renderer.entity.state.GoatRenderState;
 import net.minecraft.resources.Identifier;
@@ -25,13 +23,6 @@ public abstract class GoatRendererMixin {
 	private static final Identifier SHEARED_BABY_GOAT_LOCATION = JustGoatThings.id(
 		"textures/entity/goat/goat_base_sheared_baby.png"
 	);
-
-	@Inject(method = "<init>", at = @At("RETURN"))
-	private void jgt$addFurLayer(EntityRendererProvider.Context context, CallbackInfo ci) {
-		((LivingEntityRendererAccessor)(Object)this).jgt$addLayer(
-			new GoatFurLayer((GoatRenderer)(Object)this, context.getModelSet())
-		);
-	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void jgt$extractSheared(Goat entity, GoatRenderState state, float partialTicks, CallbackInfo ci) {

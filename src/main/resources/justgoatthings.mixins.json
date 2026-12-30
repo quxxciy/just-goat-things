@@ -17,8 +17,7 @@
 		"client.GoatClimbRendererMixin",
 		"client.GoatModelMixin",
 		"client.GoatRendererMixin",
-		"client.GoatRenderStateMixin",
-		"client.LivingEntityRendererAccessor"
+		"client.GoatRenderStateMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
