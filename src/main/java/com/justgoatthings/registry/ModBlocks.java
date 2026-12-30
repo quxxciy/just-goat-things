@@ -81,6 +81,7 @@ public final class ModBlocks {
 				.mapColor(MapColor.STONE)
 				.instrument(NoteBlockInstrument.BASEDRUM)
 				.sound(SoundType.STONE)
+				.noOcclusion()
 				.strength(2.0F)
 				.setId(GOAT_WHETSTONE_KEY)
 		)

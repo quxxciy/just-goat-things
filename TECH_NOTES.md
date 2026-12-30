@@ -1797,7 +1797,7 @@
 - Снятый рог остаётся ванильным `minecraft:goat_horn`, чтобы работал существующий путь «ПКМ по козе ставит рог». Острота и происхождение лежат в `CUSTOM_DATA` стака: `HornSharpness`, `HornSide`, `HornGoat`, `HornItemUuid`. Рог без тега считается полностью острым (`hornMaxSharpness`).
 - При установке рога острота читается из стака и записывается на отсутствующую сторону. `dropHorn()` переопределён mixin'ом только ради переноса остроты в выпадающий предмет; выбор стороны и разброс предмета повторяют ваниль.
 - `horn_shears` — предмет с прочностью из `hornShearsDurability` на момент регистрации (изменение требует перезапуска). Рецепт — два `minecraft:goat_horn` по диагонали. Иконка переиспользует ванильный `minecraft:item/shears`; новых item-текстур нет.
-- `goat_whetstone` — отдельный блок с собственной моделью и двумя PNG-текстурами (`goat_whetstone_wood.png`, `goat_whetstone_stone.png`). Ванильный `grindstone` не используется: только его звук `GRINDSTONE_USE` и частицы `CRIT`. Рецепт: `SIS / PFP / FSF`, где `S` — палка, `I` — железный слиток, `P` — `#minecraft:planks`, `F` — `goat_fur`.
+- `goat_whetstone` — отдельный неполный блок с собственной моделью и двумя PNG-текстурами (`goat_whetstone_wood.png`, `goat_whetstone_stone.png`). Форма и коллизия заданы `VoxelShape` по элементам модели, у свойств блока включён `noOcclusion`. Ванильный `grindstone` не используется: только его звук `GRINDSTONE_USE` и частицы `CRIT`. Рецепт: `SIS / PFP / FSF`, где `S` — палка, `I` — железный слиток, `P` — `#minecraft:planks`, `F` — `goat_fur`.
 
 ### 63.2. Срезание и отказ
 
