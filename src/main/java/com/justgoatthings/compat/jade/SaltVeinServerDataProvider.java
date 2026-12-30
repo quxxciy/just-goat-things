@@ -81,8 +81,10 @@ public enum SaltVeinServerDataProvider implements IServerDataProvider<BlockAcces
 		}
 
 		if (rockSalt.getDripNextStageGameTime() >= 0L && rockSalt.getDripStepTicks() > 0L) {
-			long start = rockSalt.getDripNextStageGameTime() - rockSalt.getDripStepTicks();
-			return percent(Math.max(0L, accessor.getLevel().getGameTime() - start), rockSalt.getDripStepTicks());
+			return percent(
+				Math.max(0L, accessor.getLevel().getGameTime() - rockSalt.getDripStepStartGameTime()),
+				rockSalt.getDripStepTicks()
+			);
 		}
 
 		if (stage == 0) {
