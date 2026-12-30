@@ -196,9 +196,9 @@ public class GoatFightBehavior extends Behavior<Goat> {
 	}
 
 	private @Nullable BlockPos calculateRamStartPosition(ServerLevel level, Goat goat, LivingEntity rival) {
-		BlockPos targetPos = rival.blockPosition();
+		BlockPos targetPos = this.findRamTargetBase(goat, rival);
 
-		if (!this.isWalkable(goat, targetPos)) {
+		if (targetPos == null) {
 			return null;
 		}
 
@@ -220,6 +220,56 @@ public class GoatFightBehavior extends Behavior<Goat> {
 			}
 		}
 
+		BlockPos straight = this.findReachableStart(goat, candidates);
+
+		if (straight != null) {
+			return straight;
+		}
+
+		// The rival may be jumping, standing in a corner or on uneven ground where no straight 4-7 block run-up
+		// line exists. Fall back to any reachable stand cell in the 4-7 block ring around the rival's support cell.
+		candidates.clear();
+		int minDistance = GoatAi.RAM_MIN_DISTANCE;
+		int maxDistance = GoatAi.RAM_MAX_DISTANCE;
+
+		for (int dx = -maxDistance; dx <= maxDistance; dx++) {
+			for (int dz = -maxDistance; dz <= maxDistance; dz++) {
+				int distance = Math.abs(dx) + Math.abs(dz);
+
+				if (distance < minDistance || distance > maxDistance) {
+					continue;
+				}
+
+				BlockPos candidate = targetPos.offset(dx, 0, dz);
+
+				if (this.isWalkable(goat, candidate)) {
+					candidates.add(candidate);
+				}
+			}
+		}
+
+		return this.findReachableStart(goat, candidates);
+	}
+
+	/**
+	 * The rival's block position is the air cell it occupies. While the rival is jumping, that cell has no support
+	 * below it and is not walkable, so look for the standing cell at or below the rival instead.
+	 */
+	private @Nullable BlockPos findRamTargetBase(Goat goat, LivingEntity rival) {
+		BlockPos pos = rival.blockPosition();
+
+		for (int drop = 0; drop <= 4; drop++) {
+			BlockPos candidate = pos.below(drop);
+
+			if (this.isWalkable(goat, candidate)) {
+				return candidate;
+			}
+		}
+
+		return null;
+	}
+
+	private @Nullable BlockPos findReachableStart(Goat goat, List<BlockPos> candidates) {
 		candidates.sort(Comparator.comparingDouble(pos -> goat.blockPosition().distSqr(pos)));
 
 		for (BlockPos candidate : candidates) {
