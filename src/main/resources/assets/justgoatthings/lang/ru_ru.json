@@ -17,6 +17,7 @@
   "tooltip.justgoatthings.salt": "Соль: %s/%s",
   "tooltip.justgoatthings.regen": "Восстановление: %s%%",
   "jei.justgoatthings.salt_harvest": "Добыча соли киркой",
+  "jei.justgoatthings.goat_shearing": "Стрижка козы ножницами",
 
   "text.autoconfig.justgoatthings.title": "Настройки Just Goat Things",
   "text.autoconfig.justgoatthings.category.default": "Настройки",

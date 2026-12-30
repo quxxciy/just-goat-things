@@ -14,6 +14,7 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
 import java.util.List;
@@ -33,7 +34,8 @@ public class JustGoatThingsJeiPlugin implements IModPlugin {
 	@Override
 	public void registerCategories(IRecipeCategoryRegistration registration) {
 		registration.addRecipeCategories(
-			new SaltHarvestRecipeCategory(registration.getJeiHelpers().getGuiHelper(), pickaxes())
+			new SaltHarvestRecipeCategory(registration.getJeiHelpers().getGuiHelper(), pickaxes()),
+			new GoatShearingRecipeCategory(registration.getJeiHelpers().getGuiHelper())
 		);
 	}
 
@@ -44,6 +46,10 @@ public class JustGoatThingsJeiPlugin implements IModPlugin {
 			.map(block -> new SaltHarvestRecipe(block, new ItemStack(ModItems.SALT_DUST)))
 			.toList();
 		registration.addRecipes(SaltHarvestRecipeCategory.RECIPE_TYPE, recipes);
+		registration.addRecipes(
+			GoatShearingRecipeCategory.RECIPE_TYPE,
+			List.of(new GoatShearingRecipe(Items.GOAT_SPAWN_EGG, new ItemStack(ModItems.GOAT_FUR)))
+		);
 	}
 
 	@Override
@@ -52,6 +58,11 @@ public class JustGoatThingsJeiPlugin implements IModPlugin {
 			SaltHarvestRecipeCategory.RECIPE_TYPE,
 			VanillaTypes.ITEM_STACK,
 			pickaxes()
+		);
+		registration.addCraftingStations(
+			GoatShearingRecipeCategory.RECIPE_TYPE,
+			VanillaTypes.ITEM_STACK,
+			List.of(new ItemStack(Items.SHEARS))
 		);
 	}
 

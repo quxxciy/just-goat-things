@@ -17,6 +17,7 @@
   "tooltip.justgoatthings.salt": "Salt: %s/%s",
   "tooltip.justgoatthings.regen": "Restoring: %s%%",
   "jei.justgoatthings.salt_harvest": "Mining Salt with a Pickaxe",
+  "jei.justgoatthings.goat_shearing": "Shearing a Goat",
 
   "text.autoconfig.justgoatthings.title": "Just Goat Things Settings",
   "text.autoconfig.justgoatthings.category.default": "Settings",
