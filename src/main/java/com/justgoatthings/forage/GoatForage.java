@@ -112,6 +112,12 @@ public final class GoatForage {
 			return;
 		}
 
+		if (goat.isBaby() && GoatHerd.isInHerd(goat)) {
+			// Kids follow their mother until they grow up; they do not compete for salt/calcite or fights.
+			data.clearForage();
+			return;
+		}
+
 		if (GoatTaming.isTamingActive(goat) && !data.isOffendedStrike() && !data.isPatienceStrike()) {
 			if (data.isFighting()) {
 				finishFight(level, goat, "taming started", now);

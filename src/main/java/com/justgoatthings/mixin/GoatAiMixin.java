@@ -192,6 +192,11 @@ public abstract class GoatAiMixin {
 	}
 
 	private static List<Activity> jgt$wanderActivities(Goat body) {
+		if (body.isBaby() && GoatHerd.isInHerd(body)) {
+			// Kids follow their mother until they grow up instead of foraging or wandering away.
+			return List.of(GoatHerd.HERD_ACTIVITY, Activity.IDLE);
+		}
+
 		GoatClimbData.RoutePurpose climbPurpose = GoatClimb.routePurpose(body);
 
 		if (climbPurpose != null) {

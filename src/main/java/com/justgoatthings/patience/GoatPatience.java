@@ -42,7 +42,7 @@ public final class GoatPatience {
 	public static boolean isAlert(Goat goat) {
 		GoatPatienceData data = data(goat);
 		return data.getTrackedPlayer() != null
-			&& data.getPatienceTicks() >= JustGoatThingsConfig.patienceAlertThresholdTicks();
+			&& data.getPatienceTicks() >= currentAlertThreshold(goat);
 	}
 
 	public static void tick(ServerLevel level, Goat goat) {
@@ -116,8 +116,10 @@ public final class GoatPatience {
 				int next = Math.min(currentDeadline(goat, data), previous + step);
 				data.setPatienceTicks(next);
 
-				if (previous < JustGoatThingsConfig.patienceAlertThresholdTicks()
-					&& next >= JustGoatThingsConfig.patienceAlertThresholdTicks()) {
+				int alertThreshold = currentAlertThreshold(goat);
+
+				if (previous < alertThreshold
+					&& next >= alertThreshold) {
 					log("ALERT goat=" + goat.getUUID()
 						+ " player=" + tracked.getName().getString()
 						+ " ticks=" + next);
@@ -141,7 +143,7 @@ public final class GoatPatience {
 
 		int ticks = data.getPatienceTicks();
 
-		if (ticks >= JustGoatThingsConfig.patienceAlertThresholdTicks()) {
+		if (ticks >= currentAlertThreshold(goat)) {
 			Brain<?> brain = goat.getBrain();
 			brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(tracked, true));
 			int soundInterval = JustGoatThingsConfig.patienceAlertSoundIntervalTicks();
@@ -264,6 +266,14 @@ public final class GoatPatience {
 
 		int deadline = data.getDeadlineTicks();
 		return deadline > 0 ? deadline : JustGoatThingsConfig.patienceDeadlineMinTicks();
+	}
+
+	private static int currentAlertThreshold(Goat goat) {
+		if (GoatHerd.isMother(goat)) {
+			return JustGoatThingsConfig.herdMotherPatienceAlertThresholdTicks();
+		}
+
+		return JustGoatThingsConfig.patienceAlertThresholdTicks();
 	}
 
 	public static void save(Goat goat, ValueOutput output) {

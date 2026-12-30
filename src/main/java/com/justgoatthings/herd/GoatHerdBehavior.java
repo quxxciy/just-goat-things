@@ -25,6 +25,7 @@ public class GoatHerdBehavior extends Behavior<Goat> {
 
 	private long nextMemberSearchTick;
 	private @Nullable Goat neighbor;
+	private @Nullable Goat mother;
 
 	public GoatHerdBehavior() {
 		super(ImmutableMap.of());
@@ -49,6 +50,7 @@ public class GoatHerdBehavior extends Behavior<Goat> {
 	protected void start(ServerLevel level, Goat body, long timestamp) {
 		this.nextMemberSearchTick = 0L;
 		this.neighbor = null;
+		this.mother = null;
 	}
 
 	@Override
@@ -56,9 +58,13 @@ public class GoatHerdBehavior extends Behavior<Goat> {
 		if (timestamp >= this.nextMemberSearchTick
 			|| this.neighbor == null
 			|| !this.neighbor.isAlive()
-			|| !GoatHerd.sameGroup(goat, this.neighbor)) {
+			|| !GoatHerd.sameGroup(goat, this.neighbor)
+			|| (this.mother != null && !goat.isBaby())) {
 			this.nextMemberSearchTick = timestamp + MEMBER_SEARCH_INTERVAL_TICKS;
-			this.neighbor = GoatHerd.findNearestMember(level, goat);
+			this.mother = goat.isBaby() ? GoatHerd.findMother(level, goat) : null;
+			this.neighbor = this.mother != null
+				? this.mother
+				: GoatHerd.findNearestMember(level, goat);
 		}
 
 		if (this.neighbor == null) {
@@ -67,16 +73,25 @@ public class GoatHerdBehavior extends Behavior<Goat> {
 		}
 
 		Brain<?> brain = goat.getBrain();
-		double cohesion = JustGoatThingsConfig.herdCohesionDistance();
+		boolean followsMother = this.mother != null
+			&& this.mother.isAlive()
+			&& GoatHerd.sameGroup(goat, this.mother);
+		double followDistance = followsMother
+			? JustGoatThingsConfig.herdMotherChildFollowDistance()
+			: JustGoatThingsConfig.herdCohesionDistance();
 
-		if (goat.distanceToSqr(this.neighbor) > cohesion * cohesion) {
+		if (goat.distanceToSqr(this.neighbor) > followDistance * followDistance) {
 			if (!GoatPatience.isAlert(goat)) {
 				brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(this.neighbor, false));
 			}
 
 			brain.setMemory(
 				MemoryModuleType.WALK_TARGET,
-				new WalkTarget(new EntityTracker(this.neighbor, false), 1.0F, 1)
+				new WalkTarget(
+					new EntityTracker(this.neighbor, false),
+					followsMother ? 1.2F : 1.0F,
+					1
+				)
 			);
 		} else {
 			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -89,6 +104,7 @@ public class GoatHerdBehavior extends Behavior<Goat> {
 		brain.eraseMemory(MemoryModuleType.WALK_TARGET);
 		brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
 		this.neighbor = null;
+		this.mother = null;
 		this.nextMemberSearchTick = 0L;
 	}
 

@@ -110,7 +110,7 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double leashedRamChance = 0.1;
+	public double leashedRamChance = 0.4;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
@@ -126,11 +126,11 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
-	public int wildLeashPlayerLaunchDelayTicks = 2;
+	public int wildLeashPlayerLaunchDelayTicks = 4;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double wildLeashPlayerLaunchMultiplier = 0.95;
+	public double wildLeashPlayerLaunchMultiplier = 1.0;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
@@ -146,7 +146,7 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double startleDamageChance = 0.2;
+	public double startleDamageChance = 0.1;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
@@ -526,11 +526,19 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = 16)
-	public int herdMotherChildCountMax = 2;
+	public int herdMotherChildCountMax = 4;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double herdMotherChildFollowDistance = 3.0;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
-	public int herdMotherPatienceDeadlineTicks = 400;
+	public int herdMotherPatienceDeadlineTicks = 300;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int herdMotherPatienceAlertThresholdTicks = 200;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
@@ -574,7 +582,7 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double herdInternalFightChance = 0.03;
+	public double herdInternalFightChance = 0.13;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
@@ -734,7 +742,12 @@ public final class JustGoatThingsConfig implements ConfigData {
 			this.herdMotherChildCountMax = swap;
 		}
 
+		this.herdMotherChildFollowDistance = Math.max(0.5, Math.min(16.0, this.herdMotherChildFollowDistance));
 		this.herdMotherPatienceDeadlineTicks = Math.max(1, this.herdMotherPatienceDeadlineTicks);
+		this.herdMotherPatienceAlertThresholdTicks = Math.max(
+			1,
+			Math.min(this.herdMotherPatienceAlertThresholdTicks, this.herdMotherPatienceDeadlineTicks)
+		);
 		this.herdMotherPatienceTriggerRadius = Math.max(0.0, this.herdMotherPatienceTriggerRadius);
 		this.herdMotherOutsiderFightChanceMultiplier = Math.max(0.0, this.herdMotherOutsiderFightChanceMultiplier);
 		this.herdFormationCheckIntervalTicks = Math.max(1, this.herdFormationCheckIntervalTicks);
@@ -1227,8 +1240,16 @@ public final class JustGoatThingsConfig implements ConfigData {
 		return config().herdMotherChildCountMax;
 	}
 
+	public static double herdMotherChildFollowDistance() {
+		return config().herdMotherChildFollowDistance;
+	}
+
 	public static int herdMotherPatienceDeadlineTicks() {
 		return config().herdMotherPatienceDeadlineTicks;
+	}
+
+	public static int herdMotherPatienceAlertThresholdTicks() {
+		return config().herdMotherPatienceAlertThresholdTicks;
 	}
 
 	public static double herdMotherPatienceTriggerRadius() {

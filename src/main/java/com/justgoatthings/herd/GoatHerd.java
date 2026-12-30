@@ -190,6 +190,44 @@ public final class GoatHerd {
 		spawnMotherGroup(level, goat);
 	}
 
+	/**
+	 * Finds the living mother of the goat's group, if one is loaded nearby. Kids use this to follow the mother
+	 * directly instead of only using general herd cohesion.
+	 */
+	public static @Nullable Goat findMother(ServerLevel level, Goat goat) {
+		UUID groupId = data(goat).getGroupId();
+
+		if (groupId == null) {
+			return null;
+		}
+
+		double radiusSqr = GROUP_SCAN_RADIUS * GROUP_SCAN_RADIUS;
+		List<Goat> mothers = level.getEntitiesOfClass(
+			Goat.class,
+			goat.getBoundingBox().inflate(GROUP_SCAN_RADIUS),
+			other -> other != goat
+				&& other.isAlive()
+				&& !other.isRemoved()
+				&& groupId.equals(data(other).getGroupId())
+				&& data(other).isMother()
+				&& other.distanceToSqr(goat) <= radiusSqr
+		);
+
+		Goat nearest = null;
+		double bestDistance = Double.MAX_VALUE;
+
+		for (Goat mother : mothers) {
+			double distance = mother.distanceToSqr(goat);
+
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				nearest = mother;
+			}
+		}
+
+		return nearest;
+	}
+
 	public static @Nullable Goat findNearestMember(ServerLevel level, Goat goat) {
 		Goat nearest = null;
 		double bestDistance = Double.MAX_VALUE;
