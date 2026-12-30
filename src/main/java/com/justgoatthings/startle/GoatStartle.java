@@ -105,30 +105,6 @@ public final class GoatStartle {
 	}
 
 	/**
-	 * Starts a startle whose chance was already rolled elsewhere (for example the jump-landing roll).
-	 */
-	public static boolean startIfIdle(ServerLevel level, Goat goat, String source, long now) {
-		GoatStartleData data = data(goat);
-
-		if (goat.isRemoved() || !goat.isAlive()) {
-			log("SKIP goat=" + GoatTaming.goatDesc(goat)
-				+ " source=" + source
-				+ " reason=dead_or_removed");
-			return false;
-		}
-
-		if (data.isStartling()) {
-			log("SKIP goat=" + GoatTaming.goatDesc(goat)
-				+ " source=" + source
-				+ " reason=already_startled");
-			return false;
-		}
-
-		start(level, goat, data, source, now);
-		return true;
-	}
-
-	/**
 	 * True for damage that is already handled by one of the event triggers. The generic damage trigger skips these,
 	 * so one explosion/lightning/snowball event never gets both an event roll and a damage roll.
 	 */
@@ -139,33 +115,11 @@ public final class GoatStartle {
 			|| source.getDirectEntity() instanceof Snowball;
 	}
 
-	/**
-	 * Called when a goat starts a normal jump or a vanilla long jump. The configured chance is rolled once per
-	 * airborne phase; if it succeeds, the goat falls into the startle on landing.
-	 */
-	public static void notifyJump(ServerLevel level, Goat goat, long now) {
-		GoatStartleData data = data(goat);
-
-		if (data.isStartling() || data.isJumpRolledThisAirborne() || goat.isRemoved() || !goat.isAlive()) {
-			return;
-		}
-
-		data.setJumpRolledThisAirborne(true);
-		double chance = JustGoatThingsConfig.startleJumpLandingChance();
-
-		if (chance > 0.0 && level.getRandom().nextDouble() < chance) {
-			data.setJumpLandingPending(true);
-			log("JUMP pending goat=" + GoatTaming.goatDesc(goat)
-				+ " chance=" + GoatTaming.fmt(chance));
-		}
-	}
-
 	private static void start(ServerLevel level, Goat goat, GoatStartleData data, String source, long now) {
 		int duration = JustGoatThingsConfig.startleDurationTicks();
 		boolean interruptedWildLeash = WildGoatLeash.isActive(goat);
 
 		data.start(now + duration, source);
-		data.clearJumpState();
 
 		// Abort the current fight (including an in-progress ram), but keep tamed/taming/offended/herd/patience state.
 		GoatForageData forage = GoatForage.data(goat);
@@ -219,11 +173,8 @@ public final class GoatStartle {
 				goat.setPose(Pose.STANDING);
 			}
 
-			data.clearJumpState();
 			return;
 		}
-
-		updateJumpState(level, goat, data, now);
 
 		if (!data.isStartling()) {
 			return;
@@ -239,41 +190,6 @@ public final class GoatStartle {
 				+ " source=" + source
 				+ " tick=" + now);
 		}
-	}
-
-	/**
-	 * Tracks normal jumps (via {@code JumpFromGroundMixin}) and vanilla long jumps (via the {@code LONG_JUMP_MID_JUMP}
-	 * memory). The 5% landing roll is made once per airborne phase; on landing it either starts the startle or clears.
-	 */
-	private static void updateJumpState(ServerLevel level, Goat goat, GoatStartleData data, long now) {
-		boolean onGround = goat.onGround();
-		boolean longJumping = goat.getBrain().hasMemoryValue(MemoryModuleType.LONG_JUMP_MID_JUMP);
-
-		if (!data.isStartling()) {
-			if (onGround && data.isJumpRolledThisAirborne()) {
-				boolean pending = data.isJumpLandingPending();
-				boolean landed = !data.wasOnGround();
-				data.setJumpRolledThisAirborne(false);
-				data.setJumpLandingPending(false);
-
-				if (pending && landed) {
-					startIfIdle(level, goat, "jump_landing", now);
-				}
-			}
-
-			if (longJumping) {
-				if (!data.isLongJumpActive()) {
-					data.setLongJumpActive(true);
-					notifyJump(level, goat, now);
-				}
-			} else {
-				data.setLongJumpActive(false);
-			}
-		} else if (!longJumping) {
-			data.setLongJumpActive(false);
-		}
-
-		data.setWasOnGround(onGround);
 	}
 
 	/**

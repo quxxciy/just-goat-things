@@ -48,13 +48,18 @@ public class JustGoatThings implements ModInitializer {
 			}
 
 			long now = level.getGameTime();
-			boolean startled = GoatStartle.tryStartFromDamage(level, goat, "damage", now);
 
-			if (!startled
-				&& !GoatStartle.isActive(goat)
-				&& source.getDirectEntity() instanceof Player player) {
-				GoatTaming.startHitReaction(level, goat, player, now);
+			if (source.getEntity() instanceof Player player) {
+				// Damage caused by the player never rolls the damage startle. A direct hit instead triggers the
+				// offended "ram and flee" reaction (the reaction itself ignores an already active startle).
+				if (source.getDirectEntity() == player) {
+					GoatTaming.startHitReaction(level, goat, player, now);
+				}
+
+				return;
 			}
+
+			GoatStartle.tryStartFromDamage(level, goat, "damage", now);
 		});
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> ForageVeinLocks.clear());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ForageVeinLocks.clear());
