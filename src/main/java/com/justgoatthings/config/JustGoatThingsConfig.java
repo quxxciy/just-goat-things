@@ -628,6 +628,34 @@ public final class JustGoatThingsConfig implements ConfigData {
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int cursedHuntSearchIntervalTicks = 20;
 
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double rideSpeedMultiplier = 1.25;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double rideChargeSpeedMultiplier = 1.75;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int rideChargeDurationTicks = 20;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int rideChargeCooldownTicks = 40;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double rideRamRadius = 2.5;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double rideRamDamageMultiplier = 1.5;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double rideRamKnockback = 2.5;
+
 	@Override
 	public void validatePostLoad() {
 		// AutoConfig's BoundedDiscrete annotation only configures the GUI in Cloth Config 26.3;
@@ -807,6 +835,13 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.cursedHuntRadius = Math.max(0.0, this.cursedHuntRadius);
 		this.cursedHuntSpeed = Math.max(0.1, Math.min(3.0, this.cursedHuntSpeed));
 		this.cursedHuntSearchIntervalTicks = Math.max(1, this.cursedHuntSearchIntervalTicks);
+		this.rideSpeedMultiplier = Math.max(0.1, Math.min(3.0, this.rideSpeedMultiplier));
+		this.rideChargeSpeedMultiplier = Math.max(0.1, Math.min(4.0, this.rideChargeSpeedMultiplier));
+		this.rideChargeDurationTicks = Math.max(1, this.rideChargeDurationTicks);
+		this.rideChargeCooldownTicks = Math.max(0, this.rideChargeCooldownTicks);
+		this.rideRamRadius = Math.max(0.5, this.rideRamRadius);
+		this.rideRamDamageMultiplier = Math.max(0.1, Math.min(10.0, this.rideRamDamageMultiplier));
+		this.rideRamKnockback = Math.max(0.0, this.rideRamKnockback);
 
 		if (this.dripRestoreMinTicks > this.dripRestoreMaxTicks) {
 			int swap = this.dripRestoreMinTicks;
@@ -1389,5 +1424,33 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int cursedHuntSearchIntervalTicks() {
 		return config().cursedHuntSearchIntervalTicks;
+	}
+
+	public static double rideSpeedMultiplier() {
+		return config().rideSpeedMultiplier;
+	}
+
+	public static double rideChargeSpeedMultiplier() {
+		return config().rideChargeSpeedMultiplier;
+	}
+
+	public static int rideChargeDurationTicks() {
+		return config().rideChargeDurationTicks;
+	}
+
+	public static int rideChargeCooldownTicks() {
+		return config().rideChargeCooldownTicks;
+	}
+
+	public static double rideRamRadius() {
+		return config().rideRamRadius;
+	}
+
+	public static double rideRamDamageMultiplier() {
+		return config().rideRamDamageMultiplier;
+	}
+
+	public static double rideRamKnockback() {
+		return config().rideRamKnockback;
 	}
 }

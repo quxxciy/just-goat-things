@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "F": "justgoatthings:goat_fur",
+    "S": "#c:dusts/salt",
+    "H": "minecraft:goat_horn"
+  },
+  "pattern": [
+    "FSF",
+    "SHS",
+    "FSF"
+  ],
+  "result": {
+    "id": "justgoatthings:goat_saddle"
+  }
+}

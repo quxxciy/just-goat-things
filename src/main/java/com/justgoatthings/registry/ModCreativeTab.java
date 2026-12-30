@@ -28,6 +28,7 @@ public final class ModCreativeTab {
 				output.accept(ModItems.ROCK_SALT);
 				output.accept(ModItems.MOUNTAIN_CALCITE);
 				output.accept(ModItems.GOAT_FUR);
+				output.accept(ModItems.GOAT_SADDLE);
 				output.accept(ModItems.SALT_ON_A_STICK);
 			})
 			.build()

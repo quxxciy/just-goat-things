@@ -63,6 +63,10 @@ public final class ModItems {
 		"salt_on_a_stick",
 		new Item(new Item.Properties().setId(itemKey("salt_on_a_stick")).durability(25))
 	);
+	public static final Item GOAT_SADDLE = register(
+		"goat_saddle",
+		new Item(new Item.Properties().setId(itemKey("goat_saddle")).stacksTo(1))
+	);
 	// Deliberately not added to the mod creative tab: this horn is only obtainable by killing a goat.
 	public static final Item CURSED_GOAT_HORN = register(
 		"cursed_goat_horn",

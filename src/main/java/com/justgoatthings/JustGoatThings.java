@@ -11,6 +11,7 @@ import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModCreativeTab;
 import com.justgoatthings.registry.ModEffects;
 import com.justgoatthings.registry.ModItems;
+import com.justgoatthings.riding.GoatRiding;
 import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.world.ModWorldgen;
@@ -43,6 +44,11 @@ public class JustGoatThings implements ModInitializer {
 		ModWorldgen.register();
 		ServerEntityEvents.ENTITY_LOAD.register(GoatHerd::onEntityLoad);
 		ServerLivingEntityEvents.AFTER_DEATH.register(GoatHerd::onAfterDeath);
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof Goat goat) {
+				GoatRiding.dropSaddleOnDeath(goat);
+			}
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, amount, taken, blocked) -> {
 			if (!(entity instanceof Goat goat) || !(entity.level() instanceof ServerLevel level)) {
 				return;

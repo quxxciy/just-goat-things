@@ -92,6 +92,7 @@ public final class GoatTaming {
 
 	public static boolean isFollowSuppressed(Goat goat, Player owner) {
 		return goat.isPassenger()
+			|| goat.isVehicle()
 			|| goat.getLeashHolder() instanceof LeashFenceKnotEntity
 			|| owner.isSpectator();
 	}

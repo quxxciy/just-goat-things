@@ -20,6 +20,9 @@ import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.patience.GoatPatienceAccess;
 import com.justgoatthings.patience.GoatPatienceData;
 import com.justgoatthings.registry.ModItems;
+import com.justgoatthings.riding.GoatRiding;
+import com.justgoatthings.riding.GoatRidingAccess;
+import com.justgoatthings.riding.GoatRidingData;
 import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.startle.GoatStartleAccess;
 import com.justgoatthings.startle.GoatStartleData;
@@ -38,6 +41,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
@@ -46,6 +51,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -56,7 +62,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatOutcastHuntAccess {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatOutcastHuntAccess, GoatRidingAccess, PlayerRideableJumping {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -67,6 +73,18 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private static final EntityDataAccessor<Boolean> jgt$SHEARED = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
+
+	@Unique
+	private static final EntityDataAccessor<Boolean> jgt$SADDLED = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
+
+	@Unique
+	private static final EntityDataAccessor<Integer> jgt$RIDE_CHARGE_TICKS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
+
+	@Unique
+	private static final EntityDataAccessor<Integer> jgt$RIDE_CHARGE_COOLDOWN_TICKS = SynchedEntityData.defineId(
+		Goat.class,
+		EntityDataSerializers.INT
+	);
 
 	@Shadow
 	protected abstract void playEatingSound();
@@ -91,6 +109,9 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private GoatOutcastHuntData jgt$outcastHuntData;
+
+	@Unique
+	private GoatRidingData jgt$ridingData;
 
 	@Override
 	public GoatTamingData jgt$getTamingData() {
@@ -156,6 +177,45 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	}
 
 	@Override
+	public GoatRidingData jgt$getRidingData() {
+		if (this.jgt$ridingData == null) {
+			this.jgt$ridingData = new GoatRidingData();
+		}
+
+		return this.jgt$ridingData;
+	}
+
+	@Override
+	public boolean jgt$isSaddled() {
+		return ((Goat)(Object)this).getEntityData().get(jgt$SADDLED);
+	}
+
+	@Override
+	public void jgt$setSaddled(boolean saddled) {
+		((Goat)(Object)this).getEntityData().set(jgt$SADDLED, saddled);
+	}
+
+	@Override
+	public int jgt$getRideChargeTicks() {
+		return ((Goat)(Object)this).getEntityData().get(jgt$RIDE_CHARGE_TICKS);
+	}
+
+	@Override
+	public void jgt$setRideChargeTicks(int chargeTicks) {
+		((Goat)(Object)this).getEntityData().set(jgt$RIDE_CHARGE_TICKS, chargeTicks);
+	}
+
+	@Override
+	public int jgt$getRideChargeCooldownTicks() {
+		return ((Goat)(Object)this).getEntityData().get(jgt$RIDE_CHARGE_COOLDOWN_TICKS);
+	}
+
+	@Override
+	public void jgt$setRideChargeCooldownTicks(int cooldownTicks) {
+		((Goat)(Object)this).getEntityData().set(jgt$RIDE_CHARGE_COOLDOWN_TICKS, cooldownTicks);
+	}
+
+	@Override
 	public boolean jgt$isSheared() {
 		return ((Goat)(Object)this).getEntityData().get(jgt$SHEARED);
 	}
@@ -203,6 +263,29 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 				cir.setReturnValue(InteractionResult.CONSUME);
 			}
 
+			return;
+		}
+
+		// Riding: a mod saddle goes on a tamed adult goat owned by the player. Mounting uses an empty hand or the
+		// salt on a stick itself, so the rider is ready to steer right away.
+		if (stack.is(ModItems.GOAT_SADDLE)) {
+			if (GoatRiding.canSaddle(goat, player)) {
+				if (goat.level() instanceof ServerLevel serverLevel) {
+					GoatRiding.saddle(serverLevel, goat, player, stack);
+				}
+
+				cir.setReturnValue(InteractionResult.SUCCESS);
+			}
+
+			return;
+		}
+
+		if ((stack.isEmpty() || stack.is(ModItems.SALT_ON_A_STICK)) && GoatRiding.canMount(goat, player)) {
+			if (goat.level() instanceof ServerLevel serverLevel) {
+				GoatRiding.mount(serverLevel, goat, player);
+			}
+
+			cir.setReturnValue(InteractionResult.SUCCESS);
 			return;
 		}
 
@@ -335,6 +418,13 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 			return;
 		}
 
+		GoatRiding.tick(level, goat);
+
+		if (GoatRiding.isRidden(goat)) {
+			// A rider takes over movement and all ordinary goat activities wait until dismounting.
+			return;
+		}
+
 		GoatTaming.tick(level, goat);
 		WildGoatLeash.tick(level, goat);
 		GoatForage.tick(level, goat);
@@ -348,6 +438,53 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	@Inject(method = "defineSynchedData", at = @At("TAIL"))
 	private void jgt$defineSheared(SynchedEntityData.Builder builder, CallbackInfo ci) {
 		builder.define(jgt$SHEARED, false);
+		builder.define(jgt$SADDLED, false);
+		builder.define(jgt$RIDE_CHARGE_TICKS, 0);
+		builder.define(jgt$RIDE_CHARGE_COOLDOWN_TICKS, 0);
+	}
+
+	public LivingEntity getControllingPassenger() {
+		return GoatRiding.getControllingPassenger((Goat)(Object)this);
+	}
+
+	protected Vec3 getRiddenInput(Player controller, Vec3 selfInput) {
+		return GoatRiding.getRiddenInput((Goat)(Object)this, controller, selfInput);
+	}
+
+	protected float getRiddenSpeed(Player controller) {
+		return GoatRiding.getRiddenSpeed((Goat)(Object)this);
+	}
+
+	protected void tickRidden(Player controller, Vec3 riddenInput) {
+		GoatRiding.tickRidden((Goat)(Object)this, controller);
+	}
+
+	@Override
+	public void onPlayerJump(int jumpAmount) {
+		// The charge starts on the server when START_RIDING_JUMP arrives; this callback only keeps the vanilla
+		// rideable-jump interface happy on the client.
+	}
+
+	@Override
+	public boolean canJump() {
+		Goat goat = (Goat)(Object)this;
+		return GoatRiding.isSaddled(goat) && GoatRiding.isRidden(goat);
+	}
+
+	@Override
+	public void handleStartJump(int jumpScale) {
+		if (((Goat)(Object)this).level() instanceof ServerLevel level) {
+			GoatRiding.startCharge(level, (Goat)(Object)this, jumpScale);
+		}
+	}
+
+	@Override
+	public void handleStopJump() {
+	}
+
+	@Override
+	public int getJumpCooldown() {
+		return GoatRiding.getChargeCooldownTicks((Goat)(Object)this);
 	}
 
 	@Inject(method = "aiStep", at = @At("TAIL"))
@@ -363,12 +500,14 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	private void jgt$saveTaming(ValueOutput output, CallbackInfo ci) {
 		GoatTaming.save((Goat)(Object)this, output);
 		GoatShearing.save((Goat)(Object)this, output);
+		GoatRiding.save((Goat)(Object)this, output);
 	}
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void jgt$loadTaming(ValueInput input, CallbackInfo ci) {
 		GoatTaming.load((Goat)(Object)this, input);
 		GoatShearing.load((Goat)(Object)this, input);
+		GoatRiding.load((Goat)(Object)this, input);
 		GoatStartle.resetAfterLoad((Goat)(Object)this);
 		GoatClimb.resetAfterLoad((Goat)(Object)this);
 	}

@@ -10,6 +10,7 @@ import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageBehavior;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.herd.GoatHerdBehavior;
+import com.justgoatthings.riding.GoatRiding;
 import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatFollowOwnerBehavior;
 import com.justgoatthings.taming.GoatLeash;
@@ -119,6 +120,13 @@ public abstract class GoatAiMixin {
 		if (GoatStartle.isActive(body)) {
 			// Startle owns the goat completely: it must beat fights, wild-leash, taming, follow/push, forage and climb.
 			body.getBrain().setActiveActivityToFirstValid(List.of(GoatStartle.ACTIVITY));
+			ci.cancel();
+			return;
+		}
+
+		if (GoatRiding.isRidden(body)) {
+			// The rider owns movement. Keep the brain idle; the goat's own activities resume after dismounting.
+			body.getBrain().setActiveActivityToFirstValid(List.of(Activity.IDLE));
 			ci.cancel();
 			return;
 		}

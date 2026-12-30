@@ -121,6 +121,11 @@ public final class GoatStartle {
 
 		data.start(now + duration, source);
 
+		// A rider cannot stay on a goat that is lying on its side; dismount before the startle pose takes over.
+		if (goat.isVehicle()) {
+			goat.ejectPassengers();
+		}
+
 		// Abort the current fight (including an in-progress ram), but keep tamed/taming/offended/herd/patience state.
 		GoatForageData forage = GoatForage.data(goat);
 
