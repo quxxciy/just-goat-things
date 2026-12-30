@@ -48,6 +48,7 @@
 ## Проверка и завершение работы
 
 - Минимум: `.\gradlew.bat build`, `runServer`, `runClient`, новый мир для worldgen, загрузка старого мира.
+- После сборки копировать `build\libs\justgoatthings-<версия>.jar` в инстанс PrismLauncher `C:\Users\admin\AppData\Roaming\PrismLauncher\instances\26.3\minecraft\mods`, заменяя предыдущий jar мода. `-sources.jar` в `mods` не класть.
 - Для серверных проверок можно использовать RCON (`run/rcon.ps1`); для приручения нужен реальный игрок в клиенте.
 - После проверки возвращать тестовые значения конфига к дефолтам.
 - В конце: обновить документацию (`README.md` обязательно; при необходимости `TECH_NOTES.md`, `DOCS/SPEC.md`, `DOCS/ROADMAP.md`, `TODO.md`), сделать коммит и push в `origin/main`.

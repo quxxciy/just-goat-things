@@ -1269,4 +1269,5 @@ Select-String -Path run\logs\latest.log -Pattern '\[horn\]'
 - Не добавлять жидкости, новые текстуры кальцита и собственный блочный тег соли.
 - Не реализовывать отложенные фичи «по пути»; порядок работ — в `DOCS/ROADMAP.md`.
 - Если API вынуждает отступить от SPEC — зафиксировать в `TECH_NOTES.md` и предложить варианты, а не менять дизайн молча.
+- После сборки копировать `build\libs\justgoatthings-<версия>.jar` в инстанс PrismLauncher `C:\Users\admin\AppData\Roaming\PrismLauncher\instances\26.3\minecraft\mods`, заменяя предыдущий jar мода; `-sources.jar` в `mods` не класть.
 - После завершённой функции обязательно обновить этот README: что делает, как работает и как проверить.
