@@ -324,6 +324,7 @@ public final class GoatRiding {
 			&& getRider(goat) == rider
 			&& isHoldingControlInMainHand(rider)
 			&& GoatTaming.isTamed(goat)
+			&& GoatTaming.hornCount(goat) > 0
 			&& isOwner(goat, rider)
 			&& !rider.isSpectator();
 	}
