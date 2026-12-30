@@ -7,6 +7,7 @@ import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
+import com.justgoatthings.forage.GoatForageData;
 import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.registry.ModBlocks;
@@ -479,6 +480,18 @@ public final class GoatTaming {
 			|| goat.isRemoved()
 			|| !goat.isAlive()
 			|| GoatStartle.isActive(goat)) {
+			return;
+		}
+
+		GoatForageData forage = GoatForage.data(goat);
+
+		if (forage.isOffendedStrike() && GoatForage.isFighting(goat)) {
+			// Already retaliating after an earlier hit: do not restart the run-up on every click. Keep the fight
+			// going and only refresh the offended state/window so the goat still flees after the ram.
+			data.startOffended(Math.max(
+				data.getOffendedUntil(),
+				now + JustGoatThingsConfig.offendedDurationTicks()
+			));
 			return;
 		}
 

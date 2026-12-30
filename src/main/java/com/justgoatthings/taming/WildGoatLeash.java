@@ -202,7 +202,9 @@ public final class WildGoatLeash {
 			boolean started = GoatStartle.tryStart(level, goat, "leash", now);
 
 			if (alreadyStartled || started) {
-				GoatTaming.data(goat).setOffendedUntil(0L);
+				// performFightRam may have restored the offended state from the hit; a successful startle must not
+				// leave the goat offended, so clear it completely.
+				GoatTaming.data(goat).clearActiveTaming();
 			} else {
 				data.startOffended(now + JustGoatThingsConfig.offendedDurationTicks());
 			}

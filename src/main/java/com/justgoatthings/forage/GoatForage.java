@@ -1289,10 +1289,10 @@ public final class GoatForage {
 			if (data.isPatienceStrike()) {
 				GoatPatience.onStrikeHit(level, goat, player, now);
 			} else if (data.isIgnorePlayerProtection() && !data.isSprintStrike()) {
-				// The offended state starts when taming fails, but the ram can take longer than the flee window.
-				// Extend it from the actual hit so the goat still flees for the full offended duration afterwards.
+				// The offended state starts when taming fails or the player hits the goat, but the ram can take
+				// longer than the flee window. Restore/extend it from the actual hit so the goat still flees.
 				GoatTamingData taming = GoatTaming.data(goat);
-				taming.setOffendedUntil(Math.max(
+				taming.startOffended(Math.max(
 					taming.getOffendedUntil(),
 					now + JustGoatThingsConfig.offendedDurationTicks()
 				));
