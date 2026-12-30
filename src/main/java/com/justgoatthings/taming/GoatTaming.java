@@ -6,6 +6,7 @@ import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.curse.GoatCurse;
 import com.justgoatthings.curse.GoatOutcastHunt;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageData;
@@ -133,8 +134,12 @@ public final class GoatTaming {
 		return isSalt(player.getMainHandItem()) || isSalt(player.getOffhandItem());
 	}
 
+	/**
+	 * Shift+salt calms goats around a normal player. A mountain outcast gets no such protection: goats ignore the
+	 * gesture, and the same rule makes taming impossible for an outcast because the taming interest requires it.
+	 */
 	public static boolean isProtected(Player player) {
-		return player.isShiftKeyDown() && holdsSalt(player);
+		return player.isShiftKeyDown() && holdsSalt(player) && !GoatCurse.isOutcast(player);
 	}
 
 	public static boolean isOwnerHit(Goat goat, DamageSource source) {
@@ -678,6 +683,11 @@ public final class GoatTaming {
 			return;
 		}
 
+		if (GoatCurse.isOutcast(player)) {
+			log("PLACE ignored outcast player pos=" + pos.toShortString() + " player=" + playerDesc(player));
+			return;
+		}
+
 		double radius = JustGoatThingsConfig.tamingBlockPlaceRadius();
 		Vec3 center = Vec3.atCenterOf(pos);
 		List<Goat> goats = level.getEntitiesOfClass(
@@ -905,6 +915,11 @@ public final class GoatTaming {
 			return;
 		}
 
+		if (GoatCurse.isOutcast(player)) {
+			fail(level, goat, data, player, now, "target player is a mountain outcast (taming1)");
+			return;
+		}
+
 		if (!player.isShiftKeyDown()) {
 			fail(level, goat, data, player, now, "player stopped sneaking (taming1)");
 			return;
@@ -930,6 +945,11 @@ public final class GoatTaming {
 
 		if (!isUsableTarget(player, level)) {
 			fail(level, goat, data, player, now, "target player unavailable (dead/spectator/other dimension) (taming2)");
+			return;
+		}
+
+		if (GoatCurse.isOutcast(player)) {
+			fail(level, goat, data, player, now, "target player is a mountain outcast (taming2)");
 			return;
 		}
 

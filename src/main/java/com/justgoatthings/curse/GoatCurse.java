@@ -88,6 +88,15 @@ public final class GoatCurse {
 		return cursedPlayers.contains(player.getUUID());
 	}
 
+	/**
+	 * True while the player is an outcast: the cursed horn is present or the visible "Mountain Outcast" effect is
+	 * active. The effect is the marker the curse scan gives out, but checking it as well keeps the gameplay behaviour
+	 * in sync with the visible effect (and lets the effect alone, e.g. from a command, trigger the same behaviour).
+	 */
+	public static boolean isOutcast(Player player) {
+		return isCursed(player) || player.hasEffect(ModEffects.MOUNTAIN_OUTCAST);
+	}
+
 	public static boolean hasCursedPlayers() {
 		return !cursedPlayers.isEmpty();
 	}
