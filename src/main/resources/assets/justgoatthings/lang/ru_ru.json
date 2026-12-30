@@ -380,5 +380,13 @@
   "text.autoconfig.justgoatthings.option.rideRamDamageMultiplier.@PrefixText": "Диапазон: 0.1 - 10.0",
   "text.autoconfig.justgoatthings.option.rideRamKnockback": "Отброс тарана на козе",
   "text.autoconfig.justgoatthings.option.rideRamKnockback.@Tooltip": "Множитель отброса цели при таране. Минимум: 0.0.",
-  "text.autoconfig.justgoatthings.option.rideRamKnockback.@PrefixText": "Минимум: 0.0"
+  "text.autoconfig.justgoatthings.option.rideRamKnockback.@PrefixText": "Минимум: 0.0",
+  "text.autoconfig.justgoatthings.option.rideRamEaseTicks": "Плавность тарана (тиков)",
+  "text.autoconfig.justgoatthings.option.rideRamEaseTicks.@Tooltip": "Сколько тиков отводится на плавный вход и выход рывка. 0 отключает плавность. Диапазон: 0 - 20.",
+  "text.autoconfig.justgoatthings.option.rideRamCameraLiftDegrees": "Подъём камеры при таране (градусы)",
+  "text.autoconfig.justgoatthings.option.rideRamCameraLiftDegrees.@Tooltip": "Насколько клиентская камера кратко поднимается вверх во время рывка. 0 отключает эффект. Диапазон: 0.0 - 20.0.",
+  "text.autoconfig.justgoatthings.option.rideRamCameraLiftDegrees.@PrefixText": "Диапазон: 0.0 - 20.0",
+  "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks": "Плавность камеры тарана (тиков)",
+  "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks.@Tooltip": "Сколько тиков камера поднимается и возвращается. Диапазон: 1 - 20",
+  "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks.@PrefixText": "Диапазон: 1 - 20"
 }

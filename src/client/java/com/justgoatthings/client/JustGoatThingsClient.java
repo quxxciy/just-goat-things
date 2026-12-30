@@ -1,12 +1,15 @@
 package com.justgoatthings.client;
 
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.registry.ModMenus;
 import me.shedaniel.autoconfig.AutoConfigClient;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 import me.shedaniel.autoconfig.util.Utils;
 import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.network.chat.Component;
 
 import java.util.Collections;
@@ -15,6 +18,8 @@ public class JustGoatThingsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		registerConfigGuiProviders();
+		MenuScreens.register(ModMenus.GOAT_INVENTORY, GoatInventoryScreen::new);
+		ClientTickEvents.END_CLIENT_TICK.register(client -> GoatRideCamera.tick());
 	}
 
 	private static void registerConfigGuiProviders() {

@@ -41,6 +41,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
@@ -62,7 +63,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatOutcastHuntAccess, GoatRidingAccess, PlayerRideableJumping {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatOutcastHuntAccess, GoatRidingAccess, PlayerRideableJumping, HasCustomInventoryScreen {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -250,6 +251,16 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 			return;
 		}
 
+		// Goat inventory: shift-use with an empty hand opens the saddle slot and the goat preview, like a horse.
+		if (stack.isEmpty() && player.isSecondaryUseActive() && GoatRiding.canOpenInventory(goat, player)) {
+			if (goat.level() instanceof ServerLevel) {
+				GoatRiding.openInventory(goat, player);
+			}
+
+			cir.setReturnValue(InteractionResult.SUCCESS);
+			return;
+		}
+
 		// Riding: a mod saddle goes on a tamed adult goat owned by the player. Mounting uses an empty hand or the
 		// salt on a stick itself, so the rider is ready to steer right away.
 		if (stack.is(ModItems.GOAT_SADDLE)) {
@@ -399,6 +410,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 		if (GoatStartle.isActive(goat)) {
 			// The whole goat is busy lying on its side; no taming, leash, forage, climb, patience or herd logic.
+			GoatRiding.cancel(level, goat);
 			return;
 		}
 
@@ -424,6 +436,11 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		builder.define(jgt$SHEARED, false);
 		builder.define(jgt$SADDLED, false);
 		builder.define(jgt$RIDE_RAM_TICKS, 0);
+	}
+
+	@Override
+	public void openCustomInventoryScreen(Player player) {
+		GoatRiding.openInventory((Goat)(Object)this, player);
 	}
 
 	public LivingEntity getControllingPassenger() {

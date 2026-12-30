@@ -11,6 +11,7 @@ import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModCreativeTab;
 import com.justgoatthings.registry.ModEffects;
 import com.justgoatthings.registry.ModItems;
+import com.justgoatthings.registry.ModMenus;
 import com.justgoatthings.riding.GoatRiding;
 import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatTaming;
@@ -37,6 +38,7 @@ public class JustGoatThings implements ModInitializer {
 		ModBlocks.register();
 		ModBlockEntities.register();
 		ModItems.register();
+		ModMenus.register();
 		ModEffects.register();
 		ModCreativeTab.register();
 		JustGoatThingsConfig.register();

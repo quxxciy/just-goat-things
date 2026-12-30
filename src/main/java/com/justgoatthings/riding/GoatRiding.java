@@ -8,8 +8,11 @@ import com.justgoatthings.forage.GoatForageData;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -21,8 +24,10 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.storage.ValueInput;
@@ -47,6 +52,7 @@ public final class GoatRiding {
 	/** Empty activity used while a rider is in control, so no vanilla goat brain behavior runs. */
 	public static final Activity ACTIVITY = new Activity("justgoatthings:riding");
 	private static final String SADDLED_TAG = "Saddled";
+	private static final String SADDLE_ITEM_TAG = "SaddleItem";
 	private static final float MIN_JUMP_POWER = 0.42F;
 
 	private GoatRiding() {
@@ -62,6 +68,75 @@ public final class GoatRiding {
 
 	public static void setSaddled(Goat goat, boolean saddled) {
 		((GoatRidingAccess)(Object)goat).jgt$setSaddled(saddled);
+	}
+
+	public static ItemStack getSaddleStack(Goat goat) {
+		return data(goat).getSaddle();
+	}
+
+	/**
+	 * Replaces the saddle item and keeps the synced saddle flag in step. Removing the saddle while a player is
+	 * riding ends the ride and the current ram, so the goat cannot stay controllable without a saddle.
+	 */
+	public static void setSaddleStack(Goat goat, ItemStack stack) {
+		ItemStack normalized = stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
+		boolean wasSaddled = isSaddled(goat);
+		data(goat).setSaddle(normalized);
+		setSaddled(goat, !normalized.isEmpty());
+
+		if (wasSaddled && normalized.isEmpty()) {
+			if (goat.level() instanceof ServerLevel level) {
+				setRamTicks(goat, 0);
+				setHeadLowered(level, goat, false);
+			}
+
+			data(goat).resetTransient();
+
+			if (!goat.getPassengers().isEmpty()) {
+				goat.ejectPassengers();
+			}
+		}
+	}
+
+	public static GoatSaddleContainer saddleInventory(Goat goat) {
+		return new GoatSaddleContainer(goat);
+	}
+
+	public static boolean canOpenInventory(Goat goat, Player player) {
+		if (goat.isBaby() || player.isSpectator()) {
+			return false;
+		}
+
+		if (goat.level() instanceof ServerLevel) {
+			return GoatTaming.isTamed(goat) && isOwner(goat, player);
+		}
+
+		// The owner and tamed state are server-side NBT; let the client predict success and let the server decide.
+		return true;
+	}
+
+	public static void openInventory(Goat goat, Player player) {
+		if (!(player instanceof ServerPlayer serverPlayer) || !canOpenInventory(goat, player)) {
+			return;
+		}
+
+		serverPlayer.openMenu(new ExtendedMenuProvider<Integer>() {
+			@Override
+			public Integer getScreenOpeningData(ServerPlayer player) {
+				return goat.getId();
+			}
+
+			@Override
+			public Component getDisplayName() {
+				return goat.getDisplayName();
+			}
+
+			@Override
+			public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+				return new GoatInventoryMenu(containerId, inventory, goat);
+			}
+		});
+		log("INVENTORY open goat=" + GoatTaming.goatDesc(goat) + " player=" + GoatTaming.playerDesc(player));
 	}
 
 	public static @Nullable Player getRider(Goat goat) {
@@ -103,8 +178,9 @@ public final class GoatRiding {
 	}
 
 	public static void saddle(ServerLevel level, Goat goat, Player player, ItemStack saddleStack) {
+		ItemStack placed = saddleStack.copyWithCount(1);
 		saddleStack.consume(1, player);
-		setSaddled(goat, true);
+		setSaddleStack(goat, placed);
 		level.playSound(null, goat, SoundEvents.HORSE_SADDLE, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		log("SADDLE goat=" + GoatTaming.goatDesc(goat)
 			+ " player=" + GoatTaming.playerDesc(player)
@@ -188,8 +264,8 @@ public final class GoatRiding {
 
 		if (ramming) {
 			// The ram keeps a short forward lunge even if W is not held. It also keeps going if the salt on a stick
-			// broke on the very use that started the ram.
-			forward = Math.max(forward, 1.0F);
+			// broke on the very use that started the ram. The lunge input eases in and out with the speed boost.
+			forward = Math.max(forward, ramEaseFactor(goat));
 		}
 
 		return new Vec3(controller.xxa * 0.5F, 0.0, forward);
@@ -199,17 +275,48 @@ public final class GoatRiding {
 		double multiplier = JustGoatThingsConfig.rideSpeedMultiplier();
 
 		if (getRamTicks(goat) > 0) {
-			multiplier *= JustGoatThingsConfig.rideRamSpeedMultiplier();
+			double ramMultiplier = JustGoatThingsConfig.rideRamSpeedMultiplier();
+			multiplier *= 1.0 + (ramMultiplier - 1.0) * ramEaseFactor(goat);
 		}
 
 		return (float)(goat.getAttributeValue(Attributes.MOVEMENT_SPEED) * multiplier);
 	}
 
+	/**
+	 * Smoothstep factor for the ram speed/input. It is 0 at the first tick, reaches 1 in the middle and falls back
+	 * to 0 at the last tick of {@code rideRamDurationTicks}; values are clamped so the configured duration always
+	 * has a stable plateau when ease ticks are small enough.
+	 */
+	private static float ramEaseFactor(Goat goat) {
+		int remaining = getRamTicks(goat);
+		int duration = JustGoatThingsConfig.rideRamDurationTicks();
+
+		if (remaining <= 0 || duration <= 0) {
+			return 1.0F;
+		}
+
+		int easeTicks = Math.min(JustGoatThingsConfig.rideRamEaseTicks(), duration / 2);
+
+		if (easeTicks <= 0) {
+			return 1.0F;
+		}
+
+		int elapsed = duration - remaining;
+		float easeIn = Mth.clamp(elapsed / (float)easeTicks, 0.0F, 1.0F);
+		float easeOut = Mth.clamp((remaining - 1) / (float)easeTicks, 0.0F, 1.0F);
+		float t = Math.min(easeIn, easeOut);
+		return t * t * (3.0F - 2.0F * t);
+	}
+
 	public static void tickRidden(Goat goat, Player controller) {
-		// Vanilla LivingEntity.tickRidden is empty; a rideable animal has to turn to the rider itself.
+		// Vanilla LivingEntity.tickRidden is empty; a rideable animal has to turn to the rider itself. The camera
+		// yaw is the movement direction, but the head must not copy the camera pitch/yaw rigidly: keep the body
+		// aligned with the rider, keep the head level, and use the goat's own clamped head yaw relative to the body.
 		goat.setYRot(controller.getYRot());
-		goat.setXRot(controller.getXRot() * 0.5F);
-		goat.yRotO = goat.yBodyRot = goat.yHeadRot = goat.getYRot();
+		goat.setXRot(0.0F);
+		goat.yRotO = goat.yBodyRot = goat.getYRot();
+		goat.setYHeadRot(goat.getYRot());
+		goat.yHeadRotO = goat.yHeadRot;
 	}
 
 	/**
@@ -290,6 +397,7 @@ public final class GoatRiding {
 				setRamTicks(goat, 0);
 			}
 
+			setHeadLowered(level, goat, false);
 			data.setRammed(false);
 			data.setLastRamPosition(null);
 			return;
@@ -298,6 +406,7 @@ public final class GoatRiding {
 		int ramTicks = getRamTicks(goat);
 
 		if (ramTicks <= 0) {
+			setHeadLowered(level, goat, false);
 			data.setRammed(false);
 			data.setLastRamPosition(null);
 			return;
@@ -314,6 +423,31 @@ public final class GoatRiding {
 		if (getRamTicks(goat) > 0) {
 			setRamTicks(goat, getRamTicks(goat) - 1);
 		}
+
+		if (getRamTicks(goat) <= 0) {
+			setHeadLowered(level, goat, false);
+		}
+	}
+
+	/**
+	 * Stops any active ram and resets the vanilla head-lowering animation. Called when another reaction takes over
+	 * (for example startle) or when the saddle is removed.
+	 */
+	public static void cancel(ServerLevel level, Goat goat) {
+		setRamTicks(goat, 0);
+		setHeadLowered(level, goat, false);
+		data(goat).resetTransient();
+	}
+
+	private static void setHeadLowered(ServerLevel level, Goat goat, boolean lowered) {
+		GoatRidingData data = data(goat);
+
+		if (data.isHeadLowered() == lowered) {
+			return;
+		}
+
+		data.setHeadLowered(lowered);
+		level.broadcastEntityEvent(goat, (byte)(lowered ? 58 : 59));
 	}
 
 	public static boolean canRam(Goat goat, @Nullable Player rider) {
@@ -347,6 +481,7 @@ public final class GoatRiding {
 		data.setRammed(false);
 		data.setLastRamPosition(goat.position());
 		setRamTicks(goat, JustGoatThingsConfig.rideRamDurationTicks());
+		setHeadLowered(level, goat, true);
 		player.getCooldowns().addCooldown(stack, JustGoatThingsConfig.rideRamCooldownTicks());
 		damageRamItem(level, player, stack);
 		level.playSound(null, goat, SoundEvents.GOAT_PREPARE_RAM, SoundSource.NEUTRAL, 0.7F, 0.9F);
@@ -441,6 +576,7 @@ public final class GoatRiding {
 			1.0F,
 			1.0F
 		);
+		setHeadLowered(level, goat, false);
 		log("RAM hit goat=" + GoatTaming.goatDesc(goat)
 			+ " player=" + GoatTaming.playerDesc(rider)
 			+ " target=" + (target instanceof Goat other ? GoatTaming.goatDesc(other) : target.getName().getString())
@@ -474,6 +610,7 @@ public final class GoatRiding {
 		}
 
 		setRamTicks(goat, 0);
+		setHeadLowered(level, goat, false);
 		log("HORN SNAP goat=" + GoatTaming.goatDesc(goat)
 			+ " block=" + facing.toShortString()
 			+ " dropped=" + dropped);
@@ -522,23 +659,54 @@ public final class GoatRiding {
 	}
 
 	public static void save(Goat goat, ValueOutput output) {
+		ItemStack saddle = data(goat).getSaddle();
 		output.putBoolean(SADDLED_TAG, isSaddled(goat));
+
+		if (!saddle.isEmpty()) {
+			output.store(SADDLE_ITEM_TAG, ItemStack.CODEC, saddle);
+		}
 	}
 
 	public static void load(Goat goat, ValueInput input) {
-		boolean saddled = input.getBooleanOr(SADDLED_TAG, false) && GoatTaming.isTamed(goat) && !goat.isBaby();
-		setSaddled(goat, saddled);
+		ItemStack saddle = input.read(SADDLE_ITEM_TAG, ItemStack.CODEC).orElse(ItemStack.EMPTY);
+		boolean oldSaddled = input.getBooleanOr(SADDLED_TAG, false);
+
+		// Old saves only had the Saddled flag. Convert it to a real saddle item in the new slot.
+		if (saddle.isEmpty() && oldSaddled) {
+			saddle = new ItemStack(ModItems.GOAT_SADDLE);
+		}
+
+		if (!saddle.is(ModItems.GOAT_SADDLE)) {
+			saddle = ItemStack.EMPTY;
+		}
+
+		if (!GoatTaming.isTamed(goat) || goat.isBaby()) {
+			saddle = ItemStack.EMPTY;
+		}
+
+		data(goat).setSaddle(saddle);
+		setSaddled(goat, !saddle.isEmpty());
 		data(goat).resetTransient();
 		setRamTicks(goat, 0);
 	}
 
 	public static void dropSaddleOnDeath(Goat goat) {
-		if (!(goat.level() instanceof ServerLevel level) || !isSaddled(goat)) {
+		if (!(goat.level() instanceof ServerLevel level)) {
 			return;
 		}
 
+		ItemStack saddle = data(goat).getSaddle();
+		boolean saddled = isSaddled(goat) || !saddle.isEmpty();
+
+		if (!saddled) {
+			return;
+		}
+
+		cancel(level, goat);
+		data(goat).setSaddle(ItemStack.EMPTY);
 		setSaddled(goat, false);
-		goat.spawnAtLocation(level, new ItemStack(ModItems.GOAT_SADDLE));
+		ItemStack dropped = saddle.isEmpty() ? new ItemStack(ModItems.GOAT_SADDLE) : saddle;
+		goat.spawnAtLocation(level, dropped);
 		log("DEATH saddle dropped goat=" + GoatTaming.goatDesc(goat));
 	}
 

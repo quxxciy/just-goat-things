@@ -380,5 +380,13 @@
   "text.autoconfig.justgoatthings.option.rideRamDamageMultiplier.@PrefixText": "Range: 0.1 - 10.0",
   "text.autoconfig.justgoatthings.option.rideRamKnockback": "Mounted ram knockback",
   "text.autoconfig.justgoatthings.option.rideRamKnockback.@Tooltip": "Multiplier for target knockback when ramming. Minimum: 0.0.",
-  "text.autoconfig.justgoatthings.option.rideRamKnockback.@PrefixText": "Minimum: 0.0"
+  "text.autoconfig.justgoatthings.option.rideRamKnockback.@PrefixText": "Minimum: 0.0",
+  "text.autoconfig.justgoatthings.option.rideRamEaseTicks": "Ram ease ticks",
+  "text.autoconfig.justgoatthings.option.rideRamEaseTicks.@Tooltip": "Ticks used to ease the lunge in and out. 0 disables easing. Range: 0 - 20.",
+  "text.autoconfig.justgoatthings.option.rideRamCameraLiftDegrees": "Ram camera lift (degrees)",
+  "text.autoconfig.justgoatthings.option.rideRamCameraLiftDegrees.@Tooltip": "How far the client camera briefly lifts during a ram. 0 disables the effect. Range: 0.0 - 20.0.",
+  "text.autoconfig.justgoatthings.option.rideRamCameraLiftDegrees.@PrefixText": "Range: 0.0 - 20.0",
+  "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks": "Ram camera smooth ticks",
+  "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks.@Tooltip": "Ticks for the camera lift to rise and return. Range: 1 - 20",
+  "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks.@PrefixText": "Range: 1 - 20"
 }

@@ -656,6 +656,18 @@ public final class JustGoatThingsConfig implements ConfigData {
 	@ConfigEntry.Gui.PrefixText
 	public double rideRamKnockback = 2.5;
 
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = 20)
+	public int rideRamEaseTicks = 3;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double rideRamCameraLiftDegrees = 4.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 20)
+	public int rideRamCameraSmoothTicks = 3;
+
 	@Override
 	public void validatePostLoad() {
 		// AutoConfig's BoundedDiscrete annotation only configures the GUI in Cloth Config 26.3;
@@ -842,6 +854,9 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.rideRamCooldownTicks = Math.max(0, this.rideRamCooldownTicks);
 		this.rideRamDamageMultiplier = Math.max(0.1, Math.min(10.0, this.rideRamDamageMultiplier));
 		this.rideRamKnockback = Math.max(0.0, this.rideRamKnockback);
+		this.rideRamEaseTicks = Math.max(0, Math.min(20, this.rideRamEaseTicks));
+		this.rideRamCameraLiftDegrees = Math.max(0.0, Math.min(20.0, this.rideRamCameraLiftDegrees));
+		this.rideRamCameraSmoothTicks = Math.max(1, Math.min(20, this.rideRamCameraSmoothTicks));
 
 		if (this.dripRestoreMinTicks > this.dripRestoreMaxTicks) {
 			int swap = this.dripRestoreMinTicks;
@@ -1452,5 +1467,17 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double rideRamKnockback() {
 		return config().rideRamKnockback;
+	}
+
+	public static int rideRamEaseTicks() {
+		return config().rideRamEaseTicks;
+	}
+
+	public static double rideRamCameraLiftDegrees() {
+		return config().rideRamCameraLiftDegrees;
+	}
+
+	public static int rideRamCameraSmoothTicks() {
+		return config().rideRamCameraSmoothTicks;
 	}
 }

@@ -17,7 +17,8 @@
 		"client.GoatClimbRendererMixin",
 		"client.GoatModelMixin",
 		"client.GoatRendererMixin",
-		"client.GoatRenderStateMixin"
+		"client.GoatRenderStateMixin",
+		"client.GoatRideCameraMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
