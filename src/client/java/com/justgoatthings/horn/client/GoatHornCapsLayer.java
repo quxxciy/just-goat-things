@@ -1,6 +1,7 @@
 package com.justgoatthings.horn.client;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.horn.client.GoatHornCapsHornModel.Bounds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.animal.goat.GoatModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -12,32 +13,33 @@ import net.minecraft.client.renderer.entity.state.GoatRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Semi-transparent green caps rendered over each present horn.
  *
- * <p>The preferred path captures the animated world poses of the live {@code left_horn}/{@code right_horn} parts
- * from the renderer's current model and renders the cap geometry with those poses. The current model is the vanilla
- * model or the model substituted by EMF/resource packs, so the caps follow Fresh Animations and other CEM animations
- * without adding any EMF dependency. When those part names or cubes are absent (for example a heavily custom model),
- * the old self-contained fallback layer is used.</p>
+ * <p>The preferred path captures the animated world pose and real cube bounds of the live {@code left_horn}/
+ * {@code right_horn} parts from the renderer's current model. The cap geometry is built from those bounds, so it wraps
+ * the actual horn geometry of vanilla, EMF/Fresh Animations and other resource packs. The current model is the vanilla
+ * model or the substituted one, so this works without adding any EMF dependency. When the expected part names or cubes
+ * are absent, the old self-contained fallback layer is used.</p>
  */
 public final class GoatHornCapsLayer extends RenderLayer<GoatRenderState, GoatModel> {
 	private static final Identifier CAPS_TEXTURE = JustGoatThings.id(
 		"textures/entity/goat/goat_horn_caps.png"
 	);
+	/**
+	 * Horn geometry is static for a given resource pack, so the baked cap model is reused by cube bounds. A resource
+	 * reload that changes the horn size produces new bounds and therefore a new cache entry; the old model is not
+	 * rebuilt on subsequent frames.
+	 */
+	private static final Map<Bounds, GoatHornCapsHornModel> LIVE_MODELS = new ConcurrentHashMap<>();
 	private final GoatHornCapsModel fallbackModel;
-	private final GoatHornCapsHornModel leftHornModel;
-	private final GoatHornCapsHornModel rightHornModel;
 
 	public GoatHornCapsLayer(RenderLayerParent<GoatRenderState, GoatModel> renderer) {
 		super(renderer);
 		this.fallbackModel = new GoatHornCapsModel(GoatHornCapsModel.createBodyLayer().bakeRoot());
-		this.leftHornModel = new GoatHornCapsHornModel(
-			GoatHornCapsHornModel.createBodyLayer(true).bakeRoot()
-		);
-		this.rightHornModel = new GoatHornCapsHornModel(
-			GoatHornCapsHornModel.createBodyLayer(false).bakeRoot()
-		);
 	}
 
 	@Override
@@ -61,11 +63,23 @@ public final class GoatHornCapsLayer extends RenderLayer<GoatRenderState, GoatMo
 
 		if (leftLive || rightLive) {
 			if (leftLive) {
-				submitLive(submitNodeCollector, lightCoords, state, this.leftHornModel, live.left);
+				submitLive(
+					submitNodeCollector,
+					lightCoords,
+					state,
+					liveModel(live.left.bounds()),
+					live.left.pose()
+				);
 			}
 
 			if (rightLive) {
-				submitLive(submitNodeCollector, lightCoords, state, this.rightHornModel, live.right);
+				submitLive(
+					submitNodeCollector,
+					lightCoords,
+					state,
+					liveModel(live.right.bounds()),
+					live.right.pose()
+				);
 			}
 
 			return;
@@ -83,6 +97,15 @@ public final class GoatHornCapsLayer extends RenderLayer<GoatRenderState, GoatMo
 			-1,
 			null,
 			state.outlineColor
+		);
+	}
+
+	private static GoatHornCapsHornModel liveModel(Bounds bounds) {
+		return LIVE_MODELS.computeIfAbsent(
+			bounds,
+			value -> new GoatHornCapsHornModel(
+				GoatHornCapsHornModel.createBodyLayer(value).bakeRoot()
+			)
 		);
 	}
 
@@ -109,26 +132,30 @@ public final class GoatHornCapsLayer extends RenderLayer<GoatRenderState, GoatMo
 	}
 
 	/**
-	 * Walks the live model and snapshots the accumulated pose at each horn cube. Vanilla uses {@code left_horn} and
-	 * {@code right_horn}; Fresh Animations keeps the actual horn geometry in {@code left_horn2}/{@code right_horn2}
-	 * under a {@code body/EMF_body/EMF_head2} path, and EMF prefixes every imported part name with {@code EMF_}.
-	 * Stripping that prefix before matching the last path segment covers both vanilla and EMF names.
+	 * Walks the live model and snapshots the accumulated pose and cube bounds at each horn cube. Vanilla uses
+	 * {@code left_horn}/{@code right_horn}; Fresh Animations keeps the actual geometry in
+	 * {@code left_horn2}/{@code right_horn2} under a {@code body/EMF_body/EMF_head2} path, and EMF prefixes imported
+	 * part names with {@code EMF_}. Stripping that prefix before matching the last path segment covers both.
 	 */
 	private static final class LiveHornPoses {
-		private PoseStack.Pose left;
-		private PoseStack.Pose right;
+		private CapturedHorn left;
+		private CapturedHorn right;
 
 		private static LiveHornPoses capture(ModelPart root, PoseStack poseStack) {
 			LiveHornPoses poses = new LiveHornPoses();
 			root.visit(poseStack, (pose, name, cubeIndex, cube) -> {
 				String last = lastSegment(name);
 				if (poses.left == null && isHornSegment(last, true)) {
-					poses.left = pose.copy();
+					poses.left = new CapturedHorn(pose.copy(), boundsOf(cube));
 				} else if (poses.right == null && isHornSegment(last, false)) {
-					poses.right = pose.copy();
+					poses.right = new CapturedHorn(pose.copy(), boundsOf(cube));
 				}
 			});
 			return poses;
+		}
+
+		private static Bounds boundsOf(ModelPart.Cube cube) {
+			return new Bounds(cube.minX, cube.minY, cube.minZ, cube.maxX, cube.maxY, cube.maxZ);
 		}
 
 		private static String lastSegment(String path) {
@@ -145,5 +172,8 @@ public final class GoatHornCapsLayer extends RenderLayer<GoatRenderState, GoatMo
 			String normalized = stripEmfPrefix(segment);
 			return normalized.equals(base) || normalized.startsWith(base);
 		}
+	}
+
+	private record CapturedHorn(PoseStack.Pose pose, Bounds bounds) {
 	}
 }
