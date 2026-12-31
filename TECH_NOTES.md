@@ -2248,3 +2248,25 @@
 - `.\gradlew.bat runServer --console=plain` — сервер загрузился до `Done`, в списке модов `justgoatthings 0.7-beta`, ошибок загрузки нет; сервер остановлен.
 - Jar `0.7-beta` скопирован в PrismLauncher-инстанс, старый `0.6-beta` удалён.
 - `runClient` не запускался; визуальная проверка остаётся за владельцем.
+
+## 79. Декоративные рога игрока `goat_horns`
+
+Дата: 2026-12-31.
+
+### 79.1. Что изменено
+
+- Добавлен предмет `justgoatthings:goat_horns`: стак 1, `Equippable` в `EquipmentSlot.HEAD` без equipment-asset (ванильный `HumanoidArmorLayer` его не рисует), рецепт `H H` из двух `minecraft:goat_horn`, creative-вкладка, локализации и тултип. Проверка наличия рогов на игроке — `PlayerGoatHornsItem.isWearing(Player/ItemStack)`, отдельного NBT нет: источник истины — слот головы.
+- 3D item-модель `models/item/goat_horns.json` собрана из групп `bone` и `horns` экспорта `head_player.jem` (12 боксов), референсная `head` исключена. Модель отцентрирована и уменьшена (масштаб 0.8), чтобы влезать в 16×16×16; родитель `minecraft:block/block`, чтобы получить стандартные display-трансформации. `invertAxis: "xy"` для item-модели не применяется: модель строится в Y-up пространстве Blockbench. Для зеркальных подмоделей U-координаты развёрнуты, а east/west переставлены — как в экспорте Blockbench.
+- Текстура `horns.png` скопирована в `assets/justgoatthings/textures/entity/goat_horns.png`. В экспорте группа `bone` не имела override текстуры и тянула `head_player.png`; в мод перенесена только `horns.png`, обе группы рогов используют её. Если боковые рога должны краситься текстурой головы игрока, это отдельное решение.
+- Клиентский слой `PlayerGoatHornsLayer` на `AvatarRenderer` (в 26.3 рендер игрока — `AvatarRenderer`/`AvatarRenderState`, не `PlayerRenderer`), регистрация — миксином в конструктор `AvatarRenderer`. Слой ищет в живом `PlayerModel` куб части с последним сегментом имени `head` после снятия `EMF_`, берёт `pose.copy()` и границы куба, затем рисует самостоятельную модель рогов в этой позе. Позиция модели сдвигается на разницу между каноническим кубом головы `(-4,-8,-4)..(4,0,4)` и живыми границами: это покрывает и ванильный `head`, и `EMF_head` с другой локальной системой координат. EMF-классы и зависимость не добавлены.
+- Модель рогов `PlayerGoatHornsModel` — `EntityModel<AvatarRenderState>` с двумя частями: обычные боксы и `mirror()`-боксы. Координаты переведены из CEM-пространства с учётом `invertAxis: "xy"`: X и Y инвертированы как у EMF (`x' = -x-w`, `y' = -y-h`), зеркальные подмодели помечены `.mirror()`. Слой не привязан к анимациям напрямую: EMF применяет анимации головы до `submit`, поэтому рога следуют FA Player Extension автоматически.
+- Терпение: в `GoatPatience.tick` после прыжкового множителя шаг умножается на `goatHornsPatienceMultiplier` (0.5) для обычной дикой козы или на `goatHornsMotherPatienceMultiplier` (2.0) для матери стада, если отслеживаемый игрок носит рога. Дедлайн и порог «Внимание» не меняются, меняется только скорость накопления; при снятии рогов скорость возвращается. Оба поля добавлены в конфиг с валидацией 0.05..10.0 и геттерами.
+- README, SPEC 3.1/18.1, ROADMAP, TODO и этот раздел обновлены.
+
+### 79.2. Проверка
+
+- `.\gradlew.bat build --console=plain` — успешно; jar `build/libs/justgoatthings-0.7-beta.jar`, SHA-256 `0F272DDD380A7C0E53ABB85B2EC087D63F69D7407A9F139953B3540598214DAB`.
+- В jar проверено наличие `items/goat_horns.json`, `models/item/goat_horns.json`, `textures/entity/goat_horns.png`, `recipe/goat_horns.json`, классов предмета, слоя, модели и миксина.
+- `.\gradlew.bat runServer --console=plain` — мод `justgoatthings 0.7-beta` загрузился, сервер дошёл до `Done`, ошибок загрузки/миксинов нет; сервер остановлен.
+- Jar скопирован в PrismLauncher-инстанс вместо старого `0.7-beta`.
+- `runClient` не запускался. Визуальная проверка остаётся за владельцем: 3D-иконка в инвентаре, рога на голове в ванили и с FA Player Extension, отсутствие смещения/переворота, снятие рогов; тайминги терпения с рогами и без.

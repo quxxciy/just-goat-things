@@ -19,6 +19,7 @@
 		"TargetingConditionsMixin"
 	],
 	"client": [
+		"client.AvatarRendererMixin",
 		"client.EquipmentLayerRendererMixin",
 		"client.GoatClimbRendererMixin",
 		"client.GoatModelLayerMixin",

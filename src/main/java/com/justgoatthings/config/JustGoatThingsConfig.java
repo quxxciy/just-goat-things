@@ -565,6 +565,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
+	public double goatHornsPatienceMultiplier = 0.5;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double goatHornsMotherPatienceMultiplier = 2.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
 	public double herdMotherSpawnChance = 0.15;
 
 	@ConfigEntry.Gui.Tooltip
@@ -911,6 +919,8 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.patienceJumpTickMultiplier = Math.max(1.0, this.patienceJumpTickMultiplier);
 		this.patienceAlertSoundIntervalTicks = Math.max(0, this.patienceAlertSoundIntervalTicks);
 		this.patienceCooldownTicks = Math.max(0, this.patienceCooldownTicks);
+		this.goatHornsPatienceMultiplier = Math.max(0.05, Math.min(10.0, this.goatHornsPatienceMultiplier));
+		this.goatHornsMotherPatienceMultiplier = Math.max(0.05, Math.min(10.0, this.goatHornsMotherPatienceMultiplier));
 		this.herdMotherSpawnChance = Math.max(0.0, Math.min(1.0, this.herdMotherSpawnChance));
 		this.herdMotherChildSpawnRadius = Math.max(0.0, this.herdMotherChildSpawnRadius);
 		this.herdMotherChildCountMin = Math.max(0, Math.min(16, this.herdMotherChildCountMin));
@@ -1480,6 +1490,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int patienceCooldownTicks() {
 		return config().patienceCooldownTicks;
+	}
+
+	public static double goatHornsPatienceMultiplier() {
+		return config().goatHornsPatienceMultiplier;
+	}
+
+	public static double goatHornsMotherPatienceMultiplier() {
+		return config().goatHornsMotherPatienceMultiplier;
 	}
 
 	public static double herdMotherSpawnChance() {

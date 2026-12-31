@@ -6,6 +6,7 @@ import com.justgoatthings.curse.GoatCurse;
 import com.justgoatthings.curse.GoatOutcastHunt;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.herd.GoatHerd;
+import com.justgoatthings.horn.PlayerGoatHornsItem;
 import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.WildGoatLeash;
@@ -124,6 +125,7 @@ public final class GoatPatience {
 					step = Math.max(1, (int)Math.round(step * JustGoatThingsConfig.patienceJumpTickMultiplier()));
 				}
 
+				step = applyGoatHornsMultiplier(goat, tracked, step);
 				int next = Math.min(currentDeadline(goat, data), previous + step);
 				data.setPatienceTicks(next);
 
@@ -227,6 +229,22 @@ public final class GoatPatience {
 		}
 
 		return player.isJumping();
+	}
+
+	/**
+	 * The player's decorative goat horns make ordinary wild goats more patient, but the herd mother less patient. The
+	 * modifier applies only while the horns are actually in the head slot of the tracked player. The alert threshold
+	 * and rolled deadline stay the same; only the rate at which patience fills changes.
+	 */
+	private static int applyGoatHornsMultiplier(Goat goat, Player player, int step) {
+		if (!PlayerGoatHornsItem.isWearing(player)) {
+			return step;
+		}
+
+		double multiplier = GoatHerd.isMother(goat)
+			? JustGoatThingsConfig.goatHornsMotherPatienceMultiplier()
+			: JustGoatThingsConfig.goatHornsPatienceMultiplier();
+		return Math.max(1, (int)Math.round(step * multiplier));
 	}
 
 	private static boolean isUsableTarget(ServerLevel level, Player player) {

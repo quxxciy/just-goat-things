@@ -5,6 +5,7 @@ import com.justgoatthings.boots.GoatFurBootsItem;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.curse.CursedGoatHornItem;
 import com.justgoatthings.horn.GoatHornCapsItem;
+import com.justgoatthings.horn.PlayerGoatHornsItem;
 import com.justgoatthings.item.SaltOnAStickItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -106,6 +108,14 @@ public final class ModItems {
 	public static final Item GOAT_HORN_CAPS = register(
 		"goat_horn_caps",
 		new GoatHornCapsItem(new Item.Properties().setId(itemKey("goat_horn_caps")).stacksTo(1))
+	);
+	public static final Item GOAT_HORNS = register(
+		"goat_horns",
+		new PlayerGoatHornsItem(new Item.Properties()
+			.setId(itemKey("goat_horns"))
+			.stacksTo(1)
+			// A decorative head item: no equipment asset, so the vanilla armor layer never draws a helmet.
+			.equippable(EquipmentSlot.HEAD))
 	);
 	public static final Item GOAT_FUR_BOOTS = register(
 		"goat_fur_boots",
