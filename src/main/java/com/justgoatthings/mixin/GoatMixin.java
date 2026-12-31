@@ -1,6 +1,9 @@
 package com.justgoatthings.mixin;
 
 import com.justgoatthings.GoatHealing;
+import com.justgoatthings.boots.GoatBoots;
+import com.justgoatthings.boots.GoatBootsAccess;
+import com.justgoatthings.boots.GoatBootsData;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.climb.GoatClimbAccess;
 import com.justgoatthings.climb.GoatClimbData;
@@ -67,7 +70,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatHornAccess, GoatOutcastHuntAccess, GoatRidingAccess, PlayerRideableJumping, HasCustomInventoryScreen {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatHornAccess, GoatOutcastHuntAccess, GoatRidingAccess, GoatBootsAccess, PlayerRideableJumping, HasCustomInventoryScreen {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -84,6 +87,9 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private static final EntityDataAccessor<Integer> jgt$RIDE_RAM_TICKS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
+
+	@Unique
+	private static final EntityDataAccessor<ItemStack> jgt$BOOTS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.ITEM_STACK);
 
 	@Unique
 	private static final EntityDataAccessor<Integer> jgt$LEFT_HORN_SHARPNESS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
@@ -117,6 +123,9 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private GoatRidingData jgt$ridingData;
+
+	@Unique
+	private GoatBootsData jgt$bootsData;
 
 	@Override
 	public GoatTamingData jgt$getTamingData() {
@@ -188,6 +197,25 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		}
 
 		return this.jgt$ridingData;
+	}
+
+	@Override
+	public GoatBootsData jgt$getBootsData() {
+		if (this.jgt$bootsData == null) {
+			this.jgt$bootsData = new GoatBootsData();
+		}
+
+		return this.jgt$bootsData;
+	}
+
+	@Override
+	public ItemStack jgt$getSyncedBoots() {
+		return ((Goat)(Object)this).getEntityData().get(jgt$BOOTS);
+	}
+
+	@Override
+	public void jgt$setSyncedBoots(ItemStack stack) {
+		((Goat)(Object)this).getEntityData().set(jgt$BOOTS, stack == null ? ItemStack.EMPTY : stack);
 	}
 
 	@Override
@@ -545,6 +573,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		builder.define(jgt$SHEARED, false);
 		builder.define(jgt$SADDLED, false);
 		builder.define(jgt$RIDE_RAM_TICKS, 0);
+		builder.define(jgt$BOOTS, ItemStack.EMPTY);
 		builder.define(jgt$LEFT_HORN_SHARPNESS, GoatHorns.maxSharpness());
 		builder.define(jgt$RIGHT_HORN_SHARPNESS, GoatHorns.maxSharpness());
 	}
@@ -619,6 +648,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		GoatShearing.save((Goat)(Object)this, output);
 		GoatHorns.save((Goat)(Object)this, output);
 		GoatRiding.save((Goat)(Object)this, output);
+		GoatBoots.save((Goat)(Object)this, output);
 	}
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
@@ -627,6 +657,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		GoatShearing.load((Goat)(Object)this, input);
 		GoatHorns.load((Goat)(Object)this, input);
 		GoatRiding.load((Goat)(Object)this, input);
+		GoatBoots.load((Goat)(Object)this, input);
 		GoatStartle.resetAfterLoad((Goat)(Object)this);
 		GoatClimb.resetAfterLoad((Goat)(Object)this);
 	}

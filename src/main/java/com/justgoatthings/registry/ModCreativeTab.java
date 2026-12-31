@@ -29,6 +29,7 @@ public final class ModCreativeTab {
 				output.accept(ModItems.MOUNTAIN_CALCITE);
 				output.accept(ModItems.GOAT_FUR);
 				output.accept(ModItems.GOAT_SADDLE);
+				output.accept(ModItems.GOAT_FUR_BOOTS);
 				output.accept(ModItems.SALT_ON_A_STICK);
 				output.accept(ModItems.HORN_SHEARS);
 				output.accept(ModItems.GOAT_WHETSTONE);

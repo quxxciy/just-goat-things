@@ -40,6 +40,7 @@ public final class GoatInventoryScreen extends AbstractContainerScreen<GoatInven
 		int yo = this.topPos;
 		graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, xo + 7, yo + 17, 18, 18);
+		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, xo + 7, yo + 35, 18, 18);
 
 		Goat goat = this.menu.getGoat();
 
@@ -114,6 +115,13 @@ public final class GoatInventoryScreen extends AbstractContainerScreen<GoatInven
 			graphics.setComponentTooltipForNextFrame(
 				this.font,
 				List.of(GoatHorns.sideTooltip(false, GoatHorns.sharpness(goat, false))),
+				mouseX,
+				mouseY
+			);
+		} else if (!this.menu.slots.get(1).hasItem() && this.isHovering(8, 36, 16, 16, mouseX, mouseY)) {
+			graphics.setComponentTooltipForNextFrame(
+				this.font,
+				List.of(Component.translatable("container.justgoatthings.goat_boots")),
 				mouseX,
 				mouseY
 			);

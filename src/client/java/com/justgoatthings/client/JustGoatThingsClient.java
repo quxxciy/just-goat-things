@@ -1,5 +1,6 @@
 package com.justgoatthings.client;
 
+import com.justgoatthings.boots.GoatFurBootsItem;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.registry.ModBlocks;
@@ -40,6 +41,14 @@ public class JustGoatThingsClient implements ClientModInitializer {
 
 			if (stack.is(ModBlocks.GOAT_WHETSTONE.asItem())) {
 				lines.add(Component.translatable("tooltip.justgoatthings.goat_whetstone"));
+			}
+
+			if (GoatFurBootsItem.isBoots(stack)) {
+				lines.add(Component.translatable(
+					GoatFurBootsItem.isDipped(stack)
+						? "tooltip.justgoatthings.goat_fur_boots.dipped"
+						: "tooltip.justgoatthings.goat_fur_boots.regular"
+				));
 			}
 		});
 	}

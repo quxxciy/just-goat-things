@@ -1,6 +1,9 @@
 package com.justgoatthings;
 
 import com.justgoatthings.block.SaltHarvest;
+import com.justgoatthings.boots.BootsDipping;
+import com.justgoatthings.boots.BootsFreezing;
+import com.justgoatthings.boots.GoatBoots;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.crowd.GoatCrowdBrawl;
 import com.justgoatthings.curse.GoatCurse;
@@ -9,6 +12,7 @@ import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.registry.ModBlockEntities;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModCreativeTab;
+import com.justgoatthings.registry.ModDataComponents;
 import com.justgoatthings.registry.ModEffects;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.registry.ModMenus;
@@ -40,17 +44,24 @@ public class JustGoatThings implements ModInitializer {
 		JustGoatThingsConfig.register();
 		ModBlocks.register();
 		ModBlockEntities.register();
+		ModDataComponents.register();
 		ModItems.register();
 		ModMenus.register();
 		ModEffects.register();
 		ModCreativeTab.register();
 		BlockEvents.USE_ITEM_ON.register(SaltHarvest::useItemOn);
+		BlockEvents.USE_ITEM_ON.register(BootsDipping::useItemOn);
 		ModWorldgen.register();
 		ServerEntityEvents.ENTITY_LOAD.register(GoatHerd::onEntityLoad);
 		ServerLivingEntityEvents.AFTER_DEATH.register(GoatHerd::onAfterDeath);
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Goat goat) {
 				GoatRiding.dropSaddleOnDeath(goat);
+			}
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof Goat goat) {
+				GoatBoots.dropBootsOnDeath(goat);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, amount, taken, blocked) -> {
@@ -78,15 +89,21 @@ public class JustGoatThings implements ModInitializer {
 		});
 		ServerTickEvents.END_LEVEL_TICK.register(GoatCrowdBrawl::tick);
 		ServerTickEvents.END_SERVER_TICK.register(GoatCurse::tick);
+		ServerTickEvents.END_SERVER_TICK.register(GoatBoots::tickPlayers);
+		ServerTickEvents.END_SERVER_TICK.register(BootsFreezing::tick);
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
 			ForageVeinLocks.clear();
 			GoatCrowdBrawl.clear();
 			GoatCurse.clear();
+			GoatBoots.clearPlayerTracking();
+			BootsFreezing.clear();
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ForageVeinLocks.clear();
 			GoatCrowdBrawl.clear();
 			GoatCurse.clear();
+			GoatBoots.clearPlayerTracking();
+			BootsFreezing.clear();
 		});
 
 		LOGGER.info("Just Goat Things initialized");

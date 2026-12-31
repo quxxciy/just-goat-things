@@ -687,6 +687,18 @@ public final class JustGoatThingsConfig implements ConfigData {
 	@ConfigEntry.BoundedDiscrete(min = 1, max = 20)
 	public int rideRamCameraSmoothTicks = 3;
 
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double goatFurBootsAbsorbPercent = 0.7;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double goatFurBootsDurabilityPerDamage = 1.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double frostbittenBootsFreezeTicksPerTick = 0.5;
+
 	@Override
 	public void validatePostLoad() {
 		// AutoConfig's BoundedDiscrete annotation only configures the GUI in Cloth Config 26.3;
@@ -880,6 +892,9 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.rideRamEaseTicks = Math.max(0, Math.min(20, this.rideRamEaseTicks));
 		this.rideRamCameraLiftDegrees = Math.max(0.0, Math.min(20.0, this.rideRamCameraLiftDegrees));
 		this.rideRamCameraSmoothTicks = Math.max(1, Math.min(20, this.rideRamCameraSmoothTicks));
+		this.goatFurBootsAbsorbPercent = Math.max(0.0, Math.min(1.0, this.goatFurBootsAbsorbPercent));
+		this.goatFurBootsDurabilityPerDamage = Math.max(0.0, Math.min(100.0, this.goatFurBootsDurabilityPerDamage));
+		this.frostbittenBootsFreezeTicksPerTick = Math.max(0.0, Math.min(10.0, this.frostbittenBootsFreezeTicksPerTick));
 
 		if (this.dripRestoreMinTicks > this.dripRestoreMaxTicks) {
 			int swap = this.dripRestoreMinTicks;
@@ -1522,5 +1537,17 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int rideRamCameraSmoothTicks() {
 		return config().rideRamCameraSmoothTicks;
+	}
+
+	public static double goatFurBootsAbsorbPercent() {
+		return config().goatFurBootsAbsorbPercent;
+	}
+
+	public static double goatFurBootsDurabilityPerDamage() {
+		return config().goatFurBootsDurabilityPerDamage;
+	}
+
+	public static double frostbittenBootsFreezeTicksPerTick() {
+		return config().frostbittenBootsFreezeTicksPerTick;
 	}
 }

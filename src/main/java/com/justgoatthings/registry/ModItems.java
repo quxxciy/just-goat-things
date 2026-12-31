@@ -1,6 +1,7 @@
 package com.justgoatthings.registry;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.boots.GoatFurBootsItem;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.curse.CursedGoatHornItem;
 import com.justgoatthings.item.SaltOnAStickItem;
@@ -8,6 +9,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
@@ -15,8 +18,25 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+
+import java.util.Map;
 
 public final class ModItems {
+	/** Vanilla leather boots durability; the boots armor material uses 5 x 13, which is exactly this value. */
+	public static final int GOAT_FUR_BOOTS_DURABILITY = 65;
+	private static final ArmorMaterial GOAT_FUR_BOOTS_MATERIAL = new ArmorMaterial(
+		5,
+		Map.of(ArmorType.BOOTS, 1),
+		15,
+		SoundEvents.ARMOR_EQUIP_LEATHER,
+		0.0F,
+		0.0F,
+		ItemTags.REPAIRS_LEATHER_ARMOR,
+		ResourceKey.create(EquipmentAssets.ROOT_ID, JustGoatThings.id("goat_fur_boots"))
+	);
 	public static final Item SALT_DUST = register(
 		"salt_dust",
 		new Item(new Item.Properties().setId(itemKey("salt_dust")))
@@ -81,6 +101,14 @@ public final class ModItems {
 	public static final Item GOAT_SADDLE = register(
 		"goat_saddle",
 		new Item(new Item.Properties().setId(itemKey("goat_saddle")).stacksTo(1))
+	);
+	public static final Item GOAT_FUR_BOOTS = register(
+		"goat_fur_boots",
+		new GoatFurBootsItem(new Item.Properties()
+			.setId(itemKey("goat_fur_boots"))
+			.humanoidArmor(GOAT_FUR_BOOTS_MATERIAL, ArmorType.BOOTS)
+			// Keep the leather-boots durability as an explicit, non-config value even if the material above changes.
+			.durability(GOAT_FUR_BOOTS_DURABILITY))
 	);
 	// Deliberately not added to the mod creative tab: this horn is only obtainable by killing a goat.
 	public static final Item CURSED_GOAT_HORN = register(

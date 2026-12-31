@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "justgoatthings:dipped",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "justgoatthings:item/goat_fur_boots_dipped"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "justgoatthings:item/goat_fur_boots"
+    }
+  }
+}

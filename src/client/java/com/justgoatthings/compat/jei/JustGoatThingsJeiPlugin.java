@@ -2,6 +2,7 @@ package com.justgoatthings.compat.jei;
 
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.block.RockSaltBlock;
+import com.justgoatthings.boots.GoatFurBootsItem;
 import com.justgoatthings.item.PickaxeMatcher;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModItems;
@@ -12,6 +13,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -49,6 +51,13 @@ public class JustGoatThingsJeiPlugin implements IModPlugin {
 		registration.addRecipes(
 			GoatShearingRecipeCategory.RECIPE_TYPE,
 			List.of(new GoatShearingRecipe(Items.GOAT_SPAWN_EGG, new ItemStack(ModItems.GOAT_FUR)))
+		);
+		// JEI 31.25 has a built-in ingredient info page (plain text, no input -> output grid). Registering the dipped
+		// stack here makes the dipped variant its own card and keeps the page focused on the interaction instruction.
+		registration.addItemStackInfo(
+			GoatFurBootsItem.createDippedStack(),
+			Component.translatable("jei.justgoatthings.goat_fur_boots.dip"),
+			Component.translatable("jei.justgoatthings.goat_fur_boots.dip.details")
 		);
 	}
 
