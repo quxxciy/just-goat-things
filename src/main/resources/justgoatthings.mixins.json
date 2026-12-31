@@ -10,6 +10,7 @@
 		"ItemStackBootsMixin",
 		"LightningBoltMixin",
 		"LivingEntityBootsMixin",
+		"PlayerFallDamageMixin",
 		"PointedDripstoneBlockMixin",
 		"PowderSnowBootsMixin",
 		"RamTargetMixin",

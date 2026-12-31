@@ -29,8 +29,9 @@ public enum GoatHornServerDataProvider implements IServerDataProvider<EntityAcce
 
 	@Override
 	public boolean shouldRequestData(EntityAccessor accessor) {
-		// Wild goats have fixed horn parameters and do not show them in Jade.
-		return accessor.getEntity() instanceof Goat goat && GoatTaming.isTamed(goat);
+		// This runs on the client, where the server-side taming flag is not available. Always ask; the tamed check
+		// happens in appendServerData so wild goats still send no horn keys and show no horn lines.
+		return accessor.getEntity() instanceof Goat;
 	}
 
 	@Override
