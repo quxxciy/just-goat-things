@@ -1,6 +1,7 @@
 package com.justgoatthings.mixin;
 
 import com.justgoatthings.GoatHealing;
+import com.justgoatthings.boots.BootsPowderSnow;
 import com.justgoatthings.boots.GoatBoots;
 import com.justgoatthings.boots.GoatBootsAccess;
 import com.justgoatthings.boots.GoatBootsData;
@@ -538,6 +539,11 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		if (child != null) {
 			GoatTaming.inheritOwnership(child, (Goat)(Object)this, partner);
 		}
+	}
+
+	@Inject(method = "customServerAiStep", at = @At("HEAD"))
+	private void jgt$tickBootsPowderSnow(ServerLevel level, CallbackInfo ci) {
+		BootsPowderSnow.tick((Goat)(Object)this);
 	}
 
 	@Inject(method = "customServerAiStep", at = @At("TAIL"))

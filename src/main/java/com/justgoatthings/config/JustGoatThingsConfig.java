@@ -699,6 +699,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 	@ConfigEntry.Gui.PrefixText
 	public double frostbittenBootsFreezeTicksPerTick = 0.5;
 
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double goatFurBootsPowderSnowSpeedMultiplier = 0.5;
+
 	@Override
 	public void validatePostLoad() {
 		// AutoConfig's BoundedDiscrete annotation only configures the GUI in Cloth Config 26.3;
@@ -895,6 +899,7 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.goatFurBootsAbsorbPercent = Math.max(0.0, Math.min(1.0, this.goatFurBootsAbsorbPercent));
 		this.goatFurBootsDurabilityPerDamage = Math.max(0.0, Math.min(100.0, this.goatFurBootsDurabilityPerDamage));
 		this.frostbittenBootsFreezeTicksPerTick = Math.max(0.0, Math.min(10.0, this.frostbittenBootsFreezeTicksPerTick));
+		this.goatFurBootsPowderSnowSpeedMultiplier = Math.max(0.1, Math.min(1.0, this.goatFurBootsPowderSnowSpeedMultiplier));
 
 		if (this.dripRestoreMinTicks > this.dripRestoreMaxTicks) {
 			int swap = this.dripRestoreMinTicks;
@@ -1549,5 +1554,9 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double frostbittenBootsFreezeTicksPerTick() {
 		return config().frostbittenBootsFreezeTicksPerTick;
+	}
+
+	public static double goatFurBootsPowderSnowSpeedMultiplier() {
+		return config().goatFurBootsPowderSnowSpeedMultiplier;
 	}
 }

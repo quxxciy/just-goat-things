@@ -415,13 +415,16 @@
   "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks": "Плавность камеры тарана (тиков)",
   "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks.@Tooltip": "Сколько тиков камера поднимается и возвращается. Диапазон: 1 - 20",
   "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks.@PrefixText": "Диапазон: 1 - 20",
-  "text.autoconfig.justgoatthings.option.goatFurBootsAbsorbPercent": "Поглощение урона от падения ботинками",
-  "text.autoconfig.justgoatthings.option.goatFurBootsAbsorbPercent.@Tooltip": "Доля урона от падения, которую поглощают окунутые ботинки на игроке или козе. У козы сначала применяется ванильное снижение на 10. Диапазон: 0.0 - 1.0.",
+  "text.autoconfig.justgoatthings.option.goatFurBootsAbsorbPercent": "Поглощение урона от падения игроком",
+  "text.autoconfig.justgoatthings.option.goatFurBootsAbsorbPercent.@Tooltip": "Доля урона от падения, которую поглощают окунутые ботинки на игроке. У козы ботинки полностью гасят остаток после ванильного снижения на 10, в пределах прочности. Диапазон: 0.0 - 1.0.",
   "text.autoconfig.justgoatthings.option.goatFurBootsAbsorbPercent.@PrefixText": "Диапазон: 0.0 - 1.0",
   "text.autoconfig.justgoatthings.option.goatFurBootsDurabilityPerDamage": "Износ ботинок за поглощённый урон",
   "text.autoconfig.justgoatthings.option.goatFurBootsDurabilityPerDamage.@Tooltip": "Сколько единиц прочности теряется за единицу поглощённого урона от падения. Потеря округляется. Диапазон: 0.0 - 100.0.",
   "text.autoconfig.justgoatthings.option.goatFurBootsDurabilityPerDamage.@PrefixText": "Диапазон: 0.0 - 100.0",
   "text.autoconfig.justgoatthings.option.frostbittenBootsFreezeTicksPerTick": "Заморозка от ботинок за тик",
   "text.autoconfig.justgoatthings.option.frostbittenBootsFreezeTicksPerTick.@Tooltip": "Сколько тиков заморозки получает игрок за тик в окунутых ботинках. 0.5 — вдвое медленнее ванильного рыхлого снега. Диапазон: 0.0 - 10.0.",
-  "text.autoconfig.justgoatthings.option.frostbittenBootsFreezeTicksPerTick.@PrefixText": "Диапазон: 0.0 - 10.0"
+  "text.autoconfig.justgoatthings.option.frostbittenBootsFreezeTicksPerTick.@PrefixText": "Диапазон: 0.0 - 10.0",
+  "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier": "Скорость козы на рыхлом снегу в ботинках",
+  "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier.@Tooltip": "Множитель скорости козы, идущей по рыхлому снегу в окунутых ботинках. 0.5 — заметное замедление. Диапазон: 0.1 - 1.0.",
+  "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier.@PrefixText": "Диапазон: 0.1 - 1.0"
 }

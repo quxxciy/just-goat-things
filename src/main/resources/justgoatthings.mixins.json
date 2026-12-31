@@ -11,6 +11,7 @@
 		"LightningBoltMixin",
 		"LivingEntityBootsMixin",
 		"PointedDripstoneBlockMixin",
+		"PowderSnowBootsMixin",
 		"RamTargetMixin",
 		"ServerExplosionMixin",
 		"SnowballMixin",

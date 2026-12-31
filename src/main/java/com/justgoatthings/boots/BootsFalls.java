@@ -53,7 +53,10 @@ public final class BootsFalls {
 			return;
 		}
 
-		double percent = JustGoatThingsConfig.goatFurBootsAbsorbPercent();
+		// A goat's vanilla -10 has already been applied above. With dipped boots the goat must negate the whole
+		// remaining fall damage, not merely the player-configured fraction. The configured fraction still governs
+		// players, where there is no vanilla -10 reduction.
+		double percent = entity instanceof Goat ? 1.0 : JustGoatThingsConfig.goatFurBootsAbsorbPercent();
 
 		if (percent <= 0.0) {
 			entity.hurt(source, afterBase);

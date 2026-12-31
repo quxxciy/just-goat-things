@@ -415,13 +415,16 @@
   "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks": "Ram camera smooth ticks",
   "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks.@Tooltip": "Ticks for the camera lift to rise and return. Range: 1 - 20",
   "text.autoconfig.justgoatthings.option.rideRamCameraSmoothTicks.@PrefixText": "Range: 1 - 20",
-  "text.autoconfig.justgoatthings.option.goatFurBootsAbsorbPercent": "Goat fur boots fall absorption",
-  "text.autoconfig.justgoatthings.option.goatFurBootsAbsorbPercent.@Tooltip": "Fraction of fall damage absorbed by dipped goat fur boots on a player or a goat. The goat's vanilla -10 is applied first. Range: 0.0 - 1.0.",
+  "text.autoconfig.justgoatthings.option.goatFurBootsAbsorbPercent": "Player fall absorption by goat fur boots",
+  "text.autoconfig.justgoatthings.option.goatFurBootsAbsorbPercent.@Tooltip": "Fraction of fall damage absorbed by dipped goat fur boots worn by a player. On a goat the boots negate the whole remainder after the vanilla -10, subject to durability. Range: 0.0 - 1.0.",
   "text.autoconfig.justgoatthings.option.goatFurBootsAbsorbPercent.@PrefixText": "Range: 0.0 - 1.0",
   "text.autoconfig.justgoatthings.option.goatFurBootsDurabilityPerDamage": "Boots durability loss per absorbed damage",
   "text.autoconfig.justgoatthings.option.goatFurBootsDurabilityPerDamage.@Tooltip": "Durability points lost per point of absorbed fall damage. The loss is rounded. Range: 0.0 - 100.0.",
   "text.autoconfig.justgoatthings.option.goatFurBootsDurabilityPerDamage.@PrefixText": "Range: 0.0 - 100.0",
   "text.autoconfig.justgoatthings.option.frostbittenBootsFreezeTicksPerTick": "Frostbitten boots freeze per tick",
   "text.autoconfig.justgoatthings.option.frostbittenBootsFreezeTicksPerTick.@Tooltip": "Freeze ticks a player gains each tick while wearing dipped boots. 0.5 is half the vanilla powder-snow rate. Range: 0.0 - 10.0.",
-  "text.autoconfig.justgoatthings.option.frostbittenBootsFreezeTicksPerTick.@PrefixText": "Range: 0.0 - 10.0"
+  "text.autoconfig.justgoatthings.option.frostbittenBootsFreezeTicksPerTick.@PrefixText": "Range: 0.0 - 10.0",
+  "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier": "Goat speed on powder snow in boots",
+  "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier.@Tooltip": "Movement speed multiplier for a goat walking on powder snow while wearing dipped boots. 0.5 is a noticeable slowdown. Range: 0.1 - 1.0.",
+  "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier.@PrefixText": "Range: 0.1 - 1.0"
 }
