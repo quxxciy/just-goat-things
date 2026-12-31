@@ -36,7 +36,7 @@
   "jei.justgoatthings.goat_fur_boots.dip": "Dip the goat fur boots in powder snow.",
   "jei.justgoatthings.goat_fur_boots.dip.details": "Right-click a powder snow block with the boots. Do not drop them (Q) and do not craft them in a crafting table.",
 
-  "text.autoconfig.justgoatthings.title": "Just Goat Things Settings 0.6-beta",
+  "text.autoconfig.justgoatthings.title": "Just Goat Things Settings 0.7-beta",
   "text.autoconfig.justgoatthings.category.default": "Settings",
   "text.autoconfig.justgoatthings.description.basic": "Basic settings. Advanced settings are available after setting \"developerMode\": true in config/justgoatthings.json.",
   "text.autoconfig.justgoatthings.option.rainRestoreIntervalTicks": "Rain restore interval (ticks)",
