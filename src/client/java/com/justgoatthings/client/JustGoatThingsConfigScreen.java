@@ -54,6 +54,15 @@ public final class JustGoatThingsConfigScreen {
 
 		category.addEntry(entries.startTextDescription(
 				Component.translatable("text.autoconfig.justgoatthings.description.basic")).build());
+		category.addEntry(entries.startEnumSelector(
+						label("shearedGoatRenderMode"),
+						ShearedGoatRenderMode.class,
+						config.shearedGoatRenderMode)
+				.setDefaultValue(ShearedGoatRenderMode.DEFAULT)
+				.setEnumNameProvider(value -> Component.translatable(value.toString()))
+				.setTooltip(tooltip("shearedGoatRenderMode"))
+				.setSaveConsumer(value -> config.shearedGoatRenderMode = value)
+				.build());
 
 		category.addEntry(entries.startIntField(label("rainRestoreIntervalTicks"), config.rainRestoreIntervalTicks)
 				.setMin(1)
@@ -129,15 +138,6 @@ public final class JustGoatThingsConfigScreen {
 				.setDefaultValue(0.7)
 				.setTooltip(tooltip("startleChance"))
 				.setSaveConsumer(value -> config.startleChance = value)
-				.build());
-		category.addEntry(entries.startEnumSelector(
-						label("shearedGoatRenderMode"),
-						ShearedGoatRenderMode.class,
-						config.shearedGoatRenderMode)
-				.setDefaultValue(ShearedGoatRenderMode.DEFAULT)
-				.setEnumNameProvider(value -> Component.translatable(value.toString()))
-				.setTooltip(tooltip("shearedGoatRenderMode"))
-				.setSaveConsumer(value -> config.shearedGoatRenderMode = value)
 				.build());
 
 		return builder.build();

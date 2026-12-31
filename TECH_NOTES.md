@@ -2049,7 +2049,7 @@
 
 ### 71.1. Что изменено
 
-- Добавлен enum `ShearedGoatRenderMode` (`DEFAULT`, `LEGACY`) и поле `shearedGoatRenderMode` в `JustGoatThingsConfig` (по умолчанию `DEFAULT`, ограничений диапазона нет; `null` при загрузке заменяется на `DEFAULT`). Поле добавлено в белый список базового экрана Mod Menu: `startEnumSelector` с подписями `Default`/`Legacy` и тултипом.
+- Добавлен enum `ShearedGoatRenderMode` (`DEFAULT`, `LEGACY`) и поле `shearedGoatRenderMode` в `JustGoatThingsConfig` (по умолчанию `DEFAULT`, ограничений диапазона нет; `null` при загрузке заменяется на `DEFAULT`). Поле добавлено в белый список базового экрана Mod Menu: `startEnumSelector` с подписями `Default`/`Legacy` и тултипом; оно стоит первым в списке, сразу под описанием экрана.
 - Локализации `en_us`/`ru_ru`: название поля, подписи режимов и тултип. Русский тултип: «Если вы используете Fresh Animations или любые другие ресурс-паки, работающие через EMF/ETF - используйте Legacy.».
 - `GoatModelMixin`: в `DEFAULT` выставляется `body_fur.visible = !sheared`; в `LEGACY` `body_fur` принудительно видима, а для остриженной взрослой козы применяется старый скейл `xScale = 0.82`, `yScale = 0.90`, `y = 23.6`. Обращение к `body_fur` защищено `body.hasChild("body_fur")`, чтобы Legacy-режим не падал на моделях EMF/ETF без нашей дочерней части.
 - `GoatRendererMixin`: инжект `getTextureLocation` возвращён, но срабатывает только в `LEGACY` и при `Sheared`; в `DEFAULT` текстура ванильная. Текстуры `goat_base_sheared.png` и `goat_base_sheared_baby.png` возвращены в ресурсы из предыдущего коммита.
@@ -2059,7 +2059,7 @@
 ### 71.2. Проверено и не проверено
 
 - `.\gradlew.bat compileJava compileClientJava --console=plain` — успешно.
-- `.\gradlew.bat build --console=plain` — успешно; jar скопирован в Prism-инстанс, SHA-256 `50A9FF8DD9B78341F30E350A02F6AF3A7442277DFF0A531DCA2F13110124D7B5`.
+- `.\gradlew.bat build --console=plain` — успешно; jar скопирован в Prism-инстанс, SHA-256 `A7C3EF6630C2F762FC916802FFA8048AD31ADEE770EF0B460779050949360879`.
 - `.\gradlew.bat runServer --console=plain` — сервер загрузился до `Done`, в `run/config/justgoatthings.json` появилось `"shearedGoatRenderMode": "DEFAULT"`, затем сервер остановлен через RCON. Клиентский рендер на сервере не проверяется.
 - В игре не проверялось (по правилу владельца): отображение enum-селектора и тултипа в Mod Menu, переключение `Default`/`Legacy` без перезапуска, старый вид со скейлом и текстурой в `Legacy`, совместимость с Fresh Animations/EMF/ETF.
 - Риск: настройка читается клиентским рендером из локального конфига; на dedicated-сервере она не синхронизируется с сервером и у разных игроков может отличаться. `Legacy` использует черновые текстуры первого прохода.
