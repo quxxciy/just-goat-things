@@ -547,7 +547,7 @@
 - Если таран врезается в блок из `#minecraft:snaps_goat_horn`, сбивается один рог ванильным `dropHorn()`: выпадает козий рог, который потом можно снова приставить. Лог `[ride] HORN SNAP`.
 - Во время рывка коза опускает голову ванильной анимацией (события `Goat` 58/59); после попадания, сбивания рога, окончания рывка, спешивания и испуга голова возвращается, анимация не залипает. Рывок имеет плавный вход/выход (`rideRamEaseTicks`). В момент рывка клиентская камера игрока кратко поднимается вверх (`rideRamCameraLiftDegrees`, плавно за `rideRamCameraSmoothTicks`), не меняя `Player.xRot` и управление.
 - Таранить можно неограниченно за езду. Таран тратит 1 прочность `salt_on_a_stick`; кулдаун `rideRamCooldownTicks` (80 тиков = 4 с) — ванильный `ItemCooldown` на стаке и отображается на удочке в слоте. Рывок длится `rideRamDurationTicks` (10 тиков). Отсчёт рывка синхронизируется, кулдаун игрока в NBT козы не пишется.
-- Конфиг: `rideSpeedMultiplier` (0.8), `rideJumpMaxHeight` (10.0), `rideRamSpeedMultiplier` (1.25), `rideRamDurationTicks` (10), `rideRamCooldownTicks` (80), `rideRamDamageMultiplier` (1.5), `rideRamKnockback` (5.0), `rideRamEaseTicks` (3), `rideRamCameraLiftDegrees` (4.0), `rideRamCameraSmoothTicks` (3).
+- Конфиг: `rideSpeedMultiplier` (0.8), `rideJumpMaxHeight` (10.0), `rideRamSpeedMultiplier` (2.5), `rideRamDurationTicks` (10), `rideRamCooldownTicks` (80), `rideRamDamageMultiplier` (1.5), `rideRamKnockback` (5.0), `rideRamEaseTicks` (1), `rideRamCameraLiftDegrees` (4.0), `rideRamCameraSmoothTicks` (3).
 
 ## Приложение A. Исходная идея (история, не ТЗ)
 
