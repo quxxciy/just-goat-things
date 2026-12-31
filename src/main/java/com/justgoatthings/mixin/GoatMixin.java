@@ -422,7 +422,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 				GoatTaming.log("HORN install goat=" + GoatTaming.goatDesc(goat)
 					+ " player=" + GoatTaming.playerDesc(player)
 					+ " left=" + left + " right=" + right
-					+ " sharpness=" + sharpness
+					+ " sharpness=" + GoatHorns.percent(sharpness) + "%"
 					+ " remaining=" + stack.getCount());
 			}
 
@@ -610,8 +610,8 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		builder.define(jgt$SADDLED, false);
 		builder.define(jgt$RIDE_RAM_TICKS, 0);
 		builder.define(jgt$BOOTS, ItemStack.EMPTY);
-		builder.define(jgt$LEFT_HORN_SHARPNESS, GoatHorns.defaultSharpness());
-		builder.define(jgt$RIGHT_HORN_SHARPNESS, GoatHorns.defaultSharpness());
+		builder.define(jgt$LEFT_HORN_SHARPNESS, GoatHorns.defaultSharpnessRaw());
+		builder.define(jgt$RIGHT_HORN_SHARPNESS, GoatHorns.defaultSharpnessRaw());
 	}
 
 	@Override

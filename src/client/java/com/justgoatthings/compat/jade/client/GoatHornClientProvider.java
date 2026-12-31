@@ -24,14 +24,14 @@ public enum GoatHornClientProvider implements IEntityComponentProvider {
 		if (data.getBooleanOr(GoatHornJadeData.HAS_LEFT_HORN, false)) {
 			tooltip.add(GoatHorns.sideTooltip(
 				true,
-				data.getIntOr(GoatHornJadeData.LEFT_SHARPNESS, GoatHorns.maxSharpness())
+				data.getIntOr(GoatHornJadeData.LEFT_SHARPNESS, GoatHorns.maxSharpnessRaw())
 			));
 		}
 
 		if (data.getBooleanOr(GoatHornJadeData.HAS_RIGHT_HORN, false)) {
 			tooltip.add(GoatHorns.sideTooltip(
 				false,
-				data.getIntOr(GoatHornJadeData.RIGHT_SHARPNESS, GoatHorns.maxSharpness())
+				data.getIntOr(GoatHornJadeData.RIGHT_SHARPNESS, GoatHorns.maxSharpnessRaw())
 			));
 		}
 	}

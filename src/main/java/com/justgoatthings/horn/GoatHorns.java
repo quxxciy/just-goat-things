@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -36,14 +37,29 @@ public final class GoatHorns {
 	private static final String SIDE_TAG = "HornSide";
 	private static final String GOAT_TAG = "HornGoat";
 	private static final String ITEM_UUID_TAG = "HornItemUuid";
+	private static final String SHARPNESS_FORMAT_TAG = "HornSharpnessFormat";
+	private static final int SHARPNESS_FORMAT_RAW = 2;
 	private static final String SIDE_LEFT = "left";
 	private static final String SIDE_RIGHT = "right";
+
+	/**
+	 * Sharpness is stored in hundredths of a sharpness point so that a 6-10% sharpening step can represent values
+	 * between the old whole points. A point is still 1/12 of the maximum by default; one successful ram still dulls
+	 * one whole point, as before.
+	 */
+	private static final int SHARP_SCALE = 100;
+	private static final int SHARP_POINT = SHARP_SCALE;
 
 	private GoatHorns() {
 	}
 
 	public static int maxSharpness() {
 		return JustGoatThingsConfig.hornMaxSharpness();
+	}
+
+	/** Maximum sharpness in stored units (hundredths of a point). */
+	public static int maxSharpnessRaw() {
+		return maxSharpness() * SHARP_SCALE;
 	}
 
 	/**
@@ -54,13 +70,18 @@ public final class GoatHorns {
 		return JustGoatThingsConfig.hornDefaultSharpness();
 	}
 
+	/** Default sharpness in stored units (hundredths of a point). */
+	public static int defaultSharpnessRaw() {
+		return defaultSharpness() * SHARP_SCALE;
+	}
+
 	public static int sharpness(Goat goat, boolean left) {
 		int value = left ? access(goat).jgt$getLeftHornSharpness() : access(goat).jgt$getRightHornSharpness();
-		return clampSharpness(value);
+		return clampSharpnessRaw(value);
 	}
 
 	public static void setSharpness(Goat goat, boolean left, int sharpness) {
-		int value = clampSharpness(sharpness);
+		int value = clampSharpnessRaw(sharpness);
 		if (left) {
 			access(goat).jgt$setLeftHornSharpness(value);
 		} else {
@@ -159,7 +180,7 @@ public final class GoatHorns {
 	 */
 	public static float ramDamage(Goat goat, float baseDamage, boolean riding) {
 		int sharpness = strongestSharpness(goat);
-		int max = maxSharpness();
+		int max = maxSharpnessRaw();
 		float effective;
 
 		if (JustGoatThingsConfig.hornSharpnessDamagesAllRams() || riding) {
@@ -174,7 +195,7 @@ public final class GoatHorns {
 		}
 
 		log("DAMAGE goat=" + goat.getUUID()
-			+ " sharpness=" + sharpness
+			+ " sharpness=" + percent(sharpness) + "%"
 			+ " effectiveDamage=" + GoatTaming.fmt(effective));
 		return effective;
 	}
@@ -200,11 +221,11 @@ public final class GoatHorns {
 			return;
 		}
 
-		int next = current - 1;
+		int next = Math.max(0, current - SHARP_POINT);
 		setSharpness(goat, left, next);
 		log("DULL goat=" + goat.getUUID()
 			+ " horn=" + sideName(left)
-			+ " sharpness=" + current + "->" + next
+			+ " sharpness=" + percent(current) + "%->" + percent(next) + "%"
 			+ " ram=" + ramType);
 	}
 
@@ -263,7 +284,11 @@ public final class GoatHorns {
 	}
 
 	public static void sharpen(ServerLevel level, BlockPos pos, Player player, ItemStack stack) {
-		int sharpness = maxSharpness();
+		int max = maxSharpnessRaw();
+		int current = itemSharpness(stack);
+		int percentGain = rollSharpenPercent(level.getRandom());
+		int increase = Math.max(1, (int)Math.round((double)max * percentGain / 100.0));
+		int sharpness = Math.min(max, current + increase);
 		setItemSharpness(stack, sharpness);
 		String itemUuid = itemUuid(stack);
 		String side = itemSide(stack);
@@ -273,7 +298,8 @@ public final class GoatHorns {
 			+ " itemUuid=" + itemUuid
 			+ " goat=" + (sourceGoat == null ? "null" : sourceGoat)
 			+ " horn=" + side
-			+ " sharpness=" + sharpness);
+			+ " gainPercent=" + percentGain
+			+ " sharpness=" + percent(sharpness) + "%");
 		level.playSound(null, pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.sendParticles(
 			ParticleTypes.CRIT,
@@ -290,12 +316,28 @@ public final class GoatHorns {
 
 	public static int itemSharpness(ItemStack stack) {
 		// A plain vanilla horn starts at the default (vanilla-equivalent) sharpness; the whetstone raises it.
-		return clampSharpness(customTag(stack).getIntOr(SHARPNESS_TAG, defaultSharpness()));
+		CompoundTag tag = customTag(stack);
+
+		if (!tag.contains(SHARPNESS_TAG)) {
+			return clampSharpnessRaw(defaultSharpnessRaw());
+		}
+
+		int stored = tag.getIntOr(SHARPNESS_TAG, defaultSharpnessRaw());
+
+		// Old horns store whole points; convert them once. New writes always carry the format marker.
+		if (tag.getIntOr(SHARPNESS_FORMAT_TAG, 1) < SHARPNESS_FORMAT_RAW) {
+			stored *= SHARP_SCALE;
+		}
+
+		return clampSharpnessRaw(stored);
 	}
 
 	public static void setItemSharpness(ItemStack stack, int sharpness) {
-		int value = clampSharpness(sharpness);
-		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(SHARPNESS_TAG, value));
+		int value = clampSharpnessRaw(sharpness);
+		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+			tag.putInt(SHARPNESS_TAG, value);
+			tag.putInt(SHARPNESS_FORMAT_TAG, SHARPNESS_FORMAT_RAW);
+		});
 	}
 
 	public static boolean hasSharpnessData(ItemStack stack) {
@@ -328,12 +370,13 @@ public final class GoatHorns {
 	 * {@code minecraft:goat_horn} so the existing "right-click a goat to put a horn back" path keeps working.
 	 */
 	public static void tagHornItem(ItemStack stack, boolean left, int sharpness, @Nullable Goat source) {
-		int value = clampSharpness(sharpness);
+		int value = clampSharpnessRaw(sharpness);
 		String side = sideName(left);
 		String itemUuid = UUID.randomUUID().toString();
 		String sourceUuid = source == null ? null : source.getUUID().toString();
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
 			tag.putInt(SHARPNESS_TAG, value);
+			tag.putInt(SHARPNESS_FORMAT_TAG, SHARPNESS_FORMAT_RAW);
 			tag.putString(SIDE_TAG, side);
 			tag.putString(ITEM_UUID_TAG, itemUuid);
 
@@ -346,6 +389,7 @@ public final class GoatHorns {
 	}
 
 	public static void save(Goat goat, ValueOutput output) {
+		output.putInt("HornSharpnessFormat", SHARPNESS_FORMAT_RAW);
 		output.putInt("LeftHornSharpness", sharpness(goat, true));
 		output.putInt("RightHornSharpness", sharpness(goat, false));
 		output.putBoolean("LeftHornInstalled", isHornInstalled(goat, true));
@@ -360,10 +404,19 @@ public final class GoatHorns {
 	public static void load(Goat goat, ValueInput input) {
 		boolean leftInstalled = input.getBooleanOr("LeftHornInstalled", false);
 		boolean rightInstalled = input.getBooleanOr("RightHornInstalled", false);
-		int defaultLeft = goat.hasLeftHorn() ? defaultSharpness() : 0;
-		int defaultRight = goat.hasRightHorn() ? defaultSharpness() : 0;
-		int left = input.getInt("LeftHornSharpness").orElse(defaultLeft);
-		int right = input.getInt("RightHornSharpness").orElse(defaultRight);
+		int defaultLeft = goat.hasLeftHorn() ? defaultSharpnessRaw() : 0;
+		int defaultRight = goat.hasRightHorn() ? defaultSharpnessRaw() : 0;
+		boolean rawFormat = input.getInt("HornSharpnessFormat").orElse(1) >= SHARPNESS_FORMAT_RAW;
+		java.util.Optional<Integer> leftStored = input.getInt("LeftHornSharpness");
+		java.util.Optional<Integer> rightStored = input.getInt("RightHornSharpness");
+		int left = leftStored.orElse(defaultLeft);
+		int right = rightStored.orElse(defaultRight);
+
+		if (!rawFormat) {
+			// Old goats store whole points. An absent field already falls back to a raw default.
+			left = leftStored.isPresent() ? left * SHARP_SCALE : left;
+			right = rightStored.isPresent() ? right * SHARP_SCALE : right;
+		}
 
 		if (!GoatTaming.isTamed(goat)) {
 			if (!leftInstalled) {
@@ -382,8 +435,8 @@ public final class GoatHorns {
 	}
 
 	public static int percent(int sharpness) {
-		int max = maxSharpness();
-		return max <= 0 ? 0 : (int)Math.round(100.0 * clampSharpness(sharpness) / max);
+		int max = maxSharpnessRaw();
+		return max <= 0 ? 0 : (int)Math.round(100.0 * clampSharpnessRaw(sharpness) / max);
 	}
 
 	public static Component sideTooltip(boolean left, int sharpness) {
@@ -416,8 +469,21 @@ public final class GoatHorns {
 		return (GoatHornAccess)(Object)goat;
 	}
 
-	private static int clampSharpness(int sharpness) {
-		return Math.max(0, Math.min(maxSharpness(), sharpness));
+	private static int clampSharpnessRaw(int sharpness) {
+		return Math.max(0, Math.min(maxSharpnessRaw(), sharpness));
+	}
+
+	private static int rollSharpenPercent(RandomSource random) {
+		int min = Math.max(1, Math.min(100, JustGoatThingsConfig.hornSharpenPercentMin()));
+		int max = Math.max(1, Math.min(100, JustGoatThingsConfig.hornSharpenPercentMax()));
+
+		if (min > max) {
+			int swap = min;
+			min = max;
+			max = swap;
+		}
+
+		return random.nextIntBetweenInclusive(min, max);
 	}
 
 	private static CompoundTag customTag(ItemStack stack) {

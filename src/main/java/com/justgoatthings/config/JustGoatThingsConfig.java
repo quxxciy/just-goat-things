@@ -237,6 +237,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public int hornMaxSharpness = 12;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 100)
+	public int hornSharpenPercentMin = 6;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 100)
+	public int hornSharpenPercentMax = 10;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
 	public int hornDefaultSharpness = 3;
 
@@ -772,6 +780,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.hornDullChance = Math.max(0.0, Math.min(1.0, this.hornDullChance));
 		this.hornMaxSharpness = Math.max(1, Math.min(100, this.hornMaxSharpness));
 		this.hornDefaultSharpness = Math.max(0, Math.min(this.hornMaxSharpness, this.hornDefaultSharpness));
+		this.hornSharpenPercentMin = Math.max(1, Math.min(100, this.hornSharpenPercentMin));
+		this.hornSharpenPercentMax = Math.max(1, Math.min(100, this.hornSharpenPercentMax));
+
+		if (this.hornSharpenPercentMin > this.hornSharpenPercentMax) {
+			int swap = this.hornSharpenPercentMin;
+			this.hornSharpenPercentMin = this.hornSharpenPercentMax;
+			this.hornSharpenPercentMax = swap;
+		}
 		this.hornFullSharpnessDamage = Math.max(0.0, this.hornFullSharpnessDamage);
 		this.hornShearsDurability = Math.max(1, Math.min(1000, this.hornShearsDurability));
 		this.whetstoneDurability = Math.max(1, Math.min(1000, this.whetstoneDurability));
@@ -1105,6 +1121,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int hornMaxSharpness() {
 		return config().hornMaxSharpness;
+	}
+
+	public static int hornSharpenPercentMin() {
+		return config().hornSharpenPercentMin;
+	}
+
+	public static int hornSharpenPercentMax() {
+		return config().hornSharpenPercentMax;
 	}
 
 	public static int hornDefaultSharpness() {

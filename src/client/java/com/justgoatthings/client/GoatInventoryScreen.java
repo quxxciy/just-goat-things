@@ -72,7 +72,7 @@ public final class GoatInventoryScreen extends AbstractContainerScreen<GoatInven
 		}
 
 		int sharpness = GoatHorns.sharpness(goat, left);
-		int max = GoatHorns.maxSharpness();
+		int max = GoatHorns.maxSharpnessRaw();
 		graphics.fill(x, y, x + HORN_BAR_WIDTH, y + HORN_BAR_HEIGHT, 0xFF000000);
 
 		if (max > 0) {
