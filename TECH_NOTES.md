@@ -2272,3 +2272,21 @@
 - `.\gradlew.bat runServer --console=plain` — сервер с финальным jar дошёл до `Done`, ошибок загрузки/миксинов нет; сервер остановлен.
 - Jar скопирован в PrismLauncher-инстанс вместо старого `0.7-beta`.
 - `runClient` не запускался; повторная визуальная проверка остаётся за владельцем: 3D-иконка в инвентаре, рога на голове в ванили и с FA Player Extension, отсутствие смещения/переворота, снятие рогов; тайминги терпения с рогами и без.
+
+## 80. Баранина с козы (`minecraft:mutton`)
+
+Дата: 2026-12-31.
+
+### 80.1. Что изменено
+
+- В loot table `src/main/resources/data/minecraft/loot_table/entities/goat.json` (ресурс `minecraft:entities/goat`) добавлен отдельный пул дропа `minecraft:mutton`, полностью скопированный из ванильной таблицы овцы (`sheep.json`): `set_count` uniform 1–2, `furnace_smelt` при смерти в огне или от оружия с `#minecraft:smelts_loot` (даёт `minecraft:cooked_mutton`) и `enchanted_count_increase` с `minecraft:looting` uniform 0–1. Пул овцы взят из `.gradle/mc-data-common/.../sheep.json` (так же, как ранее пул `goat_fur`).
+- Код, миксины и конфиг не менялись: количество и «Добыча» полностью задаются loot table, как и у овцы. Пул `goat_fur` (0–2, «Добыча» 0–1) и 75%-й `cursed_goat_horn` сохранены.
+- README (раздел «Козий мех...») и SPEC 23.1 дополнены описанием дропа и инструкцией проверки.
+
+### 80.2. Проверка
+
+- `.\gradlew.bat build --console=plain` — успешно; jar `build/libs/justgoatthings-0.7-beta.jar`.
+- JSON таблицы разобран без ошибок; первый пул — `minecraft:mutton`, функции `set_count`, `furnace_smelt`, `enchanted_count_increase`.
+- `.\gradlew.bat runServer --console=plain` — сервер с финальным jar дошёл до `Done`, ошибок загрузки/миксинов нет; сервер остановлен.
+- Jar скопирован в PrismLauncher-инстанс вместо предыдущего `0.7-beta`.
+- `runClient` не запускался; игровая проверка дропа (1–2 баранины, cooked при огне, «Добыча» I–III, сохранение меха и рога) остаётся за владельцем.
