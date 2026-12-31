@@ -547,11 +547,24 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 			return;
 		}
 
-		// Salted bread is deadly to goats, like a cookie to a parrot: any goat that eats it dies at once.
+		// Salted bread is deadly to goats, like a cookie to a parrot. Another player's tamed goat is protected: the
+		// attempt provokes the same ram-and-flee reaction as a hit and the bread is not consumed, so outsiders cannot
+		// poison someone else's pet. Wild goats, babies and the owner's own tamed goats still die.
 		if (stack.is(ModItems.SALTED_BREAD)) {
 			if (goat.level() instanceof ServerLevel serverLevel) {
-				stack.consume(1, player);
-				goat.hurtServer(serverLevel, goat.damageSources().playerAttack(player), Float.MAX_VALUE);
+				if (GoatTaming.isTamed(goat) && !GoatRiding.isOwner(goat, player)) {
+					GoatTaming.startHitReaction(
+						serverLevel,
+						goat,
+						player,
+						serverLevel.getGameTime(),
+						true,
+						"salted_bread"
+					);
+				} else {
+					stack.consume(1, player);
+					goat.hurtServer(serverLevel, goat.damageSources().playerAttack(player), Float.MAX_VALUE);
+				}
 			}
 
 			cir.setReturnValue(InteractionResult.SUCCESS);
