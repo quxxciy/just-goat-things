@@ -257,7 +257,7 @@
 | `followDurationTicks` | 1200 | длительность `FOLLOW_DISTANCE` до возврата в `WANDER` |
 | `pushMoodCheckIntervalTicks` | 200 | интервал броска «настроения» на `FOLLOW_PUSH` |
 | `pushMoodChance` | 0.01 | шанс перехода в `FOLLOW_PUSH` за бросок |
-| `hornCallRadius` | 64.0 | радиус поиска козы при использовании козьего рога |
+| `hornCallRadius` | 104.0 | радиус поиска козы при использовании козьего рога (было 64.0 до 2026-12-31) |
 | `followSpeed` | 1.25 | множитель скорости следования |
 | `followTeleportDistance` | 12.0 | телепорт при таком расстоянии до владельца |
 | `followTeleportAttempts` | 10 | число попыток подобрать безопасную точку |
@@ -2196,3 +2196,35 @@
 - Проверка jar: `ShearedGoatRenderMode` и `goat_base_sheared*` отсутствуют.
 - `runClient`/`runServer` не запускались по просьбе владельца. Проверить вручную: остриженная коза без Legacy выглядит корректно в ванили и с Fresh Animations/EMF, настройка отсутствует в Mod Menu, старый конфиг с лишним полем загружается без ошибок.
 - Jar скопирован в PrismLauncher-инстанс; SHA-256 `8743C4B7CB9AC9F57605D4F666F222357C8637AE71ED42DF18CA91C51D95B5F3`.
+
+## 77. Защита колпачками, кормление без посадки, агрессия к торговцу, граница WANDER и радиус рога
+
+Дата: 2026-12-31.
+
+### 77.1. Что изменено
+
+- **Колпачки против `#snaps_goat_horn`.** В `GoatMixin.dropHorn` после проверки наличия рогов добавлена проверка `GoatHornCaps.isCapped(goat)`: при колпачках метод возвращает `false` и не снимает рог. Так как и ванильный `RamTarget`, и верховой таран в `GoatRiding.trySnapHorn` вызывают `dropHorn()`, защита действует на оба пути. В `GoatHornCaps.blockHornSnap` отправляются частицы `ParticleTypes.ITEM_SLIME` и пишется `[horn] HORN SNAP BLOCKED`. Колпачки не расходуются.
+- **Солёная пшеница и посадка.** Ветка кормления `salted_wheat` перенесена в `GoatMixin.mobInteract` до ветки посадки. Если рука взаимодействия пуста, игрок не крадётся, а пшеница лежит во второй руке, кормление использует стак второй руки. Финальный no-op при полном здоровье вне любви и не в `FOLLOW_PUSH` теперь возвращает `CONSUME` вместо `PASS`, поэтому взаимодействие не проваливается в посадку. Ветка посадки дополнительно требует, чтобы в руке взаимодействия не было `salted_wheat`.
+- **Агрессия к странствующему торговцу.** В `GoatForage.tick` для ручных коз добавлена проверка `tickTraderAggression`: раз в `traderAggroCheckIntervalTicks` с шансом `traderAggroChance` в радиусе `traderAggroRadius` ищется ближайший `WanderingTrader` или `TraderLlama`. Бой запускается через существующую `GoatForageData.startFight`/`GoatFightBehavior`, поэтому работают отход/разбег, кулдаун, бой и урон по остроте. `tickFight` теперь принимает эти два типа целей, а `canContinueFight` разрешает `FOLLOW_DISTANCE` для флага `traderStrike`. Классы 26.3: `net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader` и `net.minecraft.world.entity.animal.equine.TraderLlama`.
+- **Граница WANDER.** В `GoatTaming.tickTamed` для `WANDER`/`CLIMB_WANDER` вызывается `tickWanderMaxDistance`: если владелец в сети, не spectator и коза не пассажир/не на заборе/не в размножении, при расстоянии больше `wanderMaxDistance` коза возвращается существующим безопасным `teleportToOwner` (попытки не чаще `followTeleportIntervalTicks`). Это не включает следование и не меняет `TamedState`; активный лазальный маршрут отменяется. Лог: `[taming] WANDER limit ...`.
+- **Радиус рога.** Дефолт `hornCallRadius` увеличен с 64.0 до 104.0.
+- **Конфиг/локализации.** Добавлены поля `wanderMaxDistance`, `traderAggroCheckIntervalTicks`, `traderAggroChance`, `traderAggroRadius`, `traderAggroCooldownTicks` с валидацией и ключами `text.autoconfig.justgoatthings.option.*` в `en_us`/`ru_ru`. Порядок существующих полей не менялся, новые добавлены в конец.
+
+### 77.2. Конфиг (новые поля и изменённый дефолт)
+
+| Поле | Дефолт | Смысл |
+|---|---:|---|
+| `hornCallRadius` | 104.0 | радиус вызова козьим рогом (было 64.0) |
+| `wanderMaxDistance` | 60.0 | максимальная дистанция от владельца для `WANDER`/`CLIMB_WANDER` |
+| `traderAggroCheckIntervalTicks` | 100 | интервал проверки агрессии к торговцу и его ламам |
+| `traderAggroChance` | 0.35 | шанс начать бой за проверку |
+| `traderAggroRadius` | 16.0 | радиус поиска торговца и его лам |
+| `traderAggroCooldownTicks` | 600 | кулдаун после боя с торговцем/ламой |
+
+### 77.3. Проверка
+
+- `.\gradlew.bat compileJava --console=plain` — успешно.
+- `.\gradlew.bat build --console=plain` — успешно; jar `build/libs/justgoatthings-0.6-beta.jar`, SHA-256 `EC1AF9C14090AE86671C562C3AA1BD9DA0916E8D3043A94DE237CC49905452C0`.
+- `.\gradlew.bat runServer --console=plain` — мод загрузился, мир создан/загружен, `Done`, ошибок миксинов/загрузки нет; сервер остановлен.
+- `runClient` не запускался; ручная игровая проверка — по README, раздел 27.
+- Jar скопирован в PrismLauncher-инстанс. Конфиг инстанса: `hornCallRadius` обновлён с 64.0 до 104.0, добавлены новые поля с дефолтами.

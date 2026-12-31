@@ -27,6 +27,7 @@ public final class GoatForageData {
 	private boolean sprintStrike;
 	private boolean leashedStrike;
 	private boolean offendedStrike;
+	private boolean traderStrike;
 	private boolean brawlFight;
 	private boolean ignorePlayerProtection;
 	private long fightUntil;
@@ -36,6 +37,7 @@ public final class GoatForageData {
 	private long nextConflictCheckTick;
 	private long nextRandomFightCheckTick;
 	private long nextSprintCheckTick;
+	private long nextTraderAggroCheckTick;
 
 	private final Map<BlockPos, Long> blockCooldownUntil = new HashMap<>();
 
@@ -117,6 +119,7 @@ public final class GoatForageData {
 		this.sprintStrike = false;
 		this.leashedStrike = false;
 		this.offendedStrike = false;
+		this.traderStrike = false;
 		this.brawlFight = false;
 		this.ignorePlayerProtection = false;
 		this.fightUntil = until;
@@ -130,6 +133,7 @@ public final class GoatForageData {
 		this.sprintStrike = false;
 		this.leashedStrike = false;
 		this.offendedStrike = false;
+		this.traderStrike = false;
 		this.brawlFight = false;
 		this.ignorePlayerProtection = false;
 		this.fightUntil = 0L;
@@ -159,6 +163,14 @@ public final class GoatForageData {
 
 	public void setLeashedStrike(boolean leashedStrike) {
 		this.leashedStrike = leashedStrike;
+	}
+
+	public boolean isTraderStrike() {
+		return this.traderStrike;
+	}
+
+	public void setTraderStrike(boolean traderStrike) {
+		this.traderStrike = traderStrike;
 	}
 
 	public boolean isOffendedStrike() {
@@ -233,6 +245,14 @@ public final class GoatForageData {
 		this.nextSprintCheckTick = nextSprintCheckTick;
 	}
 
+	public long getNextTraderAggroCheckTick() {
+		return this.nextTraderAggroCheckTick;
+	}
+
+	public void setNextTraderAggroCheckTick(long nextTraderAggroCheckTick) {
+		this.nextTraderAggroCheckTick = nextTraderAggroCheckTick;
+	}
+
 	public boolean isBlockOnCooldown(BlockPos pos, long now) {
 		Long until = this.blockCooldownUntil.get(pos);
 
@@ -264,6 +284,7 @@ public final class GoatForageData {
 		this.nextConflictCheckTick = 0L;
 		this.nextRandomFightCheckTick = 0L;
 		this.nextSprintCheckTick = 0L;
+		this.nextTraderAggroCheckTick = 0L;
 		this.selfBuriedJumpUntil = 0L;
 	}
 }

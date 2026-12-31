@@ -33,8 +33,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.equine.TraderLlama;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.Blocks;
@@ -151,6 +153,10 @@ public final class GoatForage {
 
 		if (data.isFighting()) {
 			tickFight(level, goat, data, now);
+			return;
+		}
+
+		if (tickTraderAggression(level, goat, data, now)) {
 			return;
 		}
 
@@ -712,6 +718,82 @@ public final class GoatForage {
 		return firstIsSalt == secondIsSalt;
 	}
 
+	/**
+	 * Tamed goats have an extra dislike for wandering traders and their trader llamas. Vanilla roaming can already ram
+	 * them on the global ram cooldown; this check makes the goat seek them out much more often. It uses the existing
+	 * fight system, so it still needs a horn, an allowed tamed state and passes the usual fight restrictions.
+	 */
+	private static boolean tickTraderAggression(ServerLevel level, Goat goat, GoatForageData data, long now) {
+		if (!GoatTaming.isTamed(goat) || now < data.getNextTraderAggroCheckTick()) {
+			return false;
+		}
+
+		int interval = JustGoatThingsConfig.traderAggroCheckIntervalTicks();
+		data.setNextTraderAggroCheckTick(now + interval + Math.floorMod(goat.getId(), interval));
+
+		if (!canStartFight(goat, data, now, true, false, false)) {
+			return false;
+		}
+
+		if (level.getRandom().nextDouble() >= JustGoatThingsConfig.traderAggroChance()) {
+			return false;
+		}
+
+		double radius = JustGoatThingsConfig.traderAggroRadius();
+		double radiusSqr = radius * radius;
+		List<LivingEntity> candidates = level.getEntitiesOfClass(
+			LivingEntity.class,
+			goat.getBoundingBox().inflate(radius),
+			entity -> entity != goat
+				&& entity.isAlive()
+				&& !entity.isRemoved()
+				&& entity.level() == level
+				&& isTraderEntity(entity)
+				&& goat.distanceToSqr(entity) <= radiusSqr
+		);
+
+		LivingEntity nearest = null;
+		double bestDistance = Double.MAX_VALUE;
+
+		for (LivingEntity candidate : candidates) {
+			double distance = candidate.distanceToSqr(goat);
+
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				nearest = candidate;
+			}
+		}
+
+		if (nearest == null) {
+			return false;
+		}
+
+		startTraderFight(level, goat, nearest, now);
+		return true;
+	}
+
+	private static boolean isTraderEntity(Entity entity) {
+		return entity instanceof WanderingTrader || entity instanceof TraderLlama;
+	}
+
+	private static void startTraderFight(ServerLevel level, Goat goat, LivingEntity rival, long now) {
+		GoatForageData data = data(goat);
+		data.clearForage();
+		data.startFight(
+			rival.getUUID(),
+			now + JustGoatThingsConfig.fightDurationTicks(),
+			now,
+			JustGoatThingsConfig.traderAggroCooldownTicks()
+		);
+		data.setTraderStrike(true);
+		clearFightBrain(level, goat);
+		log("FIGHT start goat=" + GoatTaming.goatDesc(goat)
+			+ " rival=" + rival.getName().getString()
+			+ " reason=\"trader\""
+			+ " duration=" + JustGoatThingsConfig.fightDurationTicks()
+			+ " cooldown=" + JustGoatThingsConfig.traderAggroCooldownTicks());
+	}
+
 	private static void tickRandomFight(ServerLevel level, Goat goat, GoatForageData data, long now) {
 		if (now < data.getNextRandomFightCheckTick()) {
 			return;
@@ -894,7 +976,7 @@ public final class GoatForage {
 				finishFight(level, goat, "player protected", now);
 				return;
 			}
-		} else {
+		} else if (!isTraderEntity(rival)) {
 			finishFight(level, goat, "rival unsupported", now);
 			return;
 		}
@@ -1123,7 +1205,7 @@ public final class GoatForage {
 			goat,
 			data,
 			now,
-			false,
+			data.isTraderStrike(),
 			false,
 			data.isLeashedStrike()
 		);
@@ -1348,6 +1430,10 @@ public final class GoatForage {
 
 		if (data.isLeashedStrike()) {
 			return "leashed";
+		}
+
+		if (data.isTraderStrike()) {
+			return "trader";
 		}
 
 		if (data.isOffendedStrike()) {

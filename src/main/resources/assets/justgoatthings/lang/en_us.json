@@ -436,5 +436,20 @@
   "text.autoconfig.justgoatthings.option.frostbittenBootsFreezeTicksPerTick.@PrefixText": "Range: 0.0 - 10.0",
   "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier": "Goat speed on powder snow in boots",
   "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier.@Tooltip": "Movement speed multiplier for a goat walking on powder snow while wearing dipped boots. 0.5 is a noticeable slowdown. Range: 0.1 - 1.0.",
-  "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier.@PrefixText": "Range: 0.1 - 1.0"
+  "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier.@PrefixText": "Range: 0.1 - 1.0",
+  "text.autoconfig.justgoatthings.option.wanderMaxDistance": "Maximum wander distance from owner",
+  "text.autoconfig.justgoatthings.option.wanderMaxDistance.@Tooltip": "A tamed goat in WANDER or CLIMB_WANDER never roams farther than this from its owner. Past the limit it is returned by the safe follow teleport; a fence leash, passengers, spectators and breeding suppress the return.",
+  "text.autoconfig.justgoatthings.option.wanderMaxDistance.@PrefixText": "Minimum: 1.0",
+  "text.autoconfig.justgoatthings.option.traderAggroCheckIntervalTicks": "Trader aggression check interval",
+  "text.autoconfig.justgoatthings.option.traderAggroCheckIntervalTicks.@Tooltip": "How often a tamed goat looks for a wandering trader and its llamas nearby.",
+  "text.autoconfig.justgoatthings.option.traderAggroCheckIntervalTicks.@PrefixText": "Minimum: 1",
+  "text.autoconfig.justgoatthings.option.traderAggroChance": "Trader aggression chance",
+  "text.autoconfig.justgoatthings.option.traderAggroChance.@Tooltip": "Chance per check that a tamed goat starts a fight with a wandering trader or its trader llama.",
+  "text.autoconfig.justgoatthings.option.traderAggroChance.@PrefixText": "Range: 0.0 - 1.0",
+  "text.autoconfig.justgoatthings.option.traderAggroRadius": "Trader aggression radius",
+  "text.autoconfig.justgoatthings.option.traderAggroRadius.@Tooltip": "Radius in which a tamed goat looks for a wandering trader and its llamas.",
+  "text.autoconfig.justgoatthings.option.traderAggroRadius.@PrefixText": "Minimum: 1.0",
+  "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks": "Trader aggression cooldown",
+  "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks.@Tooltip": "Ticks after a fight before the goat may start another fight with a trader or its llama.",
+  "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks.@PrefixText": "Minimum: 0"
 }

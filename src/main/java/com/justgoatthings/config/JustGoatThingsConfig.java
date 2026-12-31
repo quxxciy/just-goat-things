@@ -234,7 +234,7 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
-	public double hornCallRadius = 64.0;
+	public double hornCallRadius = 104.0;
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
@@ -735,6 +735,26 @@ public final class JustGoatThingsConfig implements ConfigData {
 	@ConfigEntry.Gui.PrefixText
 	public double goatFurBootsPowderSnowSpeedMultiplier = 0.5;
 
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double wanderMaxDistance = 60.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
+	public int traderAggroCheckIntervalTicks = 100;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double traderAggroChance = 0.35;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double traderAggroRadius = 16.0;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 0, max = Integer.MAX_VALUE)
+	public int traderAggroCooldownTicks = 600;
+
 	@Override
 	public void validatePostLoad() {
 		// AutoConfig's BoundedDiscrete annotation only configures the GUI in Cloth Config 26.3;
@@ -945,6 +965,11 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.goatFurBootsDurabilityPerDamage = Math.max(0.0, Math.min(100.0, this.goatFurBootsDurabilityPerDamage));
 		this.frostbittenBootsFreezeTicksPerTick = Math.max(0.0, Math.min(10.0, this.frostbittenBootsFreezeTicksPerTick));
 		this.goatFurBootsPowderSnowSpeedMultiplier = Math.max(0.1, Math.min(1.0, this.goatFurBootsPowderSnowSpeedMultiplier));
+		this.wanderMaxDistance = Math.max(1.0, this.wanderMaxDistance);
+		this.traderAggroCheckIntervalTicks = Math.max(1, this.traderAggroCheckIntervalTicks);
+		this.traderAggroChance = Math.max(0.0, Math.min(1.0, this.traderAggroChance));
+		this.traderAggroRadius = Math.max(1.0, this.traderAggroRadius);
+		this.traderAggroCooldownTicks = Math.max(0, this.traderAggroCooldownTicks);
 
 		if (this.dripRestoreMinTicks > this.dripRestoreMaxTicks) {
 			int swap = this.dripRestoreMinTicks;
@@ -1627,5 +1652,25 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static double goatFurBootsPowderSnowSpeedMultiplier() {
 		return config().goatFurBootsPowderSnowSpeedMultiplier;
+	}
+
+	public static double wanderMaxDistance() {
+		return config().wanderMaxDistance;
+	}
+
+	public static int traderAggroCheckIntervalTicks() {
+		return config().traderAggroCheckIntervalTicks;
+	}
+
+	public static double traderAggroChance() {
+		return config().traderAggroChance;
+	}
+
+	public static double traderAggroRadius() {
+		return config().traderAggroRadius;
+	}
+
+	public static int traderAggroCooldownTicks() {
+		return config().traderAggroCooldownTicks;
 	}
 }

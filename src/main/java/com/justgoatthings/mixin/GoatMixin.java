@@ -422,7 +422,84 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 			return;
 		}
 
-		if ((stack.isEmpty() || stack.is(ModItems.SALT_ON_A_STICK)) && GoatRiding.canMount(goat, player)) {
+		// Stage 2: salted wheat only feeds tamed goats. isFood stays false so it never tempts
+		// and never stops the vanilla ram. This check must run before mounting: the same click on a saddled goat
+		// must feed it (or do nothing) and never put the player on its back. A wheat stack in the other hand is
+		// treated as the feeding stack when the interacting hand is empty, so feeding from the off hand works too.
+		ItemStack feedStack = stack.is(ModItems.SALTED_WHEAT)
+			? stack
+			: (stack.isEmpty() && !player.isSecondaryUseActive()
+				? (hand == InteractionHand.MAIN_HAND ? player.getOffhandItem() : player.getMainHandItem())
+				: ItemStack.EMPTY);
+
+		if (feedStack.is(ModItems.SALTED_WHEAT) && GoatTaming.isTamed(goat)) {
+			if (goat.isBaby()) {
+				if (goat.level() instanceof ServerLevel serverLevel) {
+					feedStack.consume(1, player);
+					goat.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(-goat.getAge()), true);
+					this.playEatingSound();
+					GoatHealing.heal(serverLevel, goat, "salted_wheat");
+				}
+
+				cir.setReturnValue(InteractionResult.SUCCESS);
+				return;
+			}
+
+			boolean leavePush = GoatTaming.data(goat).isFollowPush();
+
+			if (goat.canFallInLove()) {
+				if (player instanceof ServerPlayer serverPlayer && goat.level() instanceof ServerLevel serverLevel) {
+					feedStack.consume(1, player);
+					goat.setInLove(serverPlayer);
+					this.playEatingSound();
+					GoatHealing.heal(serverLevel, goat, "salted_wheat");
+
+					if (leavePush) {
+						GoatTaming.leaveFollowPushAfterFeeding(serverLevel, goat);
+					}
+				}
+
+				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+				return;
+			}
+
+			// A tamed goat can also be fed salted wheat just to heal, like feeding a dog steak.
+			if (goat.getHealth() < goat.getMaxHealth()) {
+				if (goat.level() instanceof ServerLevel serverLevel) {
+					feedStack.consume(1, player);
+					GoatHealing.heal(serverLevel, goat, "salted_wheat");
+					this.playEatingSound();
+
+					if (leavePush) {
+						GoatTaming.leaveFollowPushAfterFeeding(serverLevel, goat);
+					}
+				}
+
+				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+				return;
+			}
+
+			// A pushing goat at full health and out of the love cooldown still eats and stops pushing, even though
+			// there is nothing to heal or breed. Other tamed goats at full health keep the old no-op behavior, but
+			// the interaction is still consumed so it cannot fall through to mounting.
+			if (leavePush) {
+				if (goat.level() instanceof ServerLevel serverLevel) {
+					feedStack.consume(1, player);
+					this.playEatingSound();
+					GoatTaming.leaveFollowPushAfterFeeding(serverLevel, goat);
+				}
+
+				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+				return;
+			}
+
+			cir.setReturnValue(InteractionResult.CONSUME);
+			return;
+		}
+
+		if (!stack.is(ModItems.SALTED_WHEAT)
+			&& (stack.isEmpty() || stack.is(ModItems.SALT_ON_A_STICK))
+			&& GoatRiding.canMount(goat, player)) {
 			if (goat.level() instanceof ServerLevel serverLevel) {
 				GoatRiding.mount(serverLevel, goat, player);
 			}
@@ -481,71 +558,6 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 			return;
 		}
 
-		// Stage 2: salted wheat only feeds tamed goats. isFood stays false so it never tempts
-		// and never stops the vanilla ram.
-		if (stack.is(ModItems.SALTED_WHEAT) && GoatTaming.isTamed(goat)) {
-			if (goat.isBaby()) {
-				if (goat.level() instanceof ServerLevel serverLevel) {
-					stack.consume(1, player);
-					goat.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(-goat.getAge()), true);
-					this.playEatingSound();
-					GoatHealing.heal(serverLevel, goat, "salted_wheat");
-				}
-
-				cir.setReturnValue(InteractionResult.SUCCESS);
-				return;
-			}
-
-			boolean leavePush = GoatTaming.data(goat).isFollowPush();
-
-			if (goat.canFallInLove()) {
-				if (player instanceof ServerPlayer serverPlayer && goat.level() instanceof ServerLevel serverLevel) {
-					stack.consume(1, player);
-					goat.setInLove(serverPlayer);
-					this.playEatingSound();
-					GoatHealing.heal(serverLevel, goat, "salted_wheat");
-
-					if (leavePush) {
-						GoatTaming.leaveFollowPushAfterFeeding(serverLevel, goat);
-					}
-				}
-
-				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
-				return;
-			}
-
-			// A tamed goat can also be fed salted wheat just to heal, like feeding a dog steak.
-			if (goat.getHealth() < goat.getMaxHealth()) {
-				if (goat.level() instanceof ServerLevel serverLevel) {
-					stack.consume(1, player);
-					GoatHealing.heal(serverLevel, goat, "salted_wheat");
-					this.playEatingSound();
-
-					if (leavePush) {
-						GoatTaming.leaveFollowPushAfterFeeding(serverLevel, goat);
-					}
-				}
-
-				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
-				return;
-			}
-
-			// A pushing goat at full health and out of the love cooldown still eats and stops pushing, even though
-			// there is nothing to heal or breed. Other tamed goats at full health keep the old PASS behavior.
-			if (leavePush) {
-				if (goat.level() instanceof ServerLevel serverLevel) {
-					stack.consume(1, player);
-					this.playEatingSound();
-					GoatTaming.leaveFollowPushAfterFeeding(serverLevel, goat);
-				}
-
-				cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
-				return;
-			}
-
-			cir.setReturnValue(goat.level().isClientSide() ? InteractionResult.CONSUME : InteractionResult.PASS);
-			return;
-		}
 	}
 
 	/**
@@ -565,6 +577,18 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		boolean hasRight = goat.hasRightHorn();
 
 		if (!hasLeft && !hasRight) {
+			cir.setReturnValue(false);
+			return;
+		}
+
+		// Horn caps make the horns soft: hitting #snaps_goat_horn no longer knocks one off. Both the vanilla ram and
+		// the ridden ram call dropHorn(), so blocking it here covers every horn-snap path. The cap item itself is not
+		// consumed; a slime particle burst marks the blocked snap.
+		if (GoatHornCaps.isCapped(goat)) {
+			if (goat.level() instanceof ServerLevel level) {
+				GoatHornCaps.blockHornSnap(level, goat);
+			}
+
 			cir.setReturnValue(false);
 			return;
 		}

@@ -436,5 +436,20 @@
   "text.autoconfig.justgoatthings.option.frostbittenBootsFreezeTicksPerTick.@PrefixText": "Диапазон: 0.0 - 10.0",
   "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier": "Скорость козы на рыхлом снегу в ботинках",
   "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier.@Tooltip": "Множитель скорости козы, идущей по рыхлому снегу в окунутых ботинках. 0.5 — заметное замедление. Диапазон: 0.1 - 1.0.",
-  "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier.@PrefixText": "Диапазон: 0.1 - 1.0"
+  "text.autoconfig.justgoatthings.option.goatFurBootsPowderSnowSpeedMultiplier.@PrefixText": "Диапазон: 0.1 - 1.0",
+  "text.autoconfig.justgoatthings.option.wanderMaxDistance": "Максимальная дистанция блуждания от владельца",
+  "text.autoconfig.justgoatthings.option.wanderMaxDistance.@Tooltip": "Ручная коза в WANDER или CLIMB_WANDER не уходит от владельца дальше этого расстояния. При превышении возвращается безопасным телепортом; привязка к забору, пассажир, spectator и размножение подавляют возврат.",
+  "text.autoconfig.justgoatthings.option.wanderMaxDistance.@PrefixText": "Минимум: 1.0",
+  "text.autoconfig.justgoatthings.option.traderAggroCheckIntervalTicks": "Интервал проверки агрессии к торговцу",
+  "text.autoconfig.justgoatthings.option.traderAggroCheckIntervalTicks.@Tooltip": "Как часто ручная коза проверяет рядом странствующего торговца и его лам.",
+  "text.autoconfig.justgoatthings.option.traderAggroCheckIntervalTicks.@PrefixText": "Минимум: 1",
+  "text.autoconfig.justgoatthings.option.traderAggroChance": "Шанс агрессии к торговцу",
+  "text.autoconfig.justgoatthings.option.traderAggroChance.@Tooltip": "Шанс за проверку, что ручная коза начнёт бой со странствующим торговцем или его ламой.",
+  "text.autoconfig.justgoatthings.option.traderAggroChance.@PrefixText": "Диапазон: 0.0 - 1.0",
+  "text.autoconfig.justgoatthings.option.traderAggroRadius": "Радиус агрессии к торговцу",
+  "text.autoconfig.justgoatthings.option.traderAggroRadius.@Tooltip": "В каком радиусе ручная коза ищет странствующего торговца и его лам.",
+  "text.autoconfig.justgoatthings.option.traderAggroRadius.@PrefixText": "Минимум: 1.0",
+  "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks": "Кулдаун агрессии к торговцу",
+  "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks.@Tooltip": "Сколько тиков после боя коза не начинает новый бой с торговцем или его ламой.",
+  "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks.@PrefixText": "Минимум: 0"
 }

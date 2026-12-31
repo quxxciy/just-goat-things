@@ -3,6 +3,7 @@ package com.justgoatthings.horn;
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.taming.GoatTaming;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -10,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Horn caps: one real item stack on the goat. Tamed goats expose it through the inventory slot; wild goats keep the
@@ -113,6 +115,26 @@ public final class GoatHornCaps {
 		setCaps(goat, ItemStack.EMPTY);
 		goat.spawnAtLocation(level, caps.copy());
 		log("CAPS DROP goat=" + goat.getUUID() + " reason=ram");
+	}
+
+	/**
+	 * Called by {@code Goat.dropHorn()} when the goat still wears horn caps. The caps turn the horns soft, so a snap
+	 * against {@code #snaps_goat_horn} does not remove a horn; a slime particle burst shows the soft, bounced hit.
+	 */
+	public static void blockHornSnap(ServerLevel level, Goat goat) {
+		Vec3 center = goat.getBoundingBox().getCenter();
+		level.sendParticles(
+			ParticleTypes.ITEM_SLIME,
+			center.x,
+			center.y + 0.35,
+			center.z,
+			10,
+			0.25,
+			0.2,
+			0.25,
+			0.02
+		);
+		log("HORN SNAP BLOCKED goat=" + goat.getUUID() + " caps=true");
 	}
 
 	/**

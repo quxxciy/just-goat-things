@@ -253,6 +253,7 @@ public final class GoatTaming {
 
 		if (state == GoatTamingData.TAMED_STATE_WANDER || state == GoatTamingData.TAMED_STATE_CLIMB_WANDER) {
 			data.resetFollowTracking();
+			tickWanderMaxDistance(level, goat, data, now);
 			return;
 		}
 
@@ -414,6 +415,55 @@ public final class GoatTaming {
 		if (teleportToOwner(level, goat, owner)) {
 			data.setFollowUnreachableSince(0L);
 			data.setNextFollowPathCheckTick(0L);
+		}
+	}
+
+	/**
+	 * A tamed goat in WANDER or CLIMB_WANDER may roam and forage on its own, but it is not allowed to leave its owner
+	 * farther than {@code wanderMaxDistance}. This is not FOLLOW_DISTANCE: it does not make the goat follow, it only
+	 * catches it when roaming has carried it too far and returns it with the same safe teleport used by following.
+	 * Fence leashes, passengers, spectators and breeding keep their existing suppression rules.
+	 */
+	private static void tickWanderMaxDistance(ServerLevel level, Goat goat, GoatTamingData data, long now) {
+		Player owner = findOwner(level, goat);
+
+		if (owner == null || isFollowSuppressed(goat, owner)) {
+			return;
+		}
+
+		double limit = JustGoatThingsConfig.wanderMaxDistance();
+
+		if (limit <= 0.0) {
+			return;
+		}
+
+		double distanceSqr = goat.distanceToSqr(owner);
+
+		if (distanceSqr <= limit * limit) {
+			return;
+		}
+
+		// Like the follow teleport, do not pull a goat away from its breeding partner.
+		if (goat.isInLove() || goat.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET)) {
+			return;
+		}
+
+		if (now < data.getNextWanderLimitTick()) {
+			return;
+		}
+
+		data.setNextWanderLimitTick(now + JustGoatThingsConfig.followTeleportIntervalTicks());
+
+		if (GoatClimb.isDriving(goat)) {
+			GoatClimb.cancel(level, goat, "wander max distance");
+		}
+
+		if (teleportToOwner(level, goat, owner)) {
+			log("WANDER limit goat=" + goatDesc(goat)
+				+ " owner=" + playerDesc(owner)
+				+ " limit=" + fmt(limit)
+				+ " distance=" + fmt(Math.sqrt(distanceSqr))
+				+ " tick=" + now);
 		}
 	}
 
@@ -854,6 +904,7 @@ public final class GoatTaming {
 		data.setNextPushMoodCheckTick(0L);
 		data.setNextClimbMoodCheckTick(0L);
 		data.setNextLeashedRamCheckTick(0L);
+		data.setNextWanderLimitTick(0L);
 
 		if (!data.isTamed()) {
 			data.startWander();
