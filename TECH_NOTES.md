@@ -2123,7 +2123,7 @@
 ### 73.6. Проверено и не проверено
 
 - `.\gradlew.bat compileJava compileClientJava --console=plain` — успешно.
-- `.\gradlew.bat build --console=plain` — успешно. После правок верхней грани, Shift+ПКМ и живой модели для FA/EMF jar пересобран и скопирован в инстанс PrismLauncher; SHA-256 `5D8E268D692A737ACDA3BB042DAF83A926BF959B625CC55901D7312266354EE7` совпадает у файла сборки и у файла в `mods`.
+- `.\gradlew.bat build --console=plain` — успешно. После правок верхней грани, Shift+ПКМ и живой модели для FA/EMF jar пересобран и скопирован в инстанс PrismLauncher; SHA-256 `FEF827FCDACEF1FCC54F148BEAF5BEEBC4364BD528130CF1C0F4437FA157B1D2` совпадает у файла сборки и у файла в `mods`.
 - `.\gradlew.bat runServer --console=plain` — сервер загрузился до `Done`, мод инициализирован; `/reload` через RCON прошёл без ошибок; в `run/config/justgoatthings.json` появилось `"hornCapsDropChance": 0.6`. Сервер остановлен через RCON.
 - В игре (клиент) не проверялось по правилу владельца: крафт/ creative-вкладка, третий слот и его отказы, логи установки/снятия, обнуление урона всеми путями, затупление под колпачками, слёт с дикой козы, перенос при приручении, Jade и зелёный оверлей. Сценарий — README, раздел 26.
 - Правки после первого отчёта: Shift+ПКМ колпачками работает по любой взрослой козе с рогом; для FA/EMF слой переведён на живые позы и фактические границы кубов рогов, кэш моделей по границам. Диагностический `[jgt-debug]` лог удалён.
@@ -2150,3 +2150,24 @@
 Вариант 1 реализован и выбран основным. Если в клиенте с Fresh Animations 1.11.3 окажется, что снятые позы не совпадают с анимированной моделью, переходить к варианту 2 с отдельным EMF-паком и `EMFAnimationApi`. Вариант 2 не требует трогать ванильную модель, но требует поддержки двух версий FA-модели и включения пакета игроком.
 
 Источники: [Fresh Animations 1.11.2](https://modrinth.com/resourcepack/fresh-animations/version/xfE3qfr5), [Fresh Animations 1.11.3](https://modrinth.com/resourcepack/fresh-animations/version/2xpwnIdv), [EMF 1.3 changelog](https://modrinth.com/mod/entity-model-features/version/3DUWVimm).
+
+## 75. Скрытие шерсти Fresh Animations (`EMF_coat`)
+
+Дата: 2026-12-31. Дополнение к стрижке: нужно скрывать настоящую геометрию шерсти FA, не трогая существующий `Default`/`Legacy`-механизм.
+
+### 75.1. Что изменено
+
+- Добавлен клиентский accessor `ModelPartAccessor` с `@Accessor("children") Map<String, ModelPart> jgt$getChildren()`. Он зарегистрирован в `client`-списке `justgoatthings.mixins.json`. Ранее такого accessor'а в проекте не было; новый не дублирует существующий.
+- В `GoatModelMixin` добавлен рекурсивный `jgt$findChildByNormalizedName(ModelPart node, String target)`: обходит `children` через accessor, на каждом уровне снимает префикс `EMF_` с имени ребёнка и сравнивает с `target`. Это позволяет найти `coat` не только прямым ребёнком `body`, но и по пути `body/EMF_body/EMF_coat`.
+- В `setupAnim`, рядом с существующим переключением `body_fur`, вызывается поиск `jgt$findChildByNormalizedName(this.body, "coat")`; если часть найдена, её `visible` выставляется в `!sheared`.
+- Ветка `shearedGoatRenderMode == LEGACY` и код `body_fur` не изменялись. Новое переключение `coat` выполняется параллельно в обоих режимах; Legacy остаётся ручным fallback.
+
+### 75.2. Риск порядка с EMF
+
+- EMF перезаписывает анимационные трансформации и, возможно, видимость частей после `setupAnim`/в своём рендер-проходе. Если `EMF_coat` при стрижке будет «моргать» обратно видимым, это вопрос порядка выполнения, а не ошибка поиска части. В таком случае нужно зафиксировать наблюдение и разбирать порядок отдельно; обходных решений в этом заходе не добавлялось.
+
+### 75.3. Проверка
+
+- `.\gradlew.bat compileJava compileClientJava --console=plain` — успешно.
+- `.\gradlew.bat build --console=plain` — успешно. Jar скопирован в инстанс; SHA-256 `FEF827FCDACEF1FCC54F148BEAF5BEEBC4364BD528130CF1C0F4437FA157B1D2`.
+- `runClient`/`runServer` не запускались по просьбе владельца. Проверить вручную: ваниль (Default/Legacy), Fresh Animations + EMF в Default и Legacy, стрижку и отрастание, отсутствие «моргания» `EMF_coat`.

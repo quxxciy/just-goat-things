@@ -26,7 +26,8 @@
 		"client.GoatRendererMixin",
 		"client.GoatRenderStateMixin",
 		"client.GoatRideCameraMixin",
-		"client.LivingEntityRendererInvoker"
+		"client.LivingEntityRendererInvoker",
+		"client.ModelPartAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1
