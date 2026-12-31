@@ -238,6 +238,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
+	public int hornDefaultSharpness = 3;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
 	public double hornFullSharpnessDamage = 8.0;
 
 	@ConfigEntry.Gui.Tooltip
@@ -759,6 +763,7 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.hornCallRadius = Math.max(1.0, this.hornCallRadius);
 		this.hornDullChance = Math.max(0.0, Math.min(1.0, this.hornDullChance));
 		this.hornMaxSharpness = Math.max(1, Math.min(100, this.hornMaxSharpness));
+		this.hornDefaultSharpness = Math.max(0, Math.min(this.hornMaxSharpness, this.hornDefaultSharpness));
 		this.hornFullSharpnessDamage = Math.max(0.0, this.hornFullSharpnessDamage);
 		this.hornShearsDurability = Math.max(1, Math.min(1000, this.hornShearsDurability));
 		this.followSpeed = Math.max(0.1, this.followSpeed);
@@ -1090,6 +1095,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int hornMaxSharpness() {
 		return config().hornMaxSharpness;
+	}
+
+	public static int hornDefaultSharpness() {
+		return config().hornDefaultSharpness;
 	}
 
 	public static double hornFullSharpnessDamage() {

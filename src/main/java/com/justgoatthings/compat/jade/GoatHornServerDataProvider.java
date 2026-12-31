@@ -2,6 +2,7 @@ package com.justgoatthings.compat.jade;
 
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.horn.GoatHorns;
+import com.justgoatthings.taming.GoatTaming;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -16,7 +17,7 @@ public enum GoatHornServerDataProvider implements IServerDataProvider<EntityAcce
 
 	@Override
 	public void appendServerData(CompoundTag data, EntityAccessor accessor) {
-		if (!(accessor.getEntity() instanceof Goat goat)) {
+		if (!(accessor.getEntity() instanceof Goat goat) || !GoatTaming.isTamed(goat)) {
 			return;
 		}
 
@@ -28,7 +29,8 @@ public enum GoatHornServerDataProvider implements IServerDataProvider<EntityAcce
 
 	@Override
 	public boolean shouldRequestData(EntityAccessor accessor) {
-		return accessor.getEntity() instanceof Goat;
+		// Wild goats have fixed horn parameters and do not show them in Jade.
+		return accessor.getEntity() instanceof Goat goat && GoatTaming.isTamed(goat);
 	}
 
 	@Override

@@ -28,7 +28,8 @@ import java.util.UUID;
  * Per-horn sharpness, horn items (vanilla {@code minecraft:goat_horn} with mod data), shearing and sharpening.
  *
  * <p>Sharpness is stored both on the goat (synced ints for the GUI/Jade) and in the horn item's custom data. A horn
- * item without the tag is treated as fully sharp, so old worlds and vanilla goat horns keep working.</p>
+ * item without the tag starts at the default sharpness, like a newly spawned goat, so old worlds and vanilla goat
+ * horns keep working without becoming stronger than the default.</p>
  */
 public final class GoatHorns {
 	private static final String SHARPNESS_TAG = "HornSharpness";
@@ -43,6 +44,14 @@ public final class GoatHorns {
 
 	public static int maxSharpness() {
 		return JustGoatThingsConfig.hornMaxSharpness();
+	}
+
+	/**
+	 * Sharpness that gives the vanilla goat ram damage. Horns the goat spawns with use this value; wild natural horns
+	 * stay at it and never dull, while a horn installed by a player can be sharper and then dulls normally.
+	 */
+	public static int defaultSharpness() {
+		return JustGoatThingsConfig.hornDefaultSharpness();
 	}
 
 	public static int sharpness(Goat goat, boolean left) {
@@ -67,6 +76,26 @@ public final class GoatHorns {
 		}
 	}
 
+	public static boolean isHornInstalled(Goat goat, boolean left) {
+		return left ? access(goat).jgt$isLeftHornInstalled() : access(goat).jgt$isRightHornInstalled();
+	}
+
+	public static void setHornInstalled(Goat goat, boolean left, boolean installed) {
+		if (left) {
+			access(goat).jgt$setLeftHornInstalled(installed);
+		} else {
+			access(goat).jgt$setRightHornInstalled(installed);
+		}
+	}
+
+	/**
+	 * A tamed goat's horns always wear down. A wild goat's natural horns are fixed at the default sharpness; only a
+	 * horn that a player installed on it can dull.
+	 */
+	public static boolean canHornDull(Goat goat, boolean left) {
+		return GoatTaming.isTamed(goat) || isHornInstalled(goat, left);
+	}
+
 	public static int strongestSharpness(Goat goat) {
 		boolean left = goat.hasLeftHorn();
 		boolean right = goat.hasRightHorn();
@@ -87,8 +116,9 @@ public final class GoatHorns {
 	}
 
 	/**
-	 * Which horn is used for the next hit. When both horns are present the sharper one is used; equal values take the
-	 * left horn, so two equal horns wear down alternately.
+	 * Which horn is used for the next hit. When both horns are present the sharper one is used. On a tie a horn that
+	 * can dull is preferred, so an installed horn on a wild goat keeps wearing down next to a frozen natural horn;
+	 * otherwise the left horn wins, making two equal tamed horns wear down alternately.
 	 */
 	public static boolean usedHornIsLeft(Goat goat) {
 		boolean left = goat.hasLeftHorn();
@@ -106,7 +136,21 @@ public final class GoatHorns {
 			return true;
 		}
 
-		return sharpness(goat, true) >= sharpness(goat, false);
+		int leftSharpness = sharpness(goat, true);
+		int rightSharpness = sharpness(goat, false);
+
+		if (leftSharpness != rightSharpness) {
+			return leftSharpness > rightSharpness;
+		}
+
+		boolean leftCanDull = canHornDull(goat, true);
+		boolean rightCanDull = canHornDull(goat, false);
+
+		if (leftCanDull != rightCanDull) {
+			return leftCanDull;
+		}
+
+		return true;
 	}
 
 	/**
@@ -144,6 +188,12 @@ public final class GoatHorns {
 		}
 
 		boolean left = usedHornIsLeft(goat);
+
+		if (!canHornDull(goat, left)) {
+			// A wild goat's natural horn is frozen at the default sharpness.
+			return;
+		}
+
 		int current = sharpness(goat, left);
 
 		if (current <= 0) {
@@ -187,6 +237,7 @@ public final class GoatHorns {
 		int current = sharpness(goat, left);
 		setHornPresent(goat, left, false);
 		setSharpness(goat, left, 0);
+		setHornInstalled(goat, left, false);
 
 		ItemStack horn = goat.createHorn();
 		tagHornItem(horn, left, current, goat);
@@ -238,7 +289,8 @@ public final class GoatHorns {
 	}
 
 	public static int itemSharpness(ItemStack stack) {
-		return clampSharpness(customTag(stack).getIntOr(SHARPNESS_TAG, maxSharpness()));
+		// A plain vanilla horn starts at the default (vanilla-equivalent) sharpness; the whetstone raises it.
+		return clampSharpness(customTag(stack).getIntOr(SHARPNESS_TAG, defaultSharpness()));
 	}
 
 	public static void setItemSharpness(ItemStack stack, int sharpness) {
@@ -296,17 +348,37 @@ public final class GoatHorns {
 	public static void save(Goat goat, ValueOutput output) {
 		output.putInt("LeftHornSharpness", sharpness(goat, true));
 		output.putInt("RightHornSharpness", sharpness(goat, false));
+		output.putBoolean("LeftHornInstalled", isHornInstalled(goat, true));
+		output.putBoolean("RightHornInstalled", isHornInstalled(goat, false));
 	}
 
 	/**
-	 * Old goats have no sharpness fields. Existing horns start fully sharp instead of at zero; an absent horn starts
-	 * at zero because its sharpness has no meaning until a horn is installed.
+	 * Old goats have no sharpness fields. Existing horns start at the vanilla-equivalent default instead of at zero;
+	 * an absent horn starts at zero because its sharpness has no meaning until a horn is installed. A wild goat's
+	 * natural horns are brought back to that default; a horn installed by a player keeps its saved sharpness.
 	 */
 	public static void load(Goat goat, ValueInput input) {
-		int defaultLeft = goat.hasLeftHorn() ? maxSharpness() : 0;
-		int defaultRight = goat.hasRightHorn() ? maxSharpness() : 0;
-		setSharpness(goat, true, input.getInt("LeftHornSharpness").orElse(defaultLeft));
-		setSharpness(goat, false, input.getInt("RightHornSharpness").orElse(defaultRight));
+		boolean leftInstalled = input.getBooleanOr("LeftHornInstalled", false);
+		boolean rightInstalled = input.getBooleanOr("RightHornInstalled", false);
+		int defaultLeft = goat.hasLeftHorn() ? defaultSharpness() : 0;
+		int defaultRight = goat.hasRightHorn() ? defaultSharpness() : 0;
+		int left = input.getInt("LeftHornSharpness").orElse(defaultLeft);
+		int right = input.getInt("RightHornSharpness").orElse(defaultRight);
+
+		if (!GoatTaming.isTamed(goat)) {
+			if (!leftInstalled) {
+				left = defaultLeft;
+			}
+
+			if (!rightInstalled) {
+				right = defaultRight;
+			}
+		}
+
+		setSharpness(goat, true, left);
+		setSharpness(goat, false, right);
+		setHornInstalled(goat, true, leftInstalled);
+		setHornInstalled(goat, false, rightInstalled);
 	}
 
 	public static int percent(int sharpness) {

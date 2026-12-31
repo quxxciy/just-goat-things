@@ -16,4 +16,12 @@ public interface GoatHornAccess {
 	int jgt$getRightHornSharpness();
 
 	void jgt$setRightHornSharpness(int sharpness);
+
+	boolean jgt$isLeftHornInstalled();
+
+	void jgt$setLeftHornInstalled(boolean installed);
+
+	boolean jgt$isRightHornInstalled();
+
+	void jgt$setRightHornInstalled(boolean installed);
 }
