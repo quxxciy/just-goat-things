@@ -69,10 +69,6 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public boolean developerMode = false;
 
 	@ConfigEntry.Gui.Tooltip
-	@ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
-	public ShearedGoatRenderMode shearedGoatRenderMode = ShearedGoatRenderMode.DEFAULT;
-
-	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int rainRestoreIntervalTicks = 2400;
 
@@ -746,9 +742,6 @@ public final class JustGoatThingsConfig implements ConfigData {
 		// the double bounds (Cloth Config has no built-in bounded annotation for doubles).
 		this.rainRestoreIntervalTicks = Math.max(1, this.rainRestoreIntervalTicks);
 
-		if (this.shearedGoatRenderMode == null) {
-			this.shearedGoatRenderMode = ShearedGoatRenderMode.DEFAULT;
-		}
 		this.stoneRestoreDelayTicks = Math.max(1, this.stoneRestoreDelayTicks);
 		this.calciteRestoreMinTicks = Math.max(1, this.calciteRestoreMinTicks);
 		this.calciteRestoreMaxTicks = Math.max(1, this.calciteRestoreMaxTicks);
@@ -966,11 +959,6 @@ public final class JustGoatThingsConfig implements ConfigData {
 		if (this.patienceDeadlineMaxTicks < this.patienceDeadlineMinTicks) {
 			this.patienceDeadlineMaxTicks = this.patienceDeadlineMinTicks;
 		}
-	}
-
-	public static ShearedGoatRenderMode shearedGoatRenderMode() {
-		ShearedGoatRenderMode mode = config().shearedGoatRenderMode;
-		return mode == null ? ShearedGoatRenderMode.DEFAULT : mode;
 	}
 
 	public static int rainRestoreIntervalTicks() {

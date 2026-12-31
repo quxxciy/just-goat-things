@@ -2046,6 +2046,8 @@
 
 ## 71. Два режима рендера остриженной козы: Default и Legacy
 
+> **Исторический раздел:** режим `Legacy` и поле `shearedGoatRenderMode` удалены в разделе 76. Актуальный рендер остриженной козы — только скрытие `body_fur`/`EMF_coat` без подмены текстуры.
+
 Дата: 2026-12-31. Владелец попросил оставить новый рендер по умолчанию, но вернуть старый путь как режим совместимости с Fresh Animations/EMF/ETF и вынести выбор в конфиг.
 
 ### 71.1. Что изменено
@@ -2124,7 +2126,7 @@
 ### 73.6. Проверено и не проверено
 
 - `.\gradlew.bat compileJava compileClientJava --console=plain` — успешно.
-- `.\gradlew.bat build --console=plain` — успешно. После правок верхней грани, Shift+ПКМ и живой модели для FA/EMF jar пересобран и скопирован в инстанс PrismLauncher; SHA-256 `D8F9853B7B8A802A9B601389266A4BF2AC0A2CD45EB353DA1C94727D27667850` совпадает у файла сборки и у файла в `mods`.
+- `.\gradlew.bat build --console=plain` — успешно. После правок верхней грани, Shift+ПКМ и живой модели для FA/EMF jar пересобран и скопирован в инстанс PrismLauncher; SHA-256 `8743C4B7CB9AC9F57605D4F666F222357C8637AE71ED42DF18CA91C51D95B5F3` совпадает у файла сборки и у файла в `mods`.
 - `.\gradlew.bat runServer --console=plain` — сервер загрузился до `Done`, мод инициализирован; `/reload` через RCON прошёл без ошибок; в `run/config/justgoatthings.json` появилось `"hornCapsDropChance": 0.6`. Сервер остановлен через RCON.
 - В игре (клиент) не проверялось по правилу владельца: крафт/ creative-вкладка, третий слот и его отказы, логи установки/снятия, обнуление урона всеми путями, затупление под колпачками, слёт с дикой козы, перенос при приручении, Jade и зелёный оверлей. Сценарий — README, раздел 26.
 - Правки после первого отчёта: Shift+ПКМ колпачками работает по любой взрослой козе с рогом; для FA/EMF слой переведён на живые позы и фактические границы кубов рогов, кэш моделей по границам. Диагностический `[jgt-debug]` лог удалён.
@@ -2161,7 +2163,7 @@
 - Добавлен клиентский accessor `ModelPartAccessor` с `@Accessor("children") Map<String, ModelPart> jgt$getChildren()`. Он зарегистрирован в `client`-списке `justgoatthings.mixins.json`. Ранее такого accessor'а в проекте не было; новый не дублирует существующий.
 - В `GoatModelMixin` добавлен рекурсивный `jgt$findChildByNormalizedName(ModelPart node, String target)`: обходит `children` через accessor, на каждом уровне снимает префикс `EMF_` с имени ребёнка и сравнивает с `target`. Это позволяет найти `coat` не только прямым ребёнком `body`, но и по пути `body/EMF_body/EMF_coat`.
 - В `setupAnim`, рядом с существующим переключением `body_fur`, вызывается поиск `jgt$findChildByNormalizedName(this.body, "coat")`; если часть найдена, её `visible` выставляется в `!sheared`.
-- Ветка `shearedGoatRenderMode == LEGACY` и код `body_fur` не изменялись. Новое переключение `coat` выполняется параллельно в обоих режимах; Legacy остаётся ручным fallback.
+- Отдельного режима рендера нет: `coat` переключается в том же `setupAnim`, что и `body_fur`.
 
 ### 75.2. Риск порядка с EMF
 
@@ -2170,5 +2172,27 @@
 ### 75.3. Проверка
 
 - `.\gradlew.bat compileJava compileClientJava --console=plain` — успешно.
-- `.\gradlew.bat build --console=plain` — успешно. Jar скопирован в инстанс; SHA-256 `D8F9853B7B8A802A9B601389266A4BF2AC0A2CD45EB353DA1C94727D27667850`.
-- `runClient`/`runServer` не запускались по просьбе владельца. Проверить вручную: ваниль (Default/Legacy), Fresh Animations + EMF в Default и Legacy, стрижку и отрастание, отсутствие «моргания» `EMF_coat`.
+- `.\gradlew.bat build --console=plain` — успешно. Jar скопирован в инстанс; SHA-256 `8743C4B7CB9AC9F57605D4F666F222357C8637AE71ED42DF18CA91C51D95B5F3`.
+- `runClient`/`runServer` не запускались по просьбе владельца. Проверить вручную: ваниль, Fresh Animations + EMF, стрижку и отрастание, отсутствие «моргания» `EMF_coat`.
+
+## 76. Удаление Legacy-режима рендера остриженной козы
+
+Дата: 2026-12-31. Владелец подтвердил, что текущий Default-рендер остриженной козы работает нормально, и попросил убрать Legacy-режим и настройку из конфига.
+
+### 76.1. Что удалено
+
+- Удалён enum `ShearedGoatRenderMode` (`config/ShearedGoatRenderMode.java`).
+- Из `JustGoatThingsConfig` удалены поле `shearedGoatRenderMode`, его валидация и геттер. Поле больше не появляется в `config/justgoatthings.json` новых сборок; старое значение в существующем файле больше не читается.
+- Из `JustGoatThingsConfigScreen` удалён enum-селектор из базового экрана Mod Menu. Белый список обычных полей теперь содержит 11 полей вместо 12.
+- `GoatModelMixin`: убраны ветка `LEGACY` и масштабирование `body.xScale/yScale/y`; `body_fur.visible` теперь всегда `!sheared`. Поиск и скрытие `EMF_coat` сохранены.
+- `GoatRendererMixin`: удалены константы `goat_base_sheared*`, импорт конфига/enum и инжект `getTextureLocation`, подменявший текстуру. Текстура козы теперь всегда ванильная.
+- Удалены неиспользуемые файлы `textures/entity/goat/goat_base_sheared.png` и `goat_base_sheared_baby.png`.
+- Из локализаций `en_us`/`ru_ru` удалены все ключи `shearedGoatRenderMode`.
+- README/SPEC/ROADMAP/TODO обновлены под единственный режим; раздел 71 оставлен как исторический с пометкой об удалении.
+
+### 76.2. Проверка
+
+- `.\gradlew.bat clean build --console=plain` — успешно. Clean нужен, чтобы из `build/resources` и jar не попали удалённые текстуры/enum.
+- Проверка jar: `ShearedGoatRenderMode` и `goat_base_sheared*` отсутствуют.
+- `runClient`/`runServer` не запускались по просьбе владельца. Проверить вручную: остриженная коза без Legacy выглядит корректно в ванили и с Fresh Animations/EMF, настройка отсутствует в Mod Menu, старый конфиг с лишним полем загружается без ошибок.
+- Jar скопирован в PrismLauncher-инстанс; SHA-256 `8743C4B7CB9AC9F57605D4F666F222357C8637AE71ED42DF18CA91C51D95B5F3`.

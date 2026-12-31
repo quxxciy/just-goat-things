@@ -1,7 +1,6 @@
 package com.justgoatthings.client;
 
 import com.justgoatthings.config.JustGoatThingsConfig;
-import com.justgoatthings.config.ShearedGoatRenderMode;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.AutoConfigClient;
 import me.shedaniel.autoconfig.ConfigHolder;
@@ -54,15 +53,6 @@ public final class JustGoatThingsConfigScreen {
 
 		category.addEntry(entries.startTextDescription(
 				Component.translatable("text.autoconfig.justgoatthings.description.basic")).build());
-		category.addEntry(entries.startEnumSelector(
-						label("shearedGoatRenderMode"),
-						ShearedGoatRenderMode.class,
-						config.shearedGoatRenderMode)
-				.setDefaultValue(ShearedGoatRenderMode.DEFAULT)
-				.setEnumNameProvider(value -> Component.translatable(value.toString()))
-				.setTooltip(tooltip("shearedGoatRenderMode"))
-				.setSaveConsumer(value -> config.shearedGoatRenderMode = value)
-				.build());
 
 		category.addEntry(entries.startIntField(label("rainRestoreIntervalTicks"), config.rainRestoreIntervalTicks)
 				.setMin(1)
