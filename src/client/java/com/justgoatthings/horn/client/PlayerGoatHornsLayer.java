@@ -1,7 +1,6 @@
 package com.justgoatthings.horn.client;
 
 import com.justgoatthings.JustGoatThings;
-import com.justgoatthings.horn.PlayerGoatHornsItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -41,7 +40,7 @@ public final class PlayerGoatHornsLayer extends RenderLayer<AvatarRenderState, P
 		float yRot,
 		float xRot
 	) {
-		if (!PlayerGoatHornsItem.isWearing(state.headEquipment)) {
+		if (!((PlayerGoatHornsRenderState)(Object)state).jgt$wearingGoatHorns()) {
 			return;
 		}
 
@@ -73,17 +72,26 @@ public final class PlayerGoatHornsLayer extends RenderLayer<AvatarRenderState, P
 
 	private record HeadCapture(PoseStack.Pose pose, float minX, float minY, float minZ) {
 		private static @Nullable HeadCapture find(ModelPart root, PoseStack poseStack) {
-			HeadCapture[] result = new HeadCapture[1];
+			HeadCapture[] best = new HeadCapture[1];
+			double[] bestScore = {-1.0};
 			root.visit(poseStack, (pose, name, cubeIndex, cube) -> {
-				if (result[0] != null) {
+				if (!stripEmfPrefix(lastSegment(name)).equals("head")) {
 					return;
 				}
 
-				if (stripEmfPrefix(lastSegment(name)).equals("head")) {
-					result[0] = new HeadCapture(pose.copy(), cube.minX, cube.minY, cube.minZ);
+				double volume = (double)(cube.maxX - cube.minX)
+					* (double)(cube.maxY - cube.minY)
+					* (double)(cube.maxZ - cube.minZ);
+				// Prefer the vanilla 8x8x8 head cube over face/overlay cubes that EMF, 3D Skin Layers or a resource
+				// pack may add under the same part name. Fall back to the largest head-named cube if sizes differ.
+				double score = Math.abs(volume - 512.0) < 1.0e-3 ? Double.MAX_VALUE : volume;
+
+				if (score > bestScore[0]) {
+					bestScore[0] = score;
+					best[0] = new HeadCapture(pose.copy(), cube.minX, cube.minY, cube.minZ);
 				}
 			});
-			return result[0];
+			return best[0];
 		}
 
 		private static String lastSegment(String path) {

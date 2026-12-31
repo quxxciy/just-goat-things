@@ -5,8 +5,8 @@
 ## Козьи рога игрока (2026-12-31)
 
 - [x] `goat_horns`: стак 1, `Equippable` в слот головы без брони/equipment-asset, рецепт `H H` из двух `minecraft:goat_horn`, creative-вкладка, локализации.
-- [x] 3D item-модель из групп `bone` и `horns` экспорта `head_player.jem`, текстура `textures/entity/goat_horns.png`; референсная голова не переносится.
-- [x] Клиентский слой на `AvatarRenderer`: живая голова через `root.visit` с нормализацией `EMF_`, поза + границы куба; работает с FA Player Extension без зависимости от EMF.
+- [x] 3D item-модель только из группы `horns` экспорта `head_player.jem` (`bone` удалена по решению владельца); item-текстура `textures/item/goat_horns.png`, слой использует `textures/entity/goat_horns.png`; референсная голова не переносится.
+- [x] Клиентский слой на `AvatarRenderer`: живая голова через `root.visit` с нормализацией `EMF_`, предпочтение кубу 8×8×8, поза + границы куба; включается по `PlayerGoatHornsRenderState` из `extractRenderState`, а не по `headEquipment` (без equipment-asset он пуст); работает с FA Player Extension без зависимости от EMF.
 - [x] Терпение: `goatHornsPatienceMultiplier` (0.5) для обычных диких коз и `goatHornsMotherPatienceMultiplier` (2.0) для матери стада; поля конфига с валидацией.
 - [x] README, SPEC, ROADMAP, TECH_NOTES 79.
 - [ ] Визуально проверить в клиенте: 3D-иконка в инвентаре, рога на голове в ванили и с Fresh Animations Player Extension, отсутствие смещения/переворота модели, снятие рогов.

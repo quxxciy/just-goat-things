@@ -20,6 +20,7 @@
 	],
 	"client": [
 		"client.AvatarRendererMixin",
+		"client.AvatarRenderStateMixin",
 		"client.EquipmentLayerRendererMixin",
 		"client.GoatClimbRendererMixin",
 		"client.GoatModelLayerMixin",
