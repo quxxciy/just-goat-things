@@ -1951,3 +1951,14 @@
 - `.\gradlew.bat build --console=plain` — успешно.
 - `.\gradlew.bat runServer --console=plain` — сервер загрузился до `Done`, новый миксин применился без ошибок.
 - В игре (клиент) проверить: Jade у приручённой козы показывает остроту, у дикой — нет; верховой прыжок и падение с козой не наносят урон игроку, коза получает обычный урон/0 с ботинками; спешивание в воздухе возвращает ванильный урон. Проверку выполняет владелец.
+
+## 67. Версия мода 0.6-beta
+
+Дата: 2026-12-31. Владелец попросил поднять версию до `0.6-beta`.
+
+- `gradle.properties`: `version` изменён с `0.4-beta` на `0.6-beta`. `fabric.mod.json` использует `${version}`, поэтому метаданные мода и Mod Menu показывают новую версию автоматически.
+- `text.autoconfig.justgoatthings.title` в `ru_ru.json`/`en_us.json`: заголовок экрана настроек обновлён до `0.6-beta`.
+- `README.md`: текущая версия и пути к `build\libs\justgoatthings-0.6-beta.jar` / `-sources.jar` обновлены. Старые `0.4-beta` jar-ы удалены из `build\libs` и из `mods` инстанса.
+- `.\gradlew.bat build --console=plain` — успешно.
+- `.\gradlew.bat runServer --console=plain` — сервер загрузился до `Done`, в списке модов `justgoatthings 0.6-beta`, ошибок загрузки нет.
+- Старые `justgoatthings-0.4-beta.jar` и `justgoatthings-0.4-beta-sources.jar` удалены из `build\libs`; в `mods` инстанса остался только `justgoatthings-0.6-beta.jar`. SHA-256 нового jar: `4016DD4D87D6B3BCFD6DF07942F4D9A38EED8B4B139105F3C5F3ECCA4991373C` — совпадает у `build\libs` и файла в `mods`.

@@ -32,7 +32,7 @@
   "jei.justgoatthings.goat_fur_boots.dip": "Окуните ботинки из козьего меха в рыхлый снег.",
   "jei.justgoatthings.goat_fur_boots.dip.details": "Это делается правым кликом по блоку рыхлого снега. Не выбрасывайте их (Q) и не крафтите в столе.",
 
-  "text.autoconfig.justgoatthings.title": "Настройки Just Goat Things 0.4-beta",
+  "text.autoconfig.justgoatthings.title": "Настройки Just Goat Things 0.6-beta",
   "text.autoconfig.justgoatthings.category.default": "Настройки",
 
   "text.autoconfig.justgoatthings.option.rainRestoreIntervalTicks": "Интервал восстановления от осадков (тиков)",
