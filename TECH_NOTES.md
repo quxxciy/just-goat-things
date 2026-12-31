@@ -1970,7 +1970,7 @@
 ### 68.1. Логика и хранение
 
 - `GoatWhetstoneBlock` переведён с `Block` на `BaseEntityBlock`. Добавлена `GoatWhetstoneBlockEntity` (тип `justgoatthings:goat_whetstone`), хранящая оставшуюся прочность в NBT `Durability` через `ValueOutput`/`ValueInput`.
-- Blockstate получил `IntegerProperty wear` (0..2): 0 — целое, 1 — покоцанное, 2 — сильно покоцанное. Деление равное: `stage = min(2, spent * 3 / total)`. При 24 это остатки 24–17, 16–9, 8–1.
+- Blockstate получил `IntegerProperty wear` (0..2): 0 — целое, 1 — покоцанное, 2 — сильно покоцанное. Деление равное: `stage = min(2, spent * 3 / total)`. При 16 это остатки 16–11, 10–6, 5–1 (изначально было 24; снижено 2026-12-31).
 - После успешной заточки бросок `random.nextDouble() < whetstoneWearChance` (0.5) списывает 1. Если это была последняя единица (`current <= 1`), блок удаляется через `level.destroyBlock(pos, false)` — без дропа; иначе обновляются `Durability` и `wear`. Шанс и прочность читаются из серверного конфига, поэтому меняются без перезапуска.
 - Стадия хранится в blockstate и поэтому видна клиенту без синхронизации block entity. Точная прочность клиенту не нужна.
 - Старый мир: блоки `goat_whetstone`, поставленные до появления block entity, при первом ПКМ получают новый BE с полной прочностью (создаётся в `getOrCreateBlockEntity`). Явной миграции мира нет.
@@ -1984,7 +1984,7 @@
 
 ### 68.3. Конфиг и локализации
 
-- Добавлены `whetstoneDurability` (1..1000, по умолчанию 24) и `whetstoneWearChance` (0..1, по умолчанию 0.5) с валидацией в `validatePostLoad`.
+- Добавлены `whetstoneDurability` (1..1000, по умолчанию 16; изначально 24, снижено 2026-12-31) и `whetstoneWearChance` (0..1, по умолчанию 0.5) с валидацией в `validatePostLoad`.
 - Тултип блока в `ru_ru`/`en_us` дополнен фразой про износ.
 
 ### 68.4. Проверка
