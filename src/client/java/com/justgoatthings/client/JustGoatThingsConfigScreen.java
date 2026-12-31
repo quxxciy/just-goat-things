@@ -1,6 +1,7 @@
 package com.justgoatthings.client;
 
 import com.justgoatthings.config.JustGoatThingsConfig;
+import com.justgoatthings.config.ShearedGoatRenderMode;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.AutoConfigClient;
 import me.shedaniel.autoconfig.ConfigHolder;
@@ -128,6 +129,15 @@ public final class JustGoatThingsConfigScreen {
 				.setDefaultValue(0.7)
 				.setTooltip(tooltip("startleChance"))
 				.setSaveConsumer(value -> config.startleChance = value)
+				.build());
+		category.addEntry(entries.startEnumSelector(
+						label("shearedGoatRenderMode"),
+						ShearedGoatRenderMode.class,
+						config.shearedGoatRenderMode)
+				.setDefaultValue(ShearedGoatRenderMode.DEFAULT)
+				.setEnumNameProvider(value -> Component.translatable(value.toString()))
+				.setTooltip(tooltip("shearedGoatRenderMode"))
+				.setSaveConsumer(value -> config.shearedGoatRenderMode = value)
 				.build());
 
 		return builder.build();

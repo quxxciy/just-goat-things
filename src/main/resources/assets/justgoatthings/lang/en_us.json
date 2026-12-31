@@ -35,6 +35,10 @@
   "text.autoconfig.justgoatthings.title": "Just Goat Things Settings 0.6-beta",
   "text.autoconfig.justgoatthings.category.default": "Settings",
   "text.autoconfig.justgoatthings.description.basic": "Basic settings. Advanced settings are available after setting \"developerMode\": true in config/justgoatthings.json.",
+  "text.autoconfig.justgoatthings.option.shearedGoatRenderMode": "Sheared goat render mode",
+  "text.autoconfig.justgoatthings.option.shearedGoatRenderMode.@Tooltip": "If you use Fresh Animations or any other resource packs that work through EMF/ETF, use Legacy.",
+  "text.autoconfig.justgoatthings.option.shearedGoatRenderMode.DEFAULT": "Default",
+  "text.autoconfig.justgoatthings.option.shearedGoatRenderMode.LEGACY": "Legacy",
 
   "text.autoconfig.justgoatthings.option.rainRestoreIntervalTicks": "Rain restore interval (ticks)",
   "text.autoconfig.justgoatthings.option.rainRestoreIntervalTicks.@Tooltip": "Ticks of rain/snow needed to restore one salt stage. Minimum: 1.",
