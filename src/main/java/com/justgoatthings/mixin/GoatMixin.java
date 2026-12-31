@@ -359,11 +359,11 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		Goat goat = (Goat)(Object)this;
 		ItemStack stack = player.getItemInHand(hand);
 
-		// Horn caps: wild goats have no inventory, so caps are put on with a single right-click. Tamed goats use the
-		// inventory slot and return PASS here.
+		// Horn caps: wild goats have no inventory, so caps are put on with a right-click. Tamed goats use the inventory
+		// slot or Shift+right-click with the caps item; a plain right-click with the item returns PASS there.
 		if (stack.is(ModItems.GOAT_HORN_CAPS)) {
 			if (goat.level() instanceof ServerLevel serverLevel) {
-				cir.setReturnValue(GoatHornCaps.equipOnWild(serverLevel, goat, player, stack));
+				cir.setReturnValue(GoatHornCaps.equipOnGoat(serverLevel, goat, player, stack));
 			} else {
 				cir.setReturnValue(InteractionResult.CONSUME);
 			}

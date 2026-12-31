@@ -34,18 +34,19 @@ public final class GoatHornCapsModel extends EntityModel<GoatRenderState> {
 			CubeListBuilder.create(),
 			PartPose.offset(1.0F, 14.0F, 0.0F)
 		);
+		// The top face is one pixel above the vanilla horn top (-16), so the overlay never z-fights with it.
 		head.addOrReplaceChild(
 			"left_horn",
 			CubeListBuilder.create()
 				.texOffs(0, 0)
-				.addBox(-0.26F, -16.0F, -10.26F, 2.5F, 7.5F, 2.5F),
+				.addBox(-0.26F, -17.0F, -10.26F, 2.5F, 8.5F, 2.5F),
 			PartPose.ZERO
 		);
 		head.addOrReplaceChild(
 			"right_horn",
 			CubeListBuilder.create()
 				.texOffs(0, 0)
-				.addBox(-3.24F, -16.0F, -10.26F, 2.5F, 7.5F, 2.5F),
+				.addBox(-3.24F, -17.0F, -10.26F, 2.5F, 8.5F, 2.5F),
 			PartPose.ZERO
 		);
 		return LayerDefinition.create(mesh, 16, 16);

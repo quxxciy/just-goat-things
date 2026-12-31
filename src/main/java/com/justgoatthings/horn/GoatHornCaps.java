@@ -61,16 +61,21 @@ public final class GoatHornCaps {
 	}
 
 	/**
-	 * Right-clicking a wild adult horned goat with the caps item stores one item in the internal slot. The goat then
-	 * immediately uses the existing offended "ram and flee" reaction, with the reason visible in the log.
+	 * Right-click processing for the caps item. A wild adult horned goat is capped with a normal right-click. A tamed
+	 * goat is capped with Shift+right-click; a plain right-click stays free for the saddle/horn/item interactions and
+	 * the inventory screen. This direct item use intentionally works on any adult horned goat, including another
+	 * player's tamed goat, because it does not open or modify that goat's inventory. Only wild goats get the offended
+	 * reaction after being capped.
 	 */
-	public static InteractionResult equipOnWild(
+	public static InteractionResult equipOnGoat(
 		ServerLevel level,
 		Goat goat,
 		Player player,
 		ItemStack stack
 	) {
-		if (GoatTaming.isTamed(goat)) {
+		boolean wild = !GoatTaming.isTamed(goat);
+
+		if (!wild && !player.isSecondaryUseActive()) {
 			return InteractionResult.PASS;
 		}
 
@@ -81,8 +86,12 @@ public final class GoatHornCaps {
 		ItemStack placed = stack.copyWithCount(1);
 		stack.consume(1, player);
 		setCaps(goat, placed);
-		logOn(goat, player, true);
-		GoatTaming.startHitReaction(level, goat, player, level.getGameTime(), false, "horn_caps");
+		logOn(goat, player, wild);
+
+		if (wild) {
+			GoatTaming.startHitReaction(level, goat, player, level.getGameTime(), false, "horn_caps");
+		}
+
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
