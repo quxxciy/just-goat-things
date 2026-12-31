@@ -60,6 +60,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 		return current.getConfig();
 	}
 
+	/**
+	 * Enables the full Mod Menu config screen with every option. Hidden from the GUI on purpose:
+	 * it can only be switched by hand in {@code config/justgoatthings.json}, so a regular player
+	 * cannot unlock the advanced settings from the screen itself.
+	 */
+	@ConfigEntry.Gui.Excluded
+	public boolean developerMode = false;
+
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int rainRestoreIntervalTicks = 2400;

@@ -34,6 +34,7 @@
 
   "text.autoconfig.justgoatthings.title": "Настройки Just Goat Things 0.6-beta",
   "text.autoconfig.justgoatthings.category.default": "Настройки",
+  "text.autoconfig.justgoatthings.description.basic": "Обычные настройки. Расширенные доступны после \"developerMode\": true в config/justgoatthings.json.",
 
   "text.autoconfig.justgoatthings.option.rainRestoreIntervalTicks": "Интервал восстановления от осадков (тиков)",
   "text.autoconfig.justgoatthings.option.rainRestoreIntervalTicks.@Tooltip": "Сколько тиков дождя/снега нужно для восстановления одной стадии соли. Минимум: 1.",
