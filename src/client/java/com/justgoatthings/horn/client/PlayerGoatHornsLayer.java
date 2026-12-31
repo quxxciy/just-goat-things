@@ -53,9 +53,14 @@ public final class PlayerGoatHornsLayer extends RenderLayer<AvatarRenderState, P
 		PoseStack hornsPose = new PoseStack();
 		hornsPose.last().set(head.pose());
 		// The model was built around the canonical vanilla head cube (-4,-8,-4)..(4,0,4). EMF parts can shift that
-		// cube (for example the FA player model stores it as y 24..32 with a -24 pivot), so move the mesh to the
-		// cube's actual local position before the captured pose is applied.
-		hornsPose.translate(head.minX() + 4.0F, head.minY() + 8.0F, head.minZ() + 4.0F);
+		// cube (the FA player model keeps it at -32..-24 and adds +24 through EMF_head), so move the mesh to the
+		// cube's actual local position. Cube bounds are in model pixels while PoseStack.translate expects blocks:
+		// the /16 is what was missing before and made the horns fly ~24 blocks away with FA Player Extension.
+		hornsPose.translate(
+			(head.minX() + 4.0F) / 16.0F,
+			(head.minY() + 8.0F) / 16.0F,
+			(head.minZ() + 4.0F) / 16.0F
+		);
 
 		submitNodeCollector.order(1).submitModel(
 			this.model,
