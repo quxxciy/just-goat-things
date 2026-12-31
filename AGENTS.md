@@ -22,6 +22,7 @@
 5. `TECH_NOTES.md`
 6. `TODO.md`
 7. `DOCS/FA_COMPAT_AI.md` — обязательно, если задача касается клиентской модели козы, рендер-слоёв, Fresh Animations/EMF или скрытия/замены частей модели.
+8. `DOCS/FA_PLAYER_COMPAT_AI.md` — обязательно, если задача касается модели игрока, слоёв на игроке или Fresh Animations Player Extension.
 
 ## Границы проекта
 
