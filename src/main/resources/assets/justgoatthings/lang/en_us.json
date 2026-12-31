@@ -461,5 +461,21 @@
   "text.autoconfig.justgoatthings.option.traderAggroRadius.@PrefixText": "Minimum: 1.0",
   "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks": "Trader aggression cooldown",
   "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks.@Tooltip": "Ticks after a fight before the goat may start another fight with a trader or its llama.",
-  "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks.@PrefixText": "Minimum: 0"
+  "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks.@PrefixText": "Minimum: 0",
+  "advancements.justgoatthings.root.title": "King of the Mountain",
+  "advancements.justgoatthings.root.description": "Invade the territory of mountain goats",
+  "advancements.justgoatthings.salt_of_the_earth.title": "Salt of the Earth",
+  "advancements.justgoatthings.salt_of_the_earth.description": "Harvest salt from mountain calcite with a pickaxe",
+  "advancements.justgoatthings.look_before_you_leap.title": "Look Before You Leap",
+  "advancements.justgoatthings.look_before_you_leap.description": "Sneak up to a wild goat with salt, place a block and tame it",
+  "advancements.justgoatthings.smart_goat_doesnt_climb.title": "The Wise Goat Doesn't Climb",
+  "advancements.justgoatthings.smart_goat_doesnt_climb.description": "But a tamed goat does! Make it climb a sheer wall to reach you",
+  "advancements.justgoatthings.safety_measures.title": "Safety Measures",
+  "advancements.justgoatthings.safety_measures.description": "Put horn caps on a goat",
+  "advancements.justgoatthings.mountain_steed.title": "Mountain Steed",
+  "advancements.justgoatthings.mountain_steed.description": "Saddle a tamed goat and ride it",
+  "advancements.justgoatthings.goat.title": "G.O.A.T.",
+  "advancements.justgoatthings.goat.description": "Kill any hostile mob with a goat's ram",
+  "advancements.justgoatthings.icy_stride.title": "Icy Stride",
+  "advancements.justgoatthings.icy_stride.description": "Dip your goat fur boots in powder snow"
 }

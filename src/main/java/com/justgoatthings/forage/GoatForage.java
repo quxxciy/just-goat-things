@@ -2,6 +2,7 @@ package com.justgoatthings.forage;
 
 import com.justgoatthings.GoatHealing;
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.advancement.GoatAdvancements;
 import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.climb.GoatClimb;
@@ -1471,6 +1472,8 @@ public final class GoatForage {
 		float baseDamage = (float)goat.getAttributeValue(Attributes.ATTACK_DAMAGE);
 		float damage = GoatHorns.ramDamage(goat, baseDamage, false);
 		DamageSource hurtSource = level.damageSources().noAggroMobAttack(goat);
+		// Record the mark before damage: a lethal hit fires AFTER_DEATH from inside hurtServer.
+		GoatAdvancements.onGoatRamHit(level, goat, target);
 		boolean hurt = target.hurtServer(level, hurtSource, damage);
 
 		if (hurt) {

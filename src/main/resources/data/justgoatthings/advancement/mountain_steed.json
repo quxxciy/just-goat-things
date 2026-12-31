@@ -1,0 +1,29 @@
+{
+  "parent": "justgoatthings:look_before_you_leap",
+  "display": {
+    "icon": {
+      "id": "justgoatthings:goat_saddle"
+    },
+    "title": {
+      "translate": "advancements.justgoatthings.mountain_steed.title"
+    },
+    "description": {
+      "translate": "advancements.justgoatthings.mountain_steed.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "mount_saddled_goat": {
+      "trigger": "justgoatthings:goat_action",
+      "conditions": {
+        "action": "mount_saddled_goat"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mount_saddled_goat"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

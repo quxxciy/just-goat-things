@@ -1,5 +1,6 @@
 package com.justgoatthings;
 
+import com.justgoatthings.advancement.GoatAdvancements;
 import com.justgoatthings.block.SaltHarvest;
 import com.justgoatthings.boots.BootsDipping;
 import com.justgoatthings.boots.BootsFreezing;
@@ -44,6 +45,7 @@ public class JustGoatThings implements ModInitializer {
 		// loaded during registry initialization.
 		JustGoatThingsConfig.register();
 		ModBlocks.register();
+		GoatAdvancements.register();
 		ModBlockEntities.register();
 		ModDataComponents.register();
 		ModItems.register();
@@ -55,6 +57,7 @@ public class JustGoatThings implements ModInitializer {
 		ModWorldgen.register();
 		ServerEntityEvents.ENTITY_LOAD.register(GoatHerd::onEntityLoad);
 		ServerLivingEntityEvents.AFTER_DEATH.register(GoatHerd::onAfterDeath);
+		ServerLivingEntityEvents.AFTER_DEATH.register(GoatAdvancements::onAfterDeath);
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Goat goat) {
 				GoatRiding.dropSaddleOnDeath(goat);
@@ -98,6 +101,7 @@ public class JustGoatThings implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(GoatBoots::tickPlayers);
 		ServerTickEvents.END_SERVER_TICK.register(BootsFreezing::tick);
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+			GoatAdvancements.clear();
 			ForageVeinLocks.clear();
 			GoatCrowdBrawl.clear();
 			GoatCurse.clear();
@@ -105,6 +109,7 @@ public class JustGoatThings implements ModInitializer {
 			BootsFreezing.clear();
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			GoatAdvancements.clear();
 			ForageVeinLocks.clear();
 			GoatCrowdBrawl.clear();
 			GoatCurse.clear();

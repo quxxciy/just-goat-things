@@ -1,5 +1,6 @@
 package com.justgoatthings.mixin;
 
+import com.justgoatthings.advancement.GoatAdvancements;
 import com.justgoatthings.horn.GoatHornCaps;
 import com.justgoatthings.horn.GoatHorns;
 import net.minecraft.core.Holder;
@@ -39,6 +40,11 @@ public abstract class RamTargetMixin {
 		)
 	)
 	private boolean jgt$dullAfterRam(LivingEntity target, ServerLevel level, DamageSource source, float amount) {
+		// Record the mark before damage: a lethal hit fires AFTER_DEATH from inside hurtServer.
+		if (source.getDirectEntity() instanceof Goat goat) {
+			GoatAdvancements.onGoatRamHit(level, goat, target);
+		}
+
 		boolean hurt = target.hurtServer(level, source, amount);
 
 		if (source.getDirectEntity() instanceof Goat goat

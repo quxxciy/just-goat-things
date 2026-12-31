@@ -1,0 +1,67 @@
+{
+  "display": {
+    "icon": {
+      "id": "justgoatthings:salt_dust"
+    },
+    "title": {
+      "translate": "advancements.justgoatthings.root.title"
+    },
+    "description": {
+      "translate": "advancements.justgoatthings.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:block/calcite"
+  },
+  "criteria": {
+    "frozen_peaks": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "minecraft:frozen_peaks"
+            }
+          }
+        }
+      }
+    },
+    "jagged_peaks": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "minecraft:jagged_peaks"
+            }
+          }
+        }
+      }
+    },
+    "snowy_slopes": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "minecraft:snowy_slopes"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "frozen_peaks",
+      "jagged_peaks",
+      "snowy_slopes"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

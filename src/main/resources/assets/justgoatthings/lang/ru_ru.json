@@ -461,5 +461,21 @@
   "text.autoconfig.justgoatthings.option.traderAggroRadius.@PrefixText": "Минимум: 1.0",
   "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks": "Кулдаун агрессии к торговцу",
   "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks.@Tooltip": "Сколько тиков после боя коза не начинает новый бой с торговцем или его ламой.",
-  "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks.@PrefixText": "Минимум: 0"
+  "text.autoconfig.justgoatthings.option.traderAggroCooldownTicks.@PrefixText": "Минимум: 0",
+  "advancements.justgoatthings.root.title": "Царь горы",
+  "advancements.justgoatthings.root.description": "Вторгнитесь на территорию горных коз",
+  "advancements.justgoatthings.salt_of_the_earth.title": "Соль земли",
+  "advancements.justgoatthings.salt_of_the_earth.description": "Добудьте соль из горного кальцита киркой",
+  "advancements.justgoatthings.look_before_you_leap.title": "Сначала присмотрись",
+  "advancements.justgoatthings.look_before_you_leap.description": "Подкрадитесь к дикой козе с солью, поставьте блок и приручите её",
+  "advancements.justgoatthings.smart_goat_doesnt_climb.title": "Умный в гору не пойдёт",
+  "advancements.justgoatthings.smart_goat_doesnt_climb.description": "А ручная коза — ещё как! Заставьте её залезть к вам по отвесной стене",
+  "advancements.justgoatthings.safety_measures.title": "Меры безопасности",
+  "advancements.justgoatthings.safety_measures.description": "Наденьте колпачки козе на рога",
+  "advancements.justgoatthings.mountain_steed.title": "Горный скакун",
+  "advancements.justgoatthings.mountain_steed.description": "Наденьте седло на ручную козу и сядьте верхом",
+  "advancements.justgoatthings.goat.title": "G.O.A.T.",
+  "advancements.justgoatthings.goat.description": "Убейте любого враждебного моба тараном козы",
+  "advancements.justgoatthings.icy_stride.title": "Ледяная поступь",
+  "advancements.justgoatthings.icy_stride.description": "Окуните меховые ботинки в рыхлый снег"
 }

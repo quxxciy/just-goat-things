@@ -435,6 +435,36 @@ Jade и JEI — мягкие зависимости: мод грузится и 
 - NBT: `JustGoatThings.HerdGroup`, `JustGoatThings.HerdMother`, `JustGoatThings.HerdReformCooldownUntil`; прогресс/кулдауны терпения — `JustGoatPatience`. Таймеры проверок переживают перезапуск через сохранённые значения группы/кулдаунов и пересчитываются после загрузки.
 - Логи: `[herd] FORM group=<id> members=[...]`, `[herd] JOIN group=<id> member=<uuid>`, `[herd] FIGHT group=<id> a=<uuid> b=<uuid>`, `[herd] DISBAND group=<id> reason=internal_fight|death|tamed|scattered`.
 
+### Достижения
+
+В моде есть отдельная вкладка достижений `justgoatthings` с корнем «Царь горы». Все названия и описания лежат в ключах `advancements.justgoatthings.*` файлов `en_us.json` и `ru_ru.json`; `G.O.A.T.` намеренно не переводится.
+
+| ID | Название (ru) | Родитель | Иконка | Frame | Условие |
+|---|---|---|---|---|---|
+| `justgoatthings:root` | Царь горы | — | `salt_dust` | task | игрок находится в `frozen_peaks`, `jagged_peaks` или `snowy_slopes` |
+| `justgoatthings:salt_of_the_earth` | Соль земли | root | `mountain_calcite` | task | ПКМ киркой по `mountain_calcite` и получение соли |
+| `justgoatthings:look_before_you_leap` | Сначала присмотрись | salt_of_the_earth | `rock_salt` | task | успешное приручение дикой козы через ритуал с солью |
+| `justgoatthings:smart_goat_doesnt_climb` | Умный в гору не пойдёт | look_before_you_leap | `salted_wheat` | goal | приручённая коза в `FOLLOW_DISTANCE`/`FOLLOW_PUSH` завершила FOLLOW-маршрут лазанья с узлом `HANG` к владельцу |
+| `justgoatthings:safety_measures` | Меры безопасности | look_before_you_leap | `goat_horn_caps` | task | колпачки надеты на козу ПКМ/Shift+ПКМ или в слот инвентаря приручённой козы |
+| `justgoatthings:mountain_steed` | Горный скакун | look_before_you_leap | `goat_saddle` | goal | владелец сел верхом на осёдланную приручённую козу |
+| `justgoatthings:goat` | G.O.A.T. | mountain_steed | `goat_whetstone` | challenge | враждебный моб (`Enemy`) умер не позднее чем через 100 тиков после тарана козы; награда 50 XP |
+| `justgoatthings:icy_stride` | Ледяная поступь | salt_of_the_earth | `goat_fur_boots` с `justgoatthings:dipped=true` | task | ПКМ ботинками по `minecraft:powder_snow` |
+
+Корень использует ванильный триггер `minecraft:location` с тремя критериями по биомам (достаточно любого). Для всех остальных достижений используется один общий кастомный триггер `justgoatthings:goat_action`: его условие — строковое поле `action` (`salt_harvest`, `tame_goat`, `climb_follow_hang`, `equip_horn_caps`, `mount_saddled_goat`, `goat_ram_kill`, `dip_boots`). Отдельного класса триггера на каждую ачивку нет.
+
+G.O.A.T. учитывает и верховой таран игрока, и ванильный/кастомный таран приручённой козы владельца. Метка тарана ставится **до** нанесения урона, чтобы прямое убийство тараном успело её увидеть; смерть от падения после сброса со скалы тоже засчитывается, если с момента тарана прошло не более 100 тиков. Таран дикой козы не учитывается.
+
+**Как проверить:**
+
+1. Откройте вкладку достижений: должен появиться корень «Царь горы» с иконкой соли и фоном кальцита. Войдите в один из трёх биомов (`/locate biome minecraft:jagged_peaks`, затем телепорт в найденную точку) — корень выдаётся сам.
+2. `/advancement revoke @s only justgoatthings:salt_of_the_earth` затем ПКМ киркой по горному кальциту — достижение «Соль земли».
+3. Проведите обычный ритуал приручения (шифт + соль, поставить `rock_salt`, два лизка) — «Сначала присмотрись».
+4. Скрафтите/выдайте `goat_horn_caps`; наденьте ПКМ по дикой козе и отдельно Shift+ПКМ по ручной, затем повторите через слот «Колпачки» в инвентаре козы — каждый путь должен давать «Меры безопасности».
+5. Наденьте седло на ручную козу и сядьте на неё пустой рукой — «Горный скакун».
+6. Убейте враждебного моба тараном (удобнее верхом с `salt_on_a_stick`) или сбросьте его тараном с высоты; смерть должна произойти в пределах 100 тиков — «G.O.A.T.». Для проверки падения удобно ранить зомби тараном у края обрыва.
+7. ПКМ `goat_fur_boots` по `powder_snow` — «Ледяная поступь».
+8. Для повторной проверки используйте `/advancement revoke @s only justgoatthings:<id>`. Состояние FOLLOW-лазанья проверяется по логу `[climb] DONE ... purpose=FOLLOW` и наличию `H` в строке `[climb] START ... path=[...]`.
+
 ## Конфигурация
 
 Файл: `config/justgoatthings.json` (в dev-запуске — `run/config/justgoatthings.json`). Все значения серверные, читаются при старте сервера и после успешного `/reload`. Файл ведёт Cloth Config AutoConfig: класс `JustGoatThingsConfig` реализует `ConfigData`, размечен `@Config(name = "justgoatthings")` и зарегистрирован через `AutoConfig.register(JustGoatThingsConfig.class, GsonConfigSerializer::new)`.

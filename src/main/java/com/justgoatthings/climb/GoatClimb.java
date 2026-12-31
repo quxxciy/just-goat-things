@@ -1,6 +1,8 @@
 package com.justgoatthings.climb;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.advancement.GoatActions;
+import com.justgoatthings.advancement.GoatAdvancements;
 import com.justgoatthings.climb.GoatClimbData.Action;
 import com.justgoatthings.climb.GoatClimbData.Route;
 import com.justgoatthings.climb.GoatClimbData.RoutePurpose;
@@ -653,7 +655,7 @@ public final class GoatClimb {
 			if (isHangGoal(route)) {
 				holdAtHangGoal(level, goat, data, route, now);
 			} else {
-				finishRoute(goat, data, route, now);
+				finishRoute(level, goat, data, route, now);
 			}
 
 			return;
@@ -690,7 +692,7 @@ public final class GoatClimb {
 			if (isHangGoal(route)) {
 				holdAtHangGoal(level, goat, data, route, now);
 			} else {
-				finishRoute(goat, data, route, now);
+				finishRoute(level, goat, data, route, now);
 			}
 		}
 	}
@@ -1082,7 +1084,23 @@ public final class GoatClimb {
 		return null;
 	}
 
-	private static void finishRoute(Goat goat, GoatClimbData data, Route route, long now) {
+	private static void finishRoute(
+		ServerLevel level,
+		Goat goat,
+		GoatClimbData data,
+		Route route,
+		long now
+	) {
+		if (route.purpose == RoutePurpose.FOLLOW
+			&& GoatTaming.data(goat).isFollowingOwner()
+			&& route.steps.stream().anyMatch(step -> step.type() == StepType.HANG)) {
+			Player owner = GoatTaming.findOwner(level, goat);
+
+			if (owner != null) {
+				GoatAdvancements.award(owner, GoatActions.CLIMB_FOLLOW_HANG);
+			}
+		}
+
 		if (route.purpose == RoutePurpose.CLIMB_WANDER) {
 			data.setNextWanderClimbTick(now + JustGoatThingsConfig.climbWanderIntervalTicks());
 		}

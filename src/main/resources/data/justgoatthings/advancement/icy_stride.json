@@ -1,0 +1,32 @@
+{
+  "parent": "justgoatthings:salt_of_the_earth",
+  "display": {
+    "icon": {
+      "id": "justgoatthings:goat_fur_boots",
+      "components": {
+        "justgoatthings:dipped": true
+      }
+    },
+    "title": {
+      "translate": "advancements.justgoatthings.icy_stride.title"
+    },
+    "description": {
+      "translate": "advancements.justgoatthings.icy_stride.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "dip_boots": {
+      "trigger": "justgoatthings:goat_action",
+      "conditions": {
+        "action": "dip_boots"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dip_boots"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

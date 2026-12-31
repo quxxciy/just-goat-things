@@ -1,0 +1,29 @@
+{
+  "parent": "justgoatthings:root",
+  "display": {
+    "icon": {
+      "id": "justgoatthings:mountain_calcite"
+    },
+    "title": {
+      "translate": "advancements.justgoatthings.salt_of_the_earth.title"
+    },
+    "description": {
+      "translate": "advancements.justgoatthings.salt_of_the_earth.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "salt_harvest": {
+      "trigger": "justgoatthings:goat_action",
+      "conditions": {
+        "action": "salt_harvest"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "salt_harvest"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

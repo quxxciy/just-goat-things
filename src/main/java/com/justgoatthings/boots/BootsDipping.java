@@ -1,6 +1,8 @@
 package com.justgoatthings.boots;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.advancement.GoatActions;
+import com.justgoatthings.advancement.GoatAdvancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -61,6 +63,7 @@ public final class BootsDipping {
 			1.0F
 		);
 		JustGoatThings.LOGGER.info("[boots] DIP item_uuid={} method=powder_snow_block", id);
+		GoatAdvancements.award(player, GoatActions.DIP_BOOTS);
 		return InteractionResult.SUCCESS;
 	}
 }

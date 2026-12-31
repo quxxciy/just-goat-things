@@ -1,6 +1,8 @@
 package com.justgoatthings.horn;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.advancement.GoatActions;
+import com.justgoatthings.advancement.GoatAdvancements;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.taming.GoatTaming;
 import net.minecraft.core.particles.ParticleTypes;
@@ -89,6 +91,7 @@ public final class GoatHornCaps {
 		stack.consume(1, player);
 		setCaps(goat, placed);
 		logOn(goat, player, wild);
+		GoatAdvancements.award(player, GoatActions.EQUIP_HORN_CAPS);
 
 		if (wild) {
 			GoatTaming.startHitReaction(level, goat, player, level.getGameTime(), false, "horn_caps");

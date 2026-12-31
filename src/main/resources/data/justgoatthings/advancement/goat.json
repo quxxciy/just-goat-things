@@ -1,0 +1,32 @@
+{
+  "parent": "justgoatthings:mountain_steed",
+  "display": {
+    "icon": {
+      "id": "justgoatthings:goat_whetstone"
+    },
+    "title": {
+      "translate": "advancements.justgoatthings.goat.title"
+    },
+    "description": {
+      "translate": "advancements.justgoatthings.goat.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "goat_ram_kill": {
+      "trigger": "justgoatthings:goat_action",
+      "conditions": {
+        "action": "goat_ram_kill"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "goat_ram_kill"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

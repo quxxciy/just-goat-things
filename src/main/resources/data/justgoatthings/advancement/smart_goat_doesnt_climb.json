@@ -1,0 +1,29 @@
+{
+  "parent": "justgoatthings:look_before_you_leap",
+  "display": {
+    "icon": {
+      "id": "justgoatthings:salted_wheat"
+    },
+    "title": {
+      "translate": "advancements.justgoatthings.smart_goat_doesnt_climb.title"
+    },
+    "description": {
+      "translate": "advancements.justgoatthings.smart_goat_doesnt_climb.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "climb_follow_hang": {
+      "trigger": "justgoatthings:goat_action",
+      "conditions": {
+        "action": "climb_follow_hang"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "climb_follow_hang"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,29 @@
+{
+  "parent": "justgoatthings:salt_of_the_earth",
+  "display": {
+    "icon": {
+      "id": "justgoatthings:rock_salt"
+    },
+    "title": {
+      "translate": "advancements.justgoatthings.look_before_you_leap.title"
+    },
+    "description": {
+      "translate": "advancements.justgoatthings.look_before_you_leap.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "tame_goat": {
+      "trigger": "justgoatthings:goat_action",
+      "conditions": {
+        "action": "tame_goat"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tame_goat"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

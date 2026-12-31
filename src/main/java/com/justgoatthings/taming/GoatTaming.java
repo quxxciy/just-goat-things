@@ -2,6 +2,8 @@ package com.justgoatthings.taming;
 
 import com.justgoatthings.GoatHealing;
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.advancement.GoatActions;
+import com.justgoatthings.advancement.GoatAdvancements;
 import com.justgoatthings.block.RockSaltBlock;
 import com.justgoatthings.block.RockSaltBlockEntity;
 import com.justgoatthings.climb.GoatClimb;
@@ -1153,6 +1155,7 @@ public final class GoatTaming {
 			data.setLickCount(nextLick);
 			data.setNextLickTick(now + JustGoatThingsConfig.lickIntervalTicks());
 			data.markTamed(player.getUUID());
+			GoatAdvancements.award(player, GoatActions.TAME_GOAT);
 			GoatHerd.onGoatTamed(level, goat);
 			goat.setPersistenceRequired();
 			spawnTamingHearts(level, goat);

@@ -1,5 +1,7 @@
 package com.justgoatthings.riding;
 
+import com.justgoatthings.advancement.GoatActions;
+import com.justgoatthings.advancement.GoatAdvancements;
 import com.justgoatthings.boots.GoatBoots;
 import com.justgoatthings.boots.GoatFurBootsItem;
 import com.justgoatthings.horn.GoatHornCaps;
@@ -107,6 +109,7 @@ public final class GoatInventoryMenu extends AbstractContainerMenu {
 
 				if (!had && has) {
 					GoatHornCaps.logOn(goat, slotPlayer, false);
+					GoatAdvancements.award(slotPlayer, GoatActions.EQUIP_HORN_CAPS);
 				} else if (had && !has) {
 					GoatHornCaps.logOff(goat, slotPlayer);
 				}

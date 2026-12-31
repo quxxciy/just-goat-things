@@ -1,5 +1,7 @@
 package com.justgoatthings.block;
 
+import com.justgoatthings.advancement.GoatActions;
+import com.justgoatthings.advancement.GoatAdvancements;
 import com.justgoatthings.item.PickaxeMatcher;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModItems;
@@ -45,6 +47,7 @@ public final class SaltHarvest {
 
 			serverLevel.setBlock(pos, ModBlocks.DEPLETED_CALCITE.defaultBlockState(), 3);
 			giveOrDrop(player, new ItemStack(ModItems.SALT_DUST));
+			GoatAdvancements.award(player, GoatActions.SALT_HARVEST);
 			serverLevel.playSound(null, pos, SoundEvents.CALCITE_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
 			return InteractionResult.SUCCESS;
 		}

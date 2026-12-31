@@ -1,6 +1,8 @@
 package com.justgoatthings.riding;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.advancement.GoatActions;
+import com.justgoatthings.advancement.GoatAdvancements;
 import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
@@ -213,6 +215,7 @@ public final class GoatRiding {
 		}
 
 		onMount(level, goat, player);
+		GoatAdvancements.award(player, GoatActions.MOUNT_SADDLED_GOAT);
 	}
 
 	/**
@@ -548,6 +551,8 @@ public final class GoatRiding {
 		// The goat is the physical attacker (direct entity), but the rider is the responsible entity. Mobs therefore
 		// retaliate against the player instead of the goat they were rammed by.
 		DamageSource ramSource = level.damageSources().source(DamageTypes.MOB_ATTACK, goat, rider);
+		// Record the mark before damage: a lethal hit fires AFTER_DEATH from inside hurtServer.
+		GoatAdvancements.onGoatRamHit(level, goat, target);
 		boolean hurt = target.hurtServer(level, ramSource, damage);
 
 		if (hurt) {

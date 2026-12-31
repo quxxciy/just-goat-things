@@ -1,0 +1,29 @@
+{
+  "parent": "justgoatthings:look_before_you_leap",
+  "display": {
+    "icon": {
+      "id": "justgoatthings:goat_horn_caps"
+    },
+    "title": {
+      "translate": "advancements.justgoatthings.safety_measures.title"
+    },
+    "description": {
+      "translate": "advancements.justgoatthings.safety_measures.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "equip_horn_caps": {
+      "trigger": "justgoatthings:goat_action",
+      "conditions": {
+        "action": "equip_horn_caps"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "equip_horn_caps"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
