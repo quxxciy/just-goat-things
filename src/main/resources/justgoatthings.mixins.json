@@ -3,6 +3,7 @@
 	"package": "com.justgoatthings.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"CombatTrackerDeathMessageMixin",
 		"GoatAiMixin",
 		"GoatMixin",
 		"HurtBySensorMixin",

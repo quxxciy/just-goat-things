@@ -29,6 +29,8 @@
   "item.justgoatthings.cursed_goat_horn": "Рог убитой козы",
   "item.justgoatthings.cursed_goat_horn.tooltip": "Помни о своём поступке.",
   "effect.justgoatthings.mountain_outcast": "Изгой горы",
+  "death.attack.justgoatthings.goat_ram": "%s получил по рогам.",
+  "death.attack.justgoatthings.mountain_outcast": "%s столкнулся с кармой гор.",
   "tag.item.c.dusts.salt": "Соляная пыль",
 
   "tooltip.justgoatthings.salt": "Соль: %s/%s",

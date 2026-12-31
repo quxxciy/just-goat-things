@@ -29,6 +29,8 @@
   "item.justgoatthings.cursed_goat_horn": "Horn of a Slain Goat",
   "item.justgoatthings.cursed_goat_horn.tooltip": "Remember what you did.",
   "effect.justgoatthings.mountain_outcast": "Mountain Outcast",
+  "death.attack.justgoatthings.goat_ram": "%s was goated.",
+  "death.attack.justgoatthings.mountain_outcast": "%s felt the wrath of the mountains.",
   "tag.item.c.dusts.salt": "Salt Dusts",
 
   "tooltip.justgoatthings.salt": "Salt: %s/%s",
