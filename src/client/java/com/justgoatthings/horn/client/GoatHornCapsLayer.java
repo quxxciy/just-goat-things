@@ -111,7 +111,8 @@ public final class GoatHornCapsLayer extends RenderLayer<GoatRenderState, GoatMo
 	/**
 	 * Walks the live model and snapshots the accumulated pose at each horn cube. Vanilla uses {@code left_horn} and
 	 * {@code right_horn}; Fresh Animations keeps the actual horn geometry in {@code left_horn2}/{@code right_horn2}
-	 * siblings inside {@code body}. Matching the last path segment by its base name covers both.
+	 * under a {@code body/EMF_body/EMF_head2} path, and EMF prefixes every imported part name with {@code EMF_}.
+	 * Stripping that prefix before matching the last path segment covers both vanilla and EMF names.
 	 */
 	private static final class LiveHornPoses {
 		private PoseStack.Pose left;
@@ -120,14 +121,29 @@ public final class GoatHornCapsLayer extends RenderLayer<GoatRenderState, GoatMo
 		private static LiveHornPoses capture(ModelPart root, PoseStack poseStack) {
 			LiveHornPoses poses = new LiveHornPoses();
 			root.visit(poseStack, (pose, name, cubeIndex, cube) -> {
-				String partName = name.substring(name.lastIndexOf('/') + 1);
-				if (poses.left == null && partName.startsWith("left_horn")) {
+				String last = lastSegment(name);
+				if (poses.left == null && isHornSegment(last, true)) {
 					poses.left = pose.copy();
-				} else if (poses.right == null && partName.startsWith("right_horn")) {
+				} else if (poses.right == null && isHornSegment(last, false)) {
 					poses.right = pose.copy();
 				}
 			});
 			return poses;
+		}
+
+		private static String lastSegment(String path) {
+			int idx = path.lastIndexOf('/');
+			return idx >= 0 ? path.substring(idx + 1) : path;
+		}
+
+		private static String stripEmfPrefix(String segment) {
+			return segment.startsWith("EMF_") ? segment.substring(4) : segment;
+		}
+
+		private static boolean isHornSegment(String segment, boolean left) {
+			String base = left ? "left_horn" : "right_horn";
+			String normalized = stripEmfPrefix(segment);
+			return normalized.equals(base) || normalized.startsWith(base);
 		}
 	}
 }
