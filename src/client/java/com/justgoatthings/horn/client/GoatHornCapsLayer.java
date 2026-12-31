@@ -109,8 +109,9 @@ public final class GoatHornCapsLayer extends RenderLayer<GoatRenderState, GoatMo
 	}
 
 	/**
-	 * Walks the live model and snapshots the accumulated pose at each horn cube. The visitor's path ends with the part
-	 * name, which is {@code .../left_horn} or {@code .../right_horn} for both vanilla and Fresh Animations.
+	 * Walks the live model and snapshots the accumulated pose at each horn cube. Vanilla uses {@code left_horn} and
+	 * {@code right_horn}; Fresh Animations keeps the actual horn geometry in {@code left_horn2}/{@code right_horn2}
+	 * siblings inside {@code body}. Matching the last path segment by its base name covers both.
 	 */
 	private static final class LiveHornPoses {
 		private PoseStack.Pose left;
@@ -119,9 +120,10 @@ public final class GoatHornCapsLayer extends RenderLayer<GoatRenderState, GoatMo
 		private static LiveHornPoses capture(ModelPart root, PoseStack poseStack) {
 			LiveHornPoses poses = new LiveHornPoses();
 			root.visit(poseStack, (pose, name, cubeIndex, cube) -> {
-				if (poses.left == null && name.endsWith("left_horn")) {
+				String partName = name.substring(name.lastIndexOf('/') + 1);
+				if (poses.left == null && partName.startsWith("left_horn")) {
 					poses.left = pose.copy();
-				} else if (poses.right == null && name.endsWith("right_horn")) {
+				} else if (poses.right == null && partName.startsWith("right_horn")) {
 					poses.right = pose.copy();
 				}
 			});
