@@ -21,6 +21,7 @@
 	"client": [
 		"client.EquipmentLayerRendererMixin",
 		"client.GoatClimbRendererMixin",
+		"client.GoatModelLayerMixin",
 		"client.GoatModelMixin",
 		"client.GoatRendererMixin",
 		"client.GoatRenderStateMixin",

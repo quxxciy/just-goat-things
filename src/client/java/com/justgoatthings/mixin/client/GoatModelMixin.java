@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Goat-specific corrections applied to the shared quadruped model.
  *
  * <p>While the whole goat model is tilted onto a wall, the head must not apply the same pitch again as a look angle.
- * A sheared adult goat is also made thinner by scaling only its body part; the head and legs stay vanilla.</p>
+ * A sheared adult goat hides its separate fur part; the body, head and legs stay vanilla.</p>
  */
 @Mixin(QuadrupedModel.class)
 public abstract class GoatModelMixin {
@@ -37,11 +37,10 @@ public abstract class GoatModelMixin {
 			this.head.yRot = 0.0F;
 		}
 
-		// Only adult goats can be sheared. Scale the body cross-section only and keep its lower edge on the legs.
-		if (!goatState.isBaby && ((GoatFurRenderState)goatState).jgt$isSheared()) {
-			this.body.xScale = 0.82F;
-			this.body.yScale = 0.90F;
-			this.body.y = 23.6F;
+		// Only adult goats can be sheared, and only the adult GoatModel has the "body_fur" child.
+		if (!goatState.isBaby) {
+			boolean sheared = ((GoatFurRenderState)goatState).jgt$isSheared();
+			this.body.getChild("body_fur").visible = !sheared;
 		}
 	}
 }
