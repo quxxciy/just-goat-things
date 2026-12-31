@@ -2239,11 +2239,12 @@
 - Заголовки экрана настроек в `en_us.json`/`ru_ru.json` обновлены до `0.7-beta`.
 - README переписан под публичный репозиторий: оставлены описание механик, рецепты, управление, конфиг и краткие заметки по устройству исходников. Убраны история этапов/заходов, тест-план, ссылки на служебные документы и точные пути к локальному инстансу.
 - В `TODO.md` закрыты все оставшиеся пункты проверок; открытых задач нет.
+- Лицензия проекта изменена с CC0-1.0 на MIT: обновлены `LICENSE`, `fabric.mod.json`, README и `DOCS/ENVIRONMENT.md`.
 - Старые jar-ы `0.6-beta` удалены из `build/libs` и `mods` инстанса.
 
 ### 78.2. Проверка
 
-- `.\gradlew.bat build --console=plain` — успешно; jar `build/libs/justgoatthings-0.7-beta.jar`, SHA-256 `0C5AB0D5B3B62FC96583845D616757EE81667E33616FC3F4A5371F6216D72FC8`.
+- `.\gradlew.bat build --console=plain` — успешно; jar `build/libs/justgoatthings-0.7-beta.jar`, SHA-256 `D731D7860BB51D18BE3C75651D9C09D61B1B67B13DB67D60C0EBCBA4834778CA`.
 - `.\gradlew.bat runServer --console=plain` — сервер загрузился до `Done`, в списке модов `justgoatthings 0.7-beta`, ошибок загрузки нет; сервер остановлен.
 - Jar `0.7-beta` скопирован в PrismLauncher-инстанс, старый `0.6-beta` удалён.
 - `runClient` не запускался; визуальная проверка остаётся за владельцем.
