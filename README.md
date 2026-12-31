@@ -450,6 +450,8 @@ Jade и JEI — мягкие зависимости: мод грузится и 
 | `justgoatthings:goat` | G.O.A.T. | mountain_steed | `goat_whetstone` | challenge | враждебный моб (`Enemy`) умер не позднее чем через 100 тиков после тарана козы; награда 50 XP |
 | `justgoatthings:icy_stride` | Ледяная поступь | salt_of_the_earth | `goat_fur_boots` с `justgoatthings:dipped=true` | task | ПКМ ботинками по `minecraft:powder_snow` |
 
+Вкладка `justgoatthings` видна сразу: техническое скрытое достижение `justgoatthings:tab_visible` без `display` и с ванильным триггером `minecraft:tick` автоматически выдаётся в первый же тик и делает root видимым, но не рисуется в дереве. Само «Царь горы» при этом по-прежнему требует нахождения в одном из трёх биомов.
+
 Дополнительно в ванильной вкладке «Приключения» есть ачивка `justgoatthings:spyglass_at_goat` «Это Суперкоза!». Её родитель — `minecraft:adventure/spyglass_at_parrot` («Это птица?»), иконка — ванильная `minecraft:spyglass`. Условие использует ванильный триггер `minecraft:using_item`: в руках подзорная труба, а игрок смотрит на сущность `minecraft:goat` с `is_on_ground: false`, то есть на козу в прыжке/полёте.
 
 Корень использует ванильный триггер `minecraft:location` с тремя критериями по биомам (достаточно любого). Для всех остальных достижений используется один общий кастомный триггер `justgoatthings:goat_action`: его условие — строковое поле `action` (`salt_harvest`, `tame_goat`, `climb_follow_hang`, `equip_horn_caps`, `mount_saddled_goat`, `goat_ram_kill`, `dip_boots`). Отдельного класса триггера на каждую ачивку нет.
