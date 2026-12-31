@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:adventure/spyglass_at_parrot",
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.justgoatthings.spyglass_at_goat.title"
+    },
+    "description": {
+      "translate": "advancements.justgoatthings.spyglass_at_goat.description"
+    }
+  },
+  "criteria": {
+    "spyglass_at_goat": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:spyglass"
+        },
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:type_specific/player": {
+              "looking_at": {
+                "minecraft:entity_type": "minecraft:goat",
+                "minecraft:flags": {
+                  "is_on_ground": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "spyglass_at_goat"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
