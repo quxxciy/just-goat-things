@@ -272,6 +272,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public boolean hornSharpnessDamagesAllRams = true;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double hornCapsDropChance = 0.6;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = 1000)
 	public int whetstoneDurability = 16;
 
@@ -805,6 +809,7 @@ public final class JustGoatThingsConfig implements ConfigData {
 			this.hornSharpenPercentMax = swap;
 		}
 		this.hornFullSharpnessDamage = Math.max(0.0, this.hornFullSharpnessDamage);
+		this.hornCapsDropChance = Math.max(0.0, Math.min(1.0, this.hornCapsDropChance));
 		this.hornShearsDurability = Math.max(1, Math.min(1000, this.hornShearsDurability));
 		this.whetstoneDurability = Math.max(1, Math.min(1000, this.whetstoneDurability));
 		this.whetstoneWearChance = Math.max(0.0, Math.min(1.0, this.whetstoneWearChance));
@@ -1166,6 +1171,10 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static boolean hornSharpnessDamagesAllRams() {
 		return config().hornSharpnessDamagesAllRams;
+	}
+
+	public static double hornCapsDropChance() {
+		return config().hornCapsDropChance;
 	}
 
 	public static int whetstoneDurability() {

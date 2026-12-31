@@ -8,6 +8,9 @@ import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.config.ShearedGoatRenderMode;
 import com.justgoatthings.fur.GoatShearing;
 import com.justgoatthings.fur.client.GoatFurRenderState;
+import com.justgoatthings.horn.GoatHornCaps;
+import com.justgoatthings.horn.client.GoatHornCapsLayer;
+import com.justgoatthings.horn.client.GoatHornCapsRenderState;
 import net.minecraft.client.renderer.entity.GoatRenderer;
 import net.minecraft.client.renderer.entity.state.GoatRenderState;
 import net.minecraft.resources.Identifier;
@@ -34,12 +37,16 @@ public abstract class GoatRendererMixin {
 		((LivingEntityRendererInvoker)(Object)this).jgt$addLayer(
 			new GoatFurBootsLayer((GoatRenderer)(Object)this)
 		);
+		((LivingEntityRendererInvoker)(Object)this).jgt$addLayer(
+			new GoatHornCapsLayer((GoatRenderer)(Object)this)
+		);
 	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void jgt$extractSheared(Goat entity, GoatRenderState state, float partialTicks, CallbackInfo ci) {
 		((GoatFurRenderState)(Object)state).jgt$setSheared(GoatShearing.isSheared(entity));
 		((GoatBootsRenderState)(Object)state).jgt$setHasGoatBoots(GoatBoots.hasBoots(entity));
+		((GoatHornCapsRenderState)(Object)state).jgt$setHornCaps(GoatHornCaps.isCapped(entity));
 	}
 
 	/**

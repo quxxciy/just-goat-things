@@ -5,6 +5,7 @@ import com.justgoatthings.climb.GoatClimb;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.forage.GoatForageData;
+import com.justgoatthings.horn.GoatHornCaps;
 import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.taming.GoatTaming;
@@ -551,6 +552,10 @@ public final class GoatRiding {
 
 		if (hurt) {
 			EnchantmentHelper.doPostAttackEffects(level, target, ramSource);
+		}
+
+		// Capped goats deal zero damage, but the hit still counts for sharpness wear and the wild caps drop roll.
+		if (hurt || GoatHornCaps.isCapped(goat)) {
 			GoatHorns.onSuccessfulRam(goat, "ride", damage);
 		}
 

@@ -1,6 +1,7 @@
 package com.justgoatthings.compat.jade;
 
 import com.justgoatthings.JustGoatThings;
+import com.justgoatthings.horn.GoatHornCaps;
 import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.taming.GoatTaming;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +18,16 @@ public enum GoatHornServerDataProvider implements IServerDataProvider<EntityAcce
 
 	@Override
 	public void appendServerData(CompoundTag data, EntityAccessor accessor) {
-		if (!(accessor.getEntity() instanceof Goat goat) || !GoatTaming.isTamed(goat)) {
+		if (!(accessor.getEntity() instanceof Goat goat)) {
+			return;
+		}
+
+		// Horn caps are shown for wild and tamed goats; the existing sharpness lines remain tamed-only.
+		if (GoatHornCaps.isCapped(goat)) {
+			data.putBoolean(GoatHornJadeData.HORN_CAPPED, true);
+		}
+
+		if (!GoatTaming.isTamed(goat)) {
 			return;
 		}
 

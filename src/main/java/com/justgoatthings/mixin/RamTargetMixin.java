@@ -1,5 +1,6 @@
 package com.justgoatthings.mixin;
 
+import com.justgoatthings.horn.GoatHornCaps;
 import com.justgoatthings.horn.GoatHorns;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -40,7 +41,8 @@ public abstract class RamTargetMixin {
 	private boolean jgt$dullAfterRam(LivingEntity target, ServerLevel level, DamageSource source, float amount) {
 		boolean hurt = target.hurtServer(level, source, amount);
 
-		if (hurt && source.getDirectEntity() instanceof Goat goat) {
+		if (source.getDirectEntity() instanceof Goat goat
+			&& (hurt || GoatHornCaps.isCapped(goat))) {
 			GoatHorns.onSuccessfulRam(goat, "vanilla", amount);
 		}
 

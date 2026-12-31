@@ -34,6 +34,10 @@ public enum GoatHornClientProvider implements IEntityComponentProvider {
 				data.getIntOr(GoatHornJadeData.RIGHT_SHARPNESS, GoatHorns.maxSharpnessRaw())
 			));
 		}
+
+		if (data.getBooleanOr(GoatHornJadeData.HORN_CAPPED, false)) {
+			tooltip.add(GoatHorns.capsTooltip());
+		}
 	}
 
 	@Override

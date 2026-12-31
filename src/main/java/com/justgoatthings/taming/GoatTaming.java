@@ -485,7 +485,7 @@ public final class GoatTaming {
 	 * affected; a startle in progress is never overridden.
 	 */
 	public static void startHitReaction(ServerLevel level, Goat goat, Player player, long now) {
-		startHitReaction(level, goat, player, now, false);
+		startHitReaction(level, goat, player, now, false, null);
 	}
 
 	/**
@@ -493,6 +493,20 @@ public final class GoatTaming {
 	 * is denied and must provoke the same ram, while ordinary direct hits still affect only wild goats.
 	 */
 	public static void startHitReaction(ServerLevel level, Goat goat, Player player, long now, boolean allowTamed) {
+		startHitReaction(level, goat, player, now, allowTamed, null);
+	}
+
+	/**
+	 * @param reason optional cause included in both the taming and forage log lines, for example {@code horn_caps}
+	 */
+	public static void startHitReaction(
+		ServerLevel level,
+		Goat goat,
+		Player player,
+		long now,
+		boolean allowTamed,
+		@Nullable String reason
+	) {
 		GoatTamingData data = data(goat);
 
 		if ((!allowTamed && data.isTamed())
@@ -529,7 +543,8 @@ public final class GoatTaming {
 		log("HIT OFFENDED start goat=" + goatDesc(goat)
 			+ " player=" + playerDesc(player)
 			+ " until=" + data.getOffendedUntil()
-			+ " now=" + now);
+			+ " now=" + now
+			+ (reason == null ? "" : " reason=" + reason));
 
 		if (!isUsableTarget(player, level)) {
 			return;
@@ -544,7 +559,8 @@ public final class GoatTaming {
 				goat,
 				player,
 				now,
-				JustGoatThingsConfig.fightDurationTicks()
+				JustGoatThingsConfig.fightDurationTicks(),
+				reason
 			)) {
 				log("HIT ram not started goat=" + goatDesc(goat) + " player=" + playerDesc(player));
 			}

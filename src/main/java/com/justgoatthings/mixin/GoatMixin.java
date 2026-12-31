@@ -21,6 +21,9 @@ import com.justgoatthings.herd.GoatHerd;
 import com.justgoatthings.herd.GoatHerdAccess;
 import com.justgoatthings.herd.GoatHerdData;
 import com.justgoatthings.horn.GoatHornAccess;
+import com.justgoatthings.horn.GoatHornCaps;
+import com.justgoatthings.horn.GoatHornCapsAccess;
+import com.justgoatthings.horn.GoatHornCapsData;
 import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.patience.GoatPatienceAccess;
@@ -71,7 +74,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Goat.class)
-public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatHornAccess, GoatOutcastHuntAccess, GoatRidingAccess, GoatBootsAccess, PlayerRideableJumping, HasCustomInventoryScreen {
+public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, GoatClimbAccess, GoatPatienceAccess, GoatHerdAccess, GoatStartleAccess, GoatShearingAccess, GoatHornAccess, GoatHornCapsAccess, GoatOutcastHuntAccess, GoatRidingAccess, GoatBootsAccess, PlayerRideableJumping, HasCustomInventoryScreen {
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN;
@@ -97,6 +100,9 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private static final EntityDataAccessor<Integer> jgt$RIGHT_HORN_SHARPNESS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
+
+	@Unique
+	private static final EntityDataAccessor<Boolean> jgt$HORN_CAPPED = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
 
 	@Unique
 	private boolean jgt$leftHornInstalled;
@@ -133,6 +139,9 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Unique
 	private GoatBootsData jgt$bootsData;
+
+	@Unique
+	private GoatHornCapsData jgt$hornCapsData;
 
 	@Override
 	public GoatTamingData jgt$getTamingData() {
@@ -213,6 +222,25 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		}
 
 		return this.jgt$bootsData;
+	}
+
+	@Override
+	public GoatHornCapsData jgt$getHornCapsData() {
+		if (this.jgt$hornCapsData == null) {
+			this.jgt$hornCapsData = new GoatHornCapsData();
+		}
+
+		return this.jgt$hornCapsData;
+	}
+
+	@Override
+	public boolean jgt$isHornCapped() {
+		return ((Goat)(Object)this).getEntityData().get(jgt$HORN_CAPPED);
+	}
+
+	@Override
+	public void jgt$setHornCapped(boolean capped) {
+		((Goat)(Object)this).getEntityData().set(jgt$HORN_CAPPED, capped);
 	}
 
 	@Override
@@ -330,6 +358,18 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	private void jgt$mobInteract(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
 		Goat goat = (Goat)(Object)this;
 		ItemStack stack = player.getItemInHand(hand);
+
+		// Horn caps: wild goats have no inventory, so caps are put on with a single right-click. Tamed goats use the
+		// inventory slot and return PASS here.
+		if (stack.is(ModItems.GOAT_HORN_CAPS)) {
+			if (goat.level() instanceof ServerLevel serverLevel) {
+				cir.setReturnValue(GoatHornCaps.equipOnWild(serverLevel, goat, player, stack));
+			} else {
+				cir.setReturnValue(InteractionResult.CONSUME);
+			}
+
+			return;
+		}
 
 		// Horn shears: cut a horn from the owner's tamed adult goat. Wild goats and other players' goats are denied
 		// and use the same ram-and-flee reaction as shearing/hitting a wild goat.
@@ -612,6 +652,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		builder.define(jgt$BOOTS, ItemStack.EMPTY);
 		builder.define(jgt$LEFT_HORN_SHARPNESS, GoatHorns.defaultSharpnessRaw());
 		builder.define(jgt$RIGHT_HORN_SHARPNESS, GoatHorns.defaultSharpnessRaw());
+		builder.define(jgt$HORN_CAPPED, false);
 	}
 
 	@Override
@@ -685,6 +726,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		GoatHorns.save((Goat)(Object)this, output);
 		GoatRiding.save((Goat)(Object)this, output);
 		GoatBoots.save((Goat)(Object)this, output);
+		GoatHornCaps.save((Goat)(Object)this, output);
 	}
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
@@ -694,6 +736,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		GoatHorns.load((Goat)(Object)this, input);
 		GoatRiding.load((Goat)(Object)this, input);
 		GoatBoots.load((Goat)(Object)this, input);
+		GoatHornCaps.load((Goat)(Object)this, input);
 		GoatStartle.resetAfterLoad((Goat)(Object)this);
 		GoatClimb.resetAfterLoad((Goat)(Object)this);
 	}

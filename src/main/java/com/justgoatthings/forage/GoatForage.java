@@ -10,6 +10,7 @@ import com.justgoatthings.crowd.GoatCrowdBrawl;
 import com.justgoatthings.curse.GoatOutcastHunt;
 import com.justgoatthings.fur.GoatShearing;
 import com.justgoatthings.herd.GoatHerd;
+import com.justgoatthings.horn.GoatHornCaps;
 import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.registry.ModBlocks;
@@ -1290,12 +1291,27 @@ public final class GoatForage {
 		long now,
 		int durationTicks
 	) {
+		return startHitStrike(level, goat, player, now, durationTicks, null);
+	}
+
+	/**
+	 * Same strike, optionally tagged with the reason that triggered the offense (for example {@code horn_caps}).
+	 */
+	public static boolean startHitStrike(
+		ServerLevel level,
+		Goat goat,
+		Player player,
+		long now,
+		int durationTicks,
+		@Nullable String reason
+	) {
 		if (!startOffendedPlayerStrike(level, goat, player, now, durationTicks)) {
 			return false;
 		}
 
 		log("HIT strike start goat=" + GoatTaming.goatDesc(goat)
-			+ " player=" + GoatTaming.playerDesc(player));
+			+ " player=" + GoatTaming.playerDesc(player)
+			+ (reason == null ? "" : " reason=" + reason));
 		return true;
 	}
 
@@ -1373,6 +1389,10 @@ public final class GoatForage {
 
 		if (hurt) {
 			EnchantmentHelper.doPostAttackEffects(level, target, hurtSource);
+		}
+
+		// Capped goats deal zero damage, but the hit still counts for sharpness wear and the wild caps drop roll.
+		if (hurt || GoatHornCaps.isCapped(goat)) {
 			GoatHorns.onSuccessfulRam(goat, ramTypeOverride != null ? ramTypeOverride : ramType(goat), damage);
 		}
 

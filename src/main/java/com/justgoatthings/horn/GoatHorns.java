@@ -194,39 +194,54 @@ public final class GoatHorns {
 			effective = 0.0F;
 		}
 
+		// Horn caps are the final override: sharpness and all caller multipliers are already applied above. Knockback,
+		// sound and the rest of the hit are handled by the callers and remain intact.
+		boolean capped = GoatHornCaps.isCapped(goat);
+
+		if (capped) {
+			effective = 0.0F;
+		}
+
 		log("DAMAGE goat=" + goat.getUUID()
 			+ " sharpness=" + percent(sharpness) + "%"
-			+ " effectiveDamage=" + GoatTaming.fmt(effective));
+			+ " effectiveDamage=" + GoatTaming.fmt(effective)
+			+ (capped ? " caps=true" : ""));
 		return effective;
 	}
 
 	/**
-	 * Called only after a ram actually damaged its target. A sharpness roll can dull the sharper horn by one.
+	 * Called after a ram actually landed. It makes two independent rolls: the normal sharpness roll and, for a wild
+	 * goat whose horns are capped, the horn-caps drop roll. The caps force damage to zero, so this method must not bail
+	 * out on a zero-damage hit when the goat is capped; otherwise capped horns would stop dulling.
 	 */
 	public static void onSuccessfulRam(Goat goat, String ramType, float damage) {
-		if (damage <= 0.0F || goat.getRandom().nextDouble() >= JustGoatThingsConfig.hornDullChance()) {
-			return;
-		}
+		boolean capped = GoatHornCaps.isCapped(goat);
+		boolean zeroDamageHit = damage <= 0.0F && !capped;
 
-		boolean left = usedHornIsLeft(goat);
+		if (!zeroDamageHit && goat.getRandom().nextDouble() < JustGoatThingsConfig.hornDullChance()) {
+			boolean left = usedHornIsLeft(goat);
 
-		if (!canHornDull(goat, left)) {
 			// A wild goat's natural horn is frozen at the default sharpness.
-			return;
+			if (canHornDull(goat, left)) {
+				int current = sharpness(goat, left);
+
+				if (current > 0) {
+					int next = Math.max(0, current - SHARP_POINT);
+					setSharpness(goat, left, next);
+					log("DULL goat=" + goat.getUUID()
+						+ " horn=" + sideName(left)
+						+ " sharpness=" + percent(current) + "%->" + percent(next) + "%"
+						+ " ram=" + ramType);
+				}
+			}
 		}
 
-		int current = sharpness(goat, left);
-
-		if (current <= 0) {
-			return;
+		if (capped
+			&& !GoatTaming.isTamed(goat)
+			&& goat.level() instanceof ServerLevel level
+			&& goat.getRandom().nextDouble() < JustGoatThingsConfig.hornCapsDropChance()) {
+			GoatHornCaps.dropFromRam(level, goat);
 		}
-
-		int next = Math.max(0, current - SHARP_POINT);
-		setSharpness(goat, left, next);
-		log("DULL goat=" + goat.getUUID()
-			+ " horn=" + sideName(left)
-			+ " sharpness=" + percent(current) + "%->" + percent(next) + "%"
-			+ " ram=" + ramType);
 	}
 
 	/**
@@ -444,6 +459,10 @@ public final class GoatHorns {
 			left ? "tooltip.justgoatthings.horn.left" : "tooltip.justgoatthings.horn.right",
 			percent(sharpness)
 		);
+	}
+
+	public static Component capsTooltip() {
+		return Component.translatable("tooltip.justgoatthings.horn.capped");
 	}
 
 	public static Component itemTooltip(ItemStack stack) {

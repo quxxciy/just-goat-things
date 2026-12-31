@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "D": "minecraft:lime_dye",
+    "S": "minecraft:slime_ball",
+    "F": "justgoatthings:goat_fur"
+  },
+  "pattern": [
+    " D ",
+    " S ",
+    "FFF"
+  ],
+  "result": {
+    "id": "justgoatthings:goat_horn_caps"
+  }
+}

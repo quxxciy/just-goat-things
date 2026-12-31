@@ -9,6 +9,7 @@ import com.justgoatthings.crowd.GoatCrowdBrawl;
 import com.justgoatthings.curse.GoatCurse;
 import com.justgoatthings.forage.ForageVeinLocks;
 import com.justgoatthings.herd.GoatHerd;
+import com.justgoatthings.horn.GoatHornCaps;
 import com.justgoatthings.registry.ModBlockEntities;
 import com.justgoatthings.registry.ModBlocks;
 import com.justgoatthings.registry.ModCreativeTab;
@@ -62,6 +63,11 @@ public class JustGoatThings implements ModInitializer {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Goat goat) {
 				GoatBoots.dropBootsOnDeath(goat);
+			}
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof Goat goat) {
+				GoatHornCaps.dropOnDeath(goat);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, amount, taken, blocked) -> {

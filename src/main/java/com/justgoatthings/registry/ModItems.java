@@ -4,6 +4,7 @@ import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.boots.GoatFurBootsItem;
 import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.curse.CursedGoatHornItem;
+import com.justgoatthings.horn.GoatHornCapsItem;
 import com.justgoatthings.item.SaltOnAStickItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -101,6 +102,10 @@ public final class ModItems {
 	public static final Item GOAT_SADDLE = register(
 		"goat_saddle",
 		new Item(new Item.Properties().setId(itemKey("goat_saddle")).stacksTo(1))
+	);
+	public static final Item GOAT_HORN_CAPS = register(
+		"goat_horn_caps",
+		new GoatHornCapsItem(new Item.Properties().setId(itemKey("goat_horn_caps")).stacksTo(1))
 	);
 	public static final Item GOAT_FUR_BOOTS = register(
 		"goat_fur_boots",
