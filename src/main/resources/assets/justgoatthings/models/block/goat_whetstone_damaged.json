@@ -1,0 +1,7 @@
+{
+  "parent": "justgoatthings:block/goat_whetstone",
+  "textures": {
+    "particle": "justgoatthings:block/goat_whetstone_stone_damaged",
+    "stone": "justgoatthings:block/goat_whetstone_stone_damaged"
+  }
+}

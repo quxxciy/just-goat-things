@@ -1962,3 +1962,33 @@
 - `.\gradlew.bat build --console=plain` — успешно.
 - `.\gradlew.bat runServer --console=plain` — сервер загрузился до `Done`, в списке модов `justgoatthings 0.6-beta`, ошибок загрузки нет.
 - Старые `justgoatthings-0.4-beta.jar` и `justgoatthings-0.4-beta-sources.jar` удалены из `build\libs`; в `mods` инстанса остался только `justgoatthings-0.6-beta.jar`. SHA-256 нового jar: `4016DD4D87D6B3BCFD6DF07942F4D9A38EED8B4B139105F3C5F3ECCA4991373C` — совпадает у `build\libs` и файла в `mods`.
+
+## 68. Износ точила для рогов
+
+Дата: 2026-12-31. Нерф `goat_whetstone`: прочность и три стадии повреждения. Решение владельца: на нуле точило ломается без дропа, как наковальня.
+
+### 68.1. Логика и хранение
+
+- `GoatWhetstoneBlock` переведён с `Block` на `BaseEntityBlock`. Добавлена `GoatWhetstoneBlockEntity` (тип `justgoatthings:goat_whetstone`), хранящая оставшуюся прочность в NBT `Durability` через `ValueOutput`/`ValueInput`.
+- Blockstate получил `IntegerProperty wear` (0..2): 0 — целое, 1 — покоцанное, 2 — сильно покоцанное. Деление равное: `stage = min(2, spent * 3 / total)`. При 24 это остатки 24–17, 16–9, 8–1.
+- После успешной заточки бросок `random.nextDouble() < whetstoneWearChance` (0.5) списывает 1. Если это была последняя единица (`current <= 1`), блок удаляется через `level.destroyBlock(pos, false)` — без дропа; иначе обновляются `Durability` и `wear`. Шанс и прочность читаются из серверного конфига, поэтому меняются без перезапуска.
+- Стадия хранится в blockstate и поэтому видна клиенту без синхронизации block entity. Точная прочность клиенту не нужна.
+- Старый мир: блоки `goat_whetstone`, поставленные до появления block entity, при первом ПКМ получают новый BE с полной прочностью (создаётся в `getOrCreateBlockEntity`). Явной миграции мира нет.
+- Добыча блока киркой/взрывом остаётся прежней (лут-таблица дропает предмет), и прочность при переносе не сохраняется — как у наковальни в ванили. Поломка от износа дропа не даёт.
+- Логи: `[horn] WHETSTONE wear durability=<n>/<total> stage=<n>`, `[horn] WHETSTONE BREAK pos=<x>,<y>,<z>`.
+
+### 68.2. Текстуры и модели
+
+- Новые PNG 16×16: `goat_whetstone_stone_chipped.png`, `goat_whetstone_stone_damaged.png` — производные от `goat_whetstone_stone.png` с трещинами/сколами; дерево остаётся общим `goat_whetstone_wood.png`.
+- Модели `goat_whetstone_chipped.json` и `goat_whetstone_damaged.json` наследуют `goat_whetstone.json` и переопределяют только `stone`/`particle`. Blockstate `goat_whetstone.json` разведён по `wear=0/1/2`. Геометрия и `VoxelShape` не менялись.
+
+### 68.3. Конфиг и локализации
+
+- Добавлены `whetstoneDurability` (1..1000, по умолчанию 24) и `whetstoneWearChance` (0..1, по умолчанию 0.5) с валидацией в `validatePostLoad`.
+- Тултип блока в `ru_ru`/`en_us` дополнен фразой про износ.
+
+### 68.4. Проверка
+
+- `.\gradlew.bat build --console=plain` — успешно.
+- `.\gradlew.bat runServer --console=plain` — сервер загрузился до `Done`, новый тип block entity и модели не вызвали ошибок.
+- В игре (клиент) проверить: переключение трёх моделей по мере износа, расход 1 с шансом 50%, поломку без дропа на нуле, отсутствие износа при шансе 0, сохранение прочности после перезапуска и работу старого блока без block entity. Проверку выполняет владелец; сценарий — README, раздел 24, пункты 5 и 12.

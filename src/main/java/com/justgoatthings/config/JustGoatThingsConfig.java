@@ -252,6 +252,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 	public boolean hornSharpnessDamagesAllRams = true;
 
 	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.BoundedDiscrete(min = 1, max = 1000)
+	public int whetstoneDurability = 24;
+
+	@ConfigEntry.Gui.Tooltip
+	@ConfigEntry.Gui.PrefixText
+	public double whetstoneWearChance = 0.5;
+
+	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.Gui.PrefixText
 	public double followSpeed = 1.25;
 
@@ -766,6 +774,8 @@ public final class JustGoatThingsConfig implements ConfigData {
 		this.hornDefaultSharpness = Math.max(0, Math.min(this.hornMaxSharpness, this.hornDefaultSharpness));
 		this.hornFullSharpnessDamage = Math.max(0.0, this.hornFullSharpnessDamage);
 		this.hornShearsDurability = Math.max(1, Math.min(1000, this.hornShearsDurability));
+		this.whetstoneDurability = Math.max(1, Math.min(1000, this.whetstoneDurability));
+		this.whetstoneWearChance = Math.max(0.0, Math.min(1.0, this.whetstoneWearChance));
 		this.followSpeed = Math.max(0.1, this.followSpeed);
 		this.followTeleportDistance = Math.max(1.0, this.followTeleportDistance);
 		this.followTeleportAttempts = Math.max(1, this.followTeleportAttempts);
@@ -1111,6 +1121,14 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static boolean hornSharpnessDamagesAllRams() {
 		return config().hornSharpnessDamagesAllRams;
+	}
+
+	public static int whetstoneDurability() {
+		return config().whetstoneDurability;
+	}
+
+	public static double whetstoneWearChance() {
+		return config().whetstoneWearChance;
 	}
 
 	public static double followSpeed() {

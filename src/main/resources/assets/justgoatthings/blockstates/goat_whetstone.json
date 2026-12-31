@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
+    "wear=0": {
       "model": "justgoatthings:block/goat_whetstone"
+    },
+    "wear=1": {
+      "model": "justgoatthings:block/goat_whetstone_chipped"
+    },
+    "wear=2": {
+      "model": "justgoatthings:block/goat_whetstone_damaged"
     }
   }
 }

@@ -13,7 +13,7 @@
   "item.justgoatthings.horn_shears": "Horn Shears",
   "block.justgoatthings.goat_whetstone": "Goat Whetstone",
   "tooltip.justgoatthings.horn_shears": "Cuts a horn from your own tamed goat.",
-  "tooltip.justgoatthings.goat_whetstone": "Right-click with a removed horn to sharpen it to 100%.",
+  "tooltip.justgoatthings.goat_whetstone": "Right-click with a removed horn to sharpen it to 100%. Sharpening wears the whetstone.",
   "tooltip.justgoatthings.goat_fur_boots.regular": "Not dipped. Right-click powder snow to dip.",
   "tooltip.justgoatthings.goat_fur_boots.dipped": "Dipped in powder snow.",
   "container.justgoatthings.goat_boots": "Boots",

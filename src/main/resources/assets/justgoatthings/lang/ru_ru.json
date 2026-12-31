@@ -13,7 +13,7 @@
   "item.justgoatthings.horn_shears": "Ножницы для рогов",
   "block.justgoatthings.goat_whetstone": "Точило для рогов",
   "tooltip.justgoatthings.horn_shears": "Срезает рог у вашей приручённой козы.",
-  "tooltip.justgoatthings.goat_whetstone": "ПКМ снятым рогом, чтобы заточить его до 100%.",
+  "tooltip.justgoatthings.goat_whetstone": "ПКМ снятым рогом, чтобы заточить его до 100%. Заточка изнашивает точило.",
   "tooltip.justgoatthings.goat_fur_boots.regular": "Не окунуты. ПКМ по рыхлому снегу, чтобы окунуть.",
   "tooltip.justgoatthings.goat_fur_boots.dipped": "Окунуты в рыхлый снег.",
   "container.justgoatthings.goat_boots": "Ботинки",
