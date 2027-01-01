@@ -170,7 +170,7 @@ public final class GoatCurse {
 		}
 
 		if (!previous.equals(cursed)) {
-			JustGoatThings.LOGGER.info("[curse] active players={}", cursed);
+			JustGoatThings.logInfo("[curse] active players={}", cursed);
 		}
 
 		// Any owner writes performed by this scan are already reflected in the freshly computed set.
@@ -245,7 +245,7 @@ public final class GoatCurse {
 			JustGoatThingsConfig.fightDurationTicks()
 		)) {
 			GoatPatience.data(goat).reset();
-			JustGoatThings.LOGGER.info("[curse] STRIKE goat={} player={}",
+			JustGoatThings.logInfo("[curse] STRIKE goat={} player={}",
 				GoatTaming.goatDesc(goat),
 				GoatTaming.playerDesc(nearest)
 			);

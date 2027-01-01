@@ -93,7 +93,7 @@ public final class BootsFalls {
 		}
 
 		int durabilityLeft = boots.isEmpty() ? 0 : Math.max(0, boots.getMaxDamage() - boots.getDamageValue());
-		JustGoatThings.LOGGER.info(
+		JustGoatThings.logInfo(
 			"[boots] ABSORB target={} id={} rawDamage={} afterBase={} absorbed={} final={} durabilityLeft={}",
 			target,
 			entity.getUUID(),
@@ -105,7 +105,7 @@ public final class BootsFalls {
 		);
 
 		if (wasBoots && boots.isEmpty()) {
-			JustGoatThings.LOGGER.info("[boots] BREAK target={} id={}", target, entity.getUUID());
+			JustGoatThings.logInfo("[boots] BREAK target={} id={}", target, entity.getUUID());
 		}
 
 		if (finalDamage > 0.0F) {

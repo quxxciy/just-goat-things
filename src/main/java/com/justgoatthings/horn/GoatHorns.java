@@ -510,6 +510,6 @@ public final class GoatHorns {
 	}
 
 	public static void log(String message) {
-		JustGoatThings.LOGGER.info("[horn] {}", message);
+		JustGoatThings.logInfo("[horn] {}", message);
 	}
 }

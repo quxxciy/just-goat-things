@@ -156,7 +156,7 @@ public final class GoatTaming {
 	}
 
 	public static void log(String message) {
-		JustGoatThings.LOGGER.info("[taming] {}", message);
+		JustGoatThings.logInfo("[taming] {}", message);
 	}
 
 	public static String goatDesc(Goat goat) {

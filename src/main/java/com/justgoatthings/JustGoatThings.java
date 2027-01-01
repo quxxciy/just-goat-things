@@ -117,10 +117,32 @@ public class JustGoatThings implements ModInitializer {
 			BootsFreezing.clear();
 		});
 
-		LOGGER.info("Just Goat Things initialized");
+		logInfo("Just Goat Things initialized");
 	}
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+
+	/**
+	 * Diagnostic logging is opt-in through the server config ({@code logging}). All mod log lines go
+	 * through these helpers so a regular player does not get diagnostic noise in the log.
+	 */
+	public static void logInfo(String format, Object... args) {
+		if (JustGoatThingsConfig.logging()) {
+			LOGGER.info(format, args);
+		}
+	}
+
+	public static void logWarn(String format, Object... args) {
+		if (JustGoatThingsConfig.logging()) {
+			LOGGER.warn(format, args);
+		}
+	}
+
+	public static void logError(String format, Object... args) {
+		if (JustGoatThingsConfig.logging()) {
+			LOGGER.error(format, args);
+		}
 	}
 }

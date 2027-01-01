@@ -1553,6 +1553,6 @@ public final class GoatForage {
 	}
 
 	public static void log(String message) {
-		JustGoatThings.LOGGER.info("[forage] {}", message);
+		JustGoatThings.logInfo("[forage] {}", message);
 	}
 }

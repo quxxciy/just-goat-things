@@ -726,6 +726,6 @@ public final class GoatRiding {
 	}
 
 	public static void log(String message) {
-		JustGoatThings.LOGGER.info("[ride] {}", message);
+		JustGoatThings.logInfo("[ride] {}", message);
 	}
 }

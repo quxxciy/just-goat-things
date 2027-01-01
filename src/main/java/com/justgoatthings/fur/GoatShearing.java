@@ -47,7 +47,7 @@ public final class GoatShearing {
 		}
 
 		setSheared(goat, true);
-		JustGoatThings.LOGGER.info("[fur] SHEAR goat={} player={} drops={}",
+		JustGoatThings.logInfo("[fur] SHEAR goat={} player={} drops={}",
 			GoatTaming.goatDesc(goat),
 			GoatTaming.playerDesc(player),
 			count
@@ -72,7 +72,7 @@ public final class GoatShearing {
 		}
 
 		setSheared(goat, false);
-		JustGoatThings.LOGGER.info("[fur] REGROW goat={} chance={}",
+		JustGoatThings.logInfo("[fur] REGROW goat={} chance={}",
 			GoatTaming.goatDesc(goat),
 			GoatTaming.fmt(JustGoatThingsConfig.furRegrowLickChance())
 		);

@@ -234,6 +234,6 @@ public final class GoatStartle {
 	}
 
 	public static void log(String message) {
-		JustGoatThings.LOGGER.info("[startle] {}", message);
+		JustGoatThings.logInfo("[startle] {}", message);
 	}
 }

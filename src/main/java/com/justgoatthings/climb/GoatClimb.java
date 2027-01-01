@@ -1155,6 +1155,6 @@ public final class GoatClimb {
 	}
 
 	public static void log(String message) {
-		JustGoatThings.LOGGER.info("[climb] {}", message);
+		JustGoatThings.logInfo("[climb] {}", message);
 	}
 }

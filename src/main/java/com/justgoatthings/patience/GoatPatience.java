@@ -368,6 +368,6 @@ public final class GoatPatience {
 	}
 
 	public static void log(String message) {
-		JustGoatThings.LOGGER.info("[patience] {}", message);
+		JustGoatThings.logInfo("[patience] {}", message);
 	}
 }

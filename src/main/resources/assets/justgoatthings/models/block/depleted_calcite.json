@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "minecraft:block/calcite"
+    "all": "justgoatthings:block/depleted_calcite"
   }
 }

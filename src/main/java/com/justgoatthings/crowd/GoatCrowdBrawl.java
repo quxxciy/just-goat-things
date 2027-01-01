@@ -382,7 +382,7 @@ public final class GoatCrowdBrawl {
 	}
 
 	private static void log(String message) {
-		JustGoatThings.LOGGER.info("[crowd] {}", message);
+		JustGoatThings.logInfo("[crowd] {}", message);
 	}
 
 	private static final class LevelState {

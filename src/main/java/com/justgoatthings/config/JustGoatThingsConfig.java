@@ -68,6 +68,15 @@ public final class JustGoatThingsConfig implements ConfigData {
 	@ConfigEntry.Gui.Excluded
 	public boolean developerMode = false;
 
+	/**
+	 * Enables the mod's diagnostic log lines. Hidden from the default Mod Menu screen on purpose
+	 * ({@code JustGoatThingsConfigScreen} only shows the curated whitelist), so a regular player's
+	 * log stays clean unless the flag is enabled in {@code config/justgoatthings.json} or through
+	 * {@code developerMode}.
+	 */
+	@ConfigEntry.Gui.Tooltip
+	public boolean logging = false;
+
 	@ConfigEntry.Gui.Tooltip
 	@ConfigEntry.BoundedDiscrete(min = 1, max = Integer.MAX_VALUE)
 	public int rainRestoreIntervalTicks = 2400;
@@ -1690,5 +1699,9 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 	public static int traderAggroCooldownTicks() {
 		return config().traderAggroCooldownTicks;
+	}
+
+	public static boolean logging() {
+		return config().logging;
 	}
 }

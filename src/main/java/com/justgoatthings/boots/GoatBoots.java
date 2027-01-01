@@ -160,6 +160,6 @@ public final class GoatBoots {
 	}
 
 	private static void log(String message) {
-		JustGoatThings.LOGGER.info("[boots] {}", message);
+		JustGoatThings.logInfo("[boots] {}", message);
 	}
 }

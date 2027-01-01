@@ -62,7 +62,7 @@ public final class BootsDipping {
 			0.8F,
 			1.0F
 		);
-		JustGoatThings.LOGGER.info("[boots] DIP item_uuid={} method=powder_snow_block", id);
+		JustGoatThings.logInfo("[boots] DIP item_uuid={} method=powder_snow_block", id);
 		GoatAdvancements.award(player, GoatActions.DIP_BOOTS);
 		return InteractionResult.SUCCESS;
 	}

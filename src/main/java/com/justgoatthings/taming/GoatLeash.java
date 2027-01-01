@@ -144,6 +144,6 @@ public final class GoatLeash {
 	}
 
 	public static void log(String message) {
-		JustGoatThings.LOGGER.info("[leash] {}", message);
+		JustGoatThings.logInfo("[leash] {}", message);
 	}
 }

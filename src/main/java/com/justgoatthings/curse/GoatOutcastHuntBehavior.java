@@ -63,7 +63,7 @@ public class GoatOutcastHuntBehavior extends Behavior<Goat> {
 				JustGoatThingsConfig.fightDurationTicks()
 			)) {
 				GoatPatience.data(goat).reset();
-				JustGoatThings.LOGGER.info("[curse] HUNT strike goat={} player={}",
+				JustGoatThings.logInfo("[curse] HUNT strike goat={} player={}",
 					GoatTaming.goatDesc(goat),
 					GoatTaming.playerDesc(target)
 				);

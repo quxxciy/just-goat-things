@@ -28,7 +28,7 @@ public class JustGoatThingsJadePlugin implements IWailaPlugin {
 			Class<?> setup = Class.forName(CLIENT_SETUP);
 			setup.getMethod("register", IWailaClientRegistration.class).invoke(null, registration);
 		} catch (ReflectiveOperationException e) {
-			JustGoatThings.LOGGER.error("Failed to register the Jade client provider", e);
+			JustGoatThings.logError("Failed to register the Jade client provider", e);
 		}
 	}
 }

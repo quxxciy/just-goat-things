@@ -35,7 +35,7 @@ public final class GoatHealing {
 		float after = goat.getHealth();
 
 		if (after > before) {
-			JustGoatThings.LOGGER.info(
+			JustGoatThings.logInfo(
 				"[heal] goat={} source={} health={}->{}",
 				GoatTaming.goatDesc(goat),
 				source,

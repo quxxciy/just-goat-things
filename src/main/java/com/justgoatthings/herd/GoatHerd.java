@@ -525,6 +525,6 @@ public final class GoatHerd {
 	}
 
 	public static void log(String message) {
-		JustGoatThings.LOGGER.info("[herd] {}", message);
+		JustGoatThings.logInfo("[herd] {}", message);
 	}
 }

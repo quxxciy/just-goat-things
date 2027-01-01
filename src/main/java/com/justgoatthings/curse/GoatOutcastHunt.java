@@ -104,7 +104,7 @@ public final class GoatOutcastHunt {
 			GoatClimb.cancel(level, goat, "outcast hunt");
 		}
 
-		JustGoatThings.LOGGER.info("[curse] HUNT start goat={} player={} biome={}",
+		JustGoatThings.logInfo("[curse] HUNT start goat={} player={} biome={}",
 			GoatTaming.goatDesc(goat),
 			GoatTaming.playerDesc(nearest),
 			biome.get().identifier()
