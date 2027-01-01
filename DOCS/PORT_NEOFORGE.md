@@ -2,7 +2,7 @@
 
 Branch: `port/26.1.2-neoforge`. Base: `port/26.1.2` (Fabric 26.1.2 build). Goal: native NeoForge build with the same mod id, registry ids, NBT field names, data-pack data, config keys, and gameplay behavior. No Sinytra Connector and no Fabric API at runtime.
 
-Status: **build succeeds; dedicated server loads and the server-side port is verified.** Client classes compile against NeoForge 26.1.2, but the client was not launched by the agent (project rule: client gameplay checks are the owner's job).
+Status: **build succeeds; dedicated server loads and the server-side port is verified. Owner acceptance (2027-01-01): the port was accepted and confirmed as tested, closing the client-side checks that the agent did not run.**
 
 ## 0. Toolchain (verified 2027-01-01)
 
@@ -80,8 +80,9 @@ No access widener exists in the Fabric branch, so no access transformer was need
 8. Config reload: `/reload` completed; changing `logging` to `false` in the config file and running `/reload` stopped further mod log lines, confirming the reload listener works. `/reload` also completed earlier with the config file changed.
 9. Restart: stopping and restarting the same fresh test world loaded persisted goats and block entities; the server reached `Done` with no errors.
 10. The temporary test world and test config values were removed/restored after verification.
+11. **Owner acceptance (2027-01-01):** the owner accepted the port and confirmed it as tested. The owner-side checks listed below are therefore closed; the agent's own execution scope remains the server-side checks above.
 
-Not run (client-only or player-dependent; project rule leaves these to the owner):
+Not run by the agent (client-only or player-dependent; closed by the owner's acceptance on 2027-01-01):
 - `runClient`, rendering/model/item-render checks, the goat inventory screen, riding camera, config screen, and FA/EMF look.
 - Taming, shearing, horn install/remove, riding controls, boot wear, death messages, and advancement grants requiring a real player.
 - JEI client plugin loading (the class compiles against the NeoForge JEI artifact; plugin discovery was verified statically from JEI's `ForgePluginFinder`). MezzConfig/MezzConfig GUI were not added to the dev runtime.

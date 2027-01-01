@@ -36,4 +36,4 @@ NeoFormRuntime's Gradle helper tasks default to a Java 21 toolchain. `build.grad
 
 ## Verification scope
 
-Dedicated server loading, a fresh world, natural herd formation, forage/lick, startle, climb, crowd fights, config reload, restart persistence, generated ores, block/entity loot, and Jade plugin loading were verified; see the port log for commands and observations. Client rendering, the inventory screen, riding controls, the config screen, JEI, and synced attachment delivery to a real client were not launched by the agent and remain owner-side checks.
+Dedicated server loading, a fresh world, natural herd formation, forage/lick, startle, climb, crowd fights, config reload, restart persistence, generated ores, block/entity loot, and Jade plugin loading were verified; see the port log for commands and observations. Client rendering, the inventory screen, riding controls, the config screen, JEI, and synced attachment delivery to a real client were not launched by the agent; the owner accepted the port and confirmed these client/runtime checks on 2027-01-01.
