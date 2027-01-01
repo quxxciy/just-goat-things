@@ -1,4 +1,4 @@
-﻿# Just Goat Things
+# Just Goat Things
 
 A mod for Minecraft Java Edition **26.3** on **Fabric**. Mod ID: `justgoatthings`; package: `com.justgoatthings`. Version: **0.8.1-beta**.
 
@@ -686,4 +686,4 @@ The settings screen opens through Mod Menu: mod list → Just Goat Things → Co
 
 ## License
 
-The project is distributed under the MIT license; see `LICENSE`.
+Author: `quxxciy`. The project is distributed under the MIT license; see `LICENSE`.
