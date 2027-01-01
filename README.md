@@ -1,24 +1,24 @@
 # Just Goat Things
 
-Мод для Minecraft Java Edition **26.3** на **Fabric**. Mod ID: `justgoatthings`; пакет: `com.justgoatthings`. Версия: **0.8-beta**.
+A mod for Minecraft Java Edition **26.3** on **Fabric**. Mod ID: `justgoatthings`; package: `com.justgoatthings`. Version: **0.8-beta**.
 
-## О чём мод
+## About
 
-Just Goat Things превращает ванильных коз в горных животных: они ищут и лижут соль и горный кальцит, лазают по стенам, дерутся за жилы, живут стадами и приручаются через ритуал с солью. Приручённая коза становится полноценным питомцем: следует за игроком, толкает его, размножается, её можно оседлать, стричь, ставить и затачивать рога, надевать ботинки и колпачки. В моде также есть проклятый рог, испуг, терпение диких коз, декоративные козьи рога для игрока и опциональные интеграции Jade/JEI.
+Just Goat Things turns vanilla goats into mountain animals: they search for and lick salt and mountain calcite, climb walls, fight over veins, live in herds, and are tamed through a salt ritual. A tamed goat becomes a full-fledged pet: it follows the player, pushes them, breeds, and can be ridden, shorn, fitted with horns, sharpened, and dressed in boots and horn caps. The mod also includes a cursed horn, startle behavior, wild goat patience, decorative goat horns for the player, and optional Jade/JEI integrations.
 
-## Как начать играть
+## Getting started
 
-1. В горах (Frozen Peaks, Jagged Peaks, Snowy Slopes) найдите горный кальцит и добудьте соль: ПКМ любой киркой по горному кальциту даёт `salt_dust`.
-2. Скрафтите `salted_wheat` (пшеница + соль) и блок каменной соли `rock_salt` (4 соли + 4 камня). Блок соли — основной инструмент приручения.
-3. Подойдите к дикой козе в шифте с солью или блоком соли в руке. Когда она заинтересуется, поставьте блок соли. После двух лизков коза станет приручённой.
-4. Дальше её можно кормить солёной пшеницей, стричь, ставить рога, седлать и водить за собой. Состояния питомца и его поведение описаны ниже.
+1. In the mountains (Frozen Peaks, Jagged Peaks, Snowy Slopes), find mountain calcite and harvest salt: right-click mountain calcite with any pickaxe to get `salt_dust`.
+2. Craft `salted_wheat` (wheat + salt) and a block of rock salt, `rock_salt` (4 salt + 4 stone). The salt block is the main taming tool.
+3. Approach a wild goat while sneaking with salt or a salt block in your hand. Once it becomes interested, place the salt block. After two licks, the goat becomes tamed.
+4. From there you can feed it salted wheat, shear it, fit horns, saddle it, and lead it around. Pet states and behavior are described below.
 
-## Требования и сборка
+## Requirements and building
 
 - Minecraft Java Edition **26.3**, Fabric Loader **0.20.1+**, Java **25**.
-- Обязательные зависимости: **Fabric API 0.170.0+26.3** и **Cloth Config API 26.3.161+fabric**.
-- Опционально: **Mod Menu 21.0.3+** (экран настроек), **Jade 26.3.5+fabric** и **JEI 31.25.0.136** (подсказки и рецепты).
-- Сборка через Gradle wrapper. На Windows используйте `gradlew.bat`, на Linux/macOS — `./gradlew`.
+- Required dependencies: **Fabric API 0.170.0+26.3** and **Cloth Config API 26.3.161+fabric**.
+- Optional: **Mod Menu 21.0.3+** (settings screen), **Jade 26.3.5+fabric** and **JEI 31.25.0.136** (tooltips and recipes).
+- Build with the Gradle wrapper. On Windows use `gradlew.bat`; on Linux/macOS use `./gradlew`.
 
 ```powershell
 .\gradlew.bat build
@@ -26,664 +26,664 @@ Just Goat Things превращает ванильных коз в горных 
 .\gradlew.bat runClient
 ```
 
-Готовый jar после сборки: `build/libs/justgoatthings-0.8-beta.jar`. Исходники: `build/libs/justgoatthings-0.8-beta-sources.jar`; в папку `mods` его класть не нужно. Для игры в своей сборке положите jar мода и обязательные зависимости в `mods`.
+The built jar is `build/libs/justgoatthings-0.8-beta.jar`. Sources: `build/libs/justgoatthings-0.8-beta-sources.jar`; do not put the sources jar in the `mods` folder. To play in your own instance, put the mod jar and the required dependencies in `mods`.
 
-Jade и JEI — мягкие зависимости: мод работает и без них, а классы интеграций загружаются только при наличии соответствующих модов. Mod Menu тоже необязателен: без него механики работают, но экрана настроек в игре нет.
+Jade and JEI are soft dependencies: the mod works without them, and integration classes are loaded only when the corresponding mods are present. Mod Menu is optional too: mechanics work without it, but there is no in-game settings screen.
 
-## Игровые механики
+## Game mechanics
 
-### Предметы и рецепты
+### Items and recipes
 
-| Предмет | Рецепт | Назначение |
+| Item | Recipe | Purpose |
 |---|---|---|
-| `justgoatthings:salt_dust` | добывается киркой из горного кальцита/`rock_salt` | соль; входит в `#c:dusts/salt` |
-| `justgoatthings:salted_wheat` | 1 пшеница + 1 соль (из `#c:dusts/salt`) → 1 | корм только для приручённых коз |
-| `justgoatthings:salted_bread` | 3 `salted_wheat` в ряд → 1 | еда игрока; ПКМ по дикой/своей козе убивает её, чужую ручную козу провоцирует на таран |
-| `justgoatthings:rock_salt` (предмет блока) | 4 соли + 4 камня → 1 | блок каменной соли |
-| `justgoatthings:goat_fur` | дроп с убитой козы (0–2, «Добыча» увеличивает) или стрижка ножницами (1–3) | козий мех для седла |
-| `justgoatthings:goat_saddle` | 4 `goat_fur` + 4 соли + 1 козий рог по центру (шахматкой) | седло для приручённой взрослой козы |
-| `justgoatthings:goat_horn_caps` | 3×3: `lime_dye` сверху, `slime_ball` в центре, 3 `goat_fur` снизу; стак 1, не Damageable | колпачки на рога: слот у приручённой козы, ПКМ по дикой козе, обнуление урона тарана |
-| `justgoatthings:goat_horns` | 2 `minecraft:goat_horn` в два боковых слота (`H H`); стак 1 | декоративные рога игрока: слот головы, 3D-модель; дикие козы терпеливее, мать стада — нетерпеливее |
-| `justgoatthings:goat_fur_boots` | 2×2 из 4 `goat_fur` (как кожаные ботинки) | броня для ног; окунание в рыхлый снег открывает поглощение падения и обморожение |
-| `justgoatthings:salt_on_a_stick` | удочка + соль (`#c:dusts/salt`) по диагонали, как морковка на удочке | управление козой под седлом; тратит прочность при таране |
-| `justgoatthings:horn_shears` | 2 `minecraft:goat_horn` по диагонали; прочность 12 | срезание рога у своей приручённой козы |
-| `justgoatthings:goat_whetstone` (блок) | 3×3: `stick`, `iron_ingot`, `stick` / `#minecraft:planks`, `goat_fur`, `#minecraft:planks` / `goat_fur`, `stick`, `goat_fur` | постепенная заточка снятого рога (6–10% за ПКМ); прочность 16, 3 стадии износа; ломается без дропа |
-| `justgoatthings:cursed_goat_horn` | 75% с убитой козы (не зависит от «Добычи»); не добавлен в creative-вкладку | проклятие: козы агрессивнее; тултип «Помни о своем поступке.» |
-
-- Пшеница у коз полностью отключена: она не приманивает, не размножает, не ускоряет рост и не останавливает таран.
-- `salted_wheat` не является приманкой: козы за ней не идут, интерес приручения она не запускает.
-- `salt_dust` и предмет `rock_salt` в руке игрока участвуют в триггере интереса при шифте.
-- У каждого предмета есть item-definition `assets/justgoatthings/items/<id>.json` (обычно тип `minecraft:model`), который ссылается на `assets/justgoatthings/models/item/<id>.json`. Без этого файла предмет рисуется missing-текстурой, даже если модель и PNG на месте. Это относится ко всем предметам: `salt_dust`, `salted_wheat`, `salted_bread`, `rock_salt`, `mountain_calcite`, `depleted_calcite`, `goat_fur`, `goat_saddle`, `goat_horn_caps`, `goat_horns`, `goat_fur_boots`, `salt_on_a_stick`, `cursed_goat_horn`. У `goat_fur_boots` item-definition условный (`minecraft:condition` по компоненту `justgoatthings:dipped`) и выбирает обычную или окунутую модель. У `goat_horns` item-модель 3D: родитель `minecraft:block/block` и собственные `elements`, а не `item/generated`.
-
-### Козий мех, стрижка и проклятый рог
-
-- `goat_fur` дропается с убитой козы в количестве 0–2, как кожа с коровы; «Добыча» добавляет 0–1 за уровень. Дроп задан loot table `minecraft:entities/goat` в ресурсах мода.
-- С убитой козы также выпадает `minecraft:mutton` (сырая баранина) в количестве **1–2**, как с ванильной овцы; «Добыча» добавляет 0–1 за уровень. Если коза погибла в огне или от оружия с «Огненным аспектом»/чарами `#minecraft:smelts_loot`, выпадает `minecraft:cooked_mutton` (ванильное поведение овцы). Пул дропа скопирован из ванильной таблицы `sheep.json` и находится в том же файле `minecraft:entities/goat`.
-- **Проверка баранины:** убить козу (дикую или приручённую) и убедиться, что выпало 1–2 `minecraft:mutton` (убийство в огне даёт `minecraft:cooked_mutton`); повторить с мечом «Добыча I–III» и сравнить разброс количества с овцой. Дроп `goat_fur` и 75%-й `cursed_goat_horn` при этом сохраняются.
-- Козу (дикую или приручённую) можно постричь обычными ножницами, как овцу. Стричь можно только взрослую и ещё не остриженную козу; повторный ПКМ до отрастания меха ничего не даёт и не тратит ножницы. Стрижка даёт 1–3 `goat_fur`, звук стрижки, событие `SHEAR` и тратит 1 прочность ножниц.
-- Состояние «острижена» — это булев флаг `Sheared` в `SynchedEntityData` козы, как `SHEARED` у овцы. Он синхронизируется сервер → клиент и сохраняется в NBT козы.
-- Нестриженная коза — **полностью ванильная**: стандартная геометрия и текстура `goat.png`, никаких дополнительных слоёв, изменения пропорций или цвета. Миксин лишь делит ванильный `body` на тело и дочернюю часть `body_fur`, но у нестриженной козы шерсть видима, поэтому силуэт не отличается от ванильного. Ванильный белый мех не перекрашивается.
-- Остриженная взрослая коза скрывает наружный слой шерсти: в `GoatModelMixin` выставляется `body.getChild("body_fur").visible = false`, геометрия тела, голова, рога, ноги и борода остаются ванильными. Текстура обычная `goat.png`/`goat_baby.png`. При отрастании видимость `body_fur` включается обратно; пересчёт идёт каждый кадр в `setupAnim`, поэтому сброс не нужен.
-- **Fresh Animations/EMF:** дополнительно в поддереве `body` рекурсивно ищется часть `coat` с нормализацией префикса `EMF_` в именах. У FA она лежит по пути `body/EMF_body/EMF_coat`; при `Sheared` её `visible` выставляется в `false`, при отрастании — обратно в `true`. Поиск и переключение `coat` выполняются в том же `setupAnim`.
-- Детёныши этим модом не стригутся: `BabyGoatModel` сохраняет собственную геометрию `body` и не создаёт `body_fur`, поэтому визуал детёныша не меняется.
-- Мех отрастает не по таймеру, а от соли: каждый успешный лизок соли или горного кальцита (коза не различает их) с шансом `furRegrowLickChance` (по умолчанию 0.15) сбрасывает флаг `Sheared`. Событие пишется в лог `[fur] REGROW`.
-- Стрижка **дикой** взрослой козы — это обида: используется та же реакция «таранить и убежать», что и при прямом ударе игрока (`HIT OFFENDED start` → `HIT strike start`). Стрижка приручённой козы тарана не вызывает.
-- `salt_on_a_stick` — отдельный предмет (рецепт «удочка + соль», прочность 25, как у морковки на удочке). Предмет можно держать в любой руке; им управляют козой под седлом, а ПКМ в основной руке запускает таран и тратит 1 прочность.
-- `cursed_goat_horn` («Рог убитой козы») выпадает с убитой козы с шансом 75%, «Добыча» на него не влияет. Тултип: «Помни о своем поступке.». В creative-вкладку мода рог намеренно не добавлен.
-- Проклятие рога: владелец хранится в NBT стака (`CursedOwner`). Пока у игрока в инвентаре (включая вторую руку) есть рог с его UUID или в загруженном мире лежит `ItemEntity` с таким рогом и его UUID, игрок проклят. Выбросить рог недостаточно; подбор другим игроком перезаписывает владельца и переносит проклятие, а не копирует его. Рог в сундуке/контейнере не сканируется, поэтому там проклятие не действует; уничтожение рога (например, в лаве) тоже его снимает. Несколько экземпляров дают один и тот же эффект.
-- У проклятого игрока показывается эффект «Изгой горы» (`justgoatthings:mountain_outcast`). Он обновляется периодической проверкой раз в `curseCheckIntervalTicks` тиков, а не отдельным счётчиком на игроке. Пока эффект (или само проклятие) активно, игрок считается изгоем: «шифт + соль» его не защищает (козы игнорируют этот жест и продолжают охоту/таран), а приручение невозможно — интерес не запускается, уже начатая сессия `taming1`/`taming2` проваливается с обидой и тараном, постановка соли изгоем не начинает лиз. Уже приручённые козы остаются приручёнными; после снятия эффекта оба правила снова работают как обычно.
-- Пока проклятие активно, дикие взрослые козы (кроме матери стада) переходят в отдельное состояние охоты (`justgoatthings:outcast_hunt`): бросают forage, стадо, лазанье, ожидание и приручение, ищут проклятого игрока в **своём биоме** в радиусе `cursedHuntRadius` и идут к нему со скоростью `cursedHuntSpeed`. При сближении на `cursedRamRadius` запускается обычный бой с разбегом через общую боевую систему; после боя охота продолжается, пока игрок и коза остаются в одном биоме. Если игрок вышел из биома (или коза пересекла границу), цель сбрасывается, коза возвращается к обычным делам и не пытается его найти. Приручённые козы, козлята и матери стада в охоте не участвуют.
-- Козы по-прежнему могут подраться между собой: бой имеет приоритет над охотой, а обычные случайные/групповые драки продолжают проверяться. Старый шансовый триггер `cursedRamChance` за проверку терпения (`patienceCheckIntervalTicks`) в радиусе `cursedRamRadius` остаётся дополнительным и тоже проверяет, что коза и игрок в одном биоме. «Шифт + соль» защищает обычного игрока, но не изгоя: при активном эффекте «Изгой горы» козы игнорируют этот жест (см. выше).
-- Мать стада полностью игнорирует проклятого игрока: он не выбирается как цель ни для терпения/«Внимания», ни для агрессии от рога, а её козлята под опекой не получают от неё такой реакции. Остальные участники стада (взрослые дикие) злятся как обычно.
-- Логи: `[curse] active players=...`, `[curse] STRIKE goat=... player=...`.
-
-### Сообщения о смерти от козы
-
-- Если последний удар игроку нанесла коза (таран, в том числе верхом), ванильное сообщение заменяется на «[ник] получил по рогам.» / «[nick] was goated.».
-- Если в момент смерти игрок — «Изгой горы» (проклятие/эффект `justgoatthings:mountain_outcast` активно) и коза находится с ним в одном биоме, выводится «[ник] столкнулся с кармой гор.» / «[nick] felt the wrath of the mountains.».
-- Подмена смотрит именно последний источник урона: смерть от падения после тарана или от другого источника остаётся с ванильным сообщением.
-- **Как проверить:** в выживании встаньте рядом с козой и выполните `/damage @s 20 minecraft:mob_attack by @e[type=minecraft:goat,limit=1]` — в чате должно появиться «… получил по рогам.». Для второго варианта возьмите `justgoatthings:cursed_goat_horn`, дождитесь эффекта «Изгой горы» и повторите команду, стоя в том же биоме, что и коза: сообщение должно быть «… столкнулся с кармой гор.». Проверьте оба языка клиента.
-
-### Езда на козе и седло
-
-- `justgoatthings:goat_saddle` — седло. Рецепт: 4 `goat_fur` по углам, 4 соли в рёбрах, 1 козий рог в центре (шахматка `FSF / SHS / FSF`). Седло стакается до 1.
-- Седло надевается ПКМ по **приручённой взрослой** козе владельца. Чужая коза, детёныш и уже осёдланная коза седло не принимают. При смерти козы седло выпадает предметом.
-- **Инвентарь козы:** седло теперь хранится предметом в отдельном слоте, а не только булевым флагом. Экран открывается **Shift+ПКМ пустой рукой** по приручённой взрослой козе владельца или клавишей **E верхом**. Слева показывается модель козы, справа — слот седла и обычный инвентарь игрока; используется ванильный фон лошади и ванильный слот-спрайт, новых GUI-текстур нет. Седло можно положить и забрать из слота; при снятии флаг осёдланности сбрасывается, наездник спешивается, текущий рывок и анимация головы прекращаются. Старые миры с `Saddled:1b` без предмета мигрируют при загрузке: предмет седла создаётся автоматически. В NBT пишутся `SaddleItem` и совместимый флаг `Saddled`.
-- Сесть верхом — ПКМ по осёдланной козе **пустой рукой** или солью на удочке (не шифтом). Владелец садится на козу; чужие игроки не могут сесть. Слезть — обычный шифт.
-- Пока на козе есть наездник, её собственный AI (следование, толкание, поиск/лиз, драки, лазанье, стадо, терпение, охота) не тикает. Состояния, владелец, стадо и таймеры сохраняются и продолжаются после того, как игрок слез. Испуг сбрасывает наездника.
-- **Управление:** движение и поворот козы работают только если у наездника в любой руке лежит `salt_on_a_stick`. Без неё коза стоит на месте. W/S — вперёд/назад, A/D — боком; камера задаёт направление козы. Голова козы при этом не копирует наклон камеры: тело следует за yaw игрока, а голова остаётся на уровне и разворачивается ванильным ограничением `Goat.getMaxHeadYRot`/`setYHeadRot` относительно тела.
-- **Прыжок на пробел:** как у лошади/верблюда. Зажать пробел — заполняется ванильная полоса прыжка транспорта, отпустить — коза прыгает. Сила зависит от длительности удержания; максимум — `rideJumpMaxHeight` (по умолчанию 10.0 блоков). Прыжок работает при соли на удочке в любой руке; кулдауна прыжка нет.
-- **Падение при езде:** пока игрок сидит на козе, он не получает урон от падения — ни при прыжке, ни при обычном падении с горы. Коза при этом падает как обычно: ванильный урон со снижением на 10, а с окунутыми ботинками — 0. При спешивании в воздухе дальнейшее падение игрока снова ванильное.
-- **Таран на ПКМ:** только с `salt_on_a_stick` в **основной** руке и только если у козы есть хотя бы один рог. Безрогая коза таранить не может: ПКМ не тратит прочность и не ставит кулдаун. ПКМ запускает короткий рывок вперёд; коза таранит только ту цель, в которую игрок её направил и с которой столкнулась; автопоиска цели по радиусу нет. Одно нажатие — не более одного тарана. Таран использует серверную боевую логику: урон `ATTACK_DAMAGE × rideRamDamageMultiplier`, отброс с `rideRamKnockback`, звук удара рогами. Сам наездник, его приручённые козы, spectator/creative-игроки и пассажиры той же козы целями не являются. Таран в игрока может быть заблокирован щитом. Ответная агрессия мобов при таране верхом направлена на наездника как ответственную сущность, а не на козу.
-- Если таран врезается в блок из `#minecraft:snaps_goat_horn`, один рог сбивается ванильным `dropHorn()`: выпадает обычный козий рог, его потом можно снова приставить ПКМ. Исключение — колпачки: пока они надеты, рог не сбивается, вместо этого появляются зелёные частицы слизни и пишется `[horn] HORN SNAP BLOCKED`; `[ride] HORN SNAP` при этом фиксирует `dropped=false`. Лог обычного сбивания: `[ride] HORN SNAP`.
-- **Анимация тарана:** на старте рывка коза опускает голову ванильным способом (событие `Goat` 58), на попадании, сбивании рога, конце рывка, спешивании и испуге голова возвращается (событие 59). Флаг анимации сбрасывается на всех этих путях, поэтому она не залипает.
-- **Плавность и камера:** множитель скорости и принудительный ввод рывка нарастают и спадают за `rideRamEaseTicks` (по умолчанию 1 тик, 0 отключает). Благодаря короткому входу и множителю 2.5 заявленный рывок действительно ощущается как разгон на полсекунды, а не как обычная езда. В момент рывка клиентская камера кратко поднимается вверх на `rideRamCameraLiftDegrees` (по умолчанию 4.0°) и плавно возвращается за `rideRamCameraSmoothTicks` (по умолчанию 3 тика). Это только визуальный сдвиг рендера: `Player.xRot`, управление и обзор не меняются.
-- Таранить можно неограниченное число раз за езду. Таран тратит 1 прочность удочки; кулдаун `rideRamCooldownTicks` (по умолчанию 80 тиков = 4 секунды) — это ванильный `ItemCooldown` на стаке, поэтому он показывается на самой удочке в слоте. Рывок длится `rideRamDurationTicks` (10 тиков = 0.5 секунды), скорость езды — `rideSpeedMultiplier` (0.8), во время рывка дополнительно `rideRamSpeedMultiplier` (2.5).
-- Состояние «осёдлана» хранится предметом в слоте козы (NBT `SaddleItem`) и синхронизируемым флагом (`Saddled`; старые сохранения с одним флагом поддерживаются). Отсчёт рывка синхронизируется; прыжок считается на клиенте, как у ванильного транспорта, а урон тарана — на сервере. Кулдаун тарана — ванильный `ItemCooldown` игрока и в NBT козы не пишется.
-- Команды: `[ride] SADDLE`, `[ride] MOUNT`, `[ride] INVENTORY open`, `[ride] JUMP`, `[ride] RAM start`, `[ride] RAM hit`, `[ride] HORN SNAP`, `[ride] DEATH saddle dropped`.
-
-### Меховые ботинки `goat_fur_boots`
-
-- Один предмет `justgoatthings:goat_fur_boots`; отдельного Item для окунутого состояния нет. Рецепт — как у кожаных ботинок, но из `goat_fur`: `F F / F F`, 4 штуки. В creative-вкладке мода показывается только неокунутый вариант.
-- Обычная броня для ног уровня кожаных ботинок: прочность **65** (константа, не конфиг), 1 броня, стандартные чары/ремонт/обрезка. В 26.3 класса `ArmorItem` нет, поэтому броня задаётся `Item.Properties.humanoidArmor(...)` с собственным `ArmorMaterial` и equipment-asset; предмет входит в ванильный тег `#minecraft:foot_armor`. По поведению это ванильная броня.
-- Состояние «окунут» — булев data component `justgoatthings:dipped`, который **отсутствует** у обычных ботинок и равен `true` у окунутых. Из-за разных компонентов окунутые и обычные стаки не объединяются. Модель предмета переключается через `minecraft:has_component` по этому компоненту.
-- **Окунание:** ПКМ ботинками по блоку `minecraft:powder_snow`. Блок не заменяется, не ломается и не расходуется. Повторный ПКМ по уже окунутым ботинкам — no-op. Способ выбран через взаимодействие с блоком, поэтому рецепта с бакетом нет.
-- Для лога `DIP` вместе с `dipped` создаётся служебный UUID-компонент `justgoatthings:boots_id`; на игровую логику он не влияет.
-- **На козе:** в экране инвентаря козы (Shift+ПКМ пустой рукой / E верхом) появился второй слот «Ботинки». Принимает только **окунутые** `goat_fur_boots`; обычные ботинки в слот не кладутся. Ограничения те же, что у седла: приручённая взрослая коза владельца. Детёныш экран/слот не получает. При смерти козы ботинки выпадают предметом с сохранённым `Dipped`.
-- Слот хранится в NBT козы как `BootsItem`. Клиенту предмет синхронизируется как `ItemStack` в `SynchedEntityData`; отдельного синхронизируемого булева флага нет, наличие ботинок для рендера выводится из этого предмета.
-- **Падение:** у козы окунутые ботинки **полностью гасят** урон после существующего ванильного снижения на 10 (итог 0), пока хватает прочности. У игрока окунутые ботинки поглощают долю `goatFurBootsAbsorbPercent` (по умолчанию 0.7) от полного урона падения. Обычные ботинки не влияют на падение.
-- Прочность тратится на фактически поглощённый урон: `round(absorbedDamage × goatFurBootsDurabilityPerDamage)`. Если прочности не хватает, поглощается только остаток, ботинки ломаются ванильным break-эффектом, а непоглощённый остаток урона проходит в этом же падении. Расход идёт через ванильный `hurtAndBreak`, поэтому `Unbreaking`/creative ведут себя как обычно. Ванильный износ брони от падения для окунутых ботинок отключён, чтобы не списывать прочность дважды; обычные ботинки изнашиваются от падения как ванильная броня.
-- **Обморожение:** пока игрок носит окунутые ботинки, его счётчик заморозки растёт на `frostbittenBootsFreezeTicksPerTick` (по умолчанию 0.5) за тик — вдвое медленнее реального рыхлого снега. В реальном снегу ванильные +1 и +0.5 складываются. Вне снега эффект не «съедается» ванильным −2: ботинки держат собственный прогресс. У коз обморожения нет. `minecraft:freeze_immune_wearables` для предмета не добавлялся.
-- **Рыхлый снег под козой:** если на козе окунутые ботинки, она не проваливается в `minecraft:powder_snow` и стоит на его поверхности, но идёт по нему заметно медленнее: скорость умножается на `goatFurBootsPowderSnowSpeedMultiplier` (по умолчанию 0.5). На игрока это не распространяется.
-- **Визуал:** у предмета две модели/текстуры (обычная и с инеем). Броня игрока переключается миксином `EquipmentLayerRenderer` на отдельный equipment-asset `goat_fur_boots_dipped`, когда у стака есть `Dipped=true`. На взрослой козе рендерятся манжеты с текстурой, адаптированной из окунутых ботинок; рендер включается только при наличии окунутых ботинок в синхронизированном слоте и никогда не включается у детёныша. **Fresh Animations/EMF:** поза и границы куба каждой из четырёх ног берутся из текущей модели рендерера; манжета строится по фактическим границам нижней части ноги и рисуется в этой позе. Имена ванильных `*_leg` и FA-шных `EMF_legN_2` поддерживаются; готовая модель кэшируется по границам. Если живые ноги не найдены, используется прежняя самостоятельная модель-наложение.
-- **JEI:** для стека с `Dipped=true` зарегистрирована штатная информационная страница JEI 31.25 (`addItemStackInfo`) с текстом «Окуните ботинки из козьего меха в рыхлый снег.» и уточнением про ПКМ по блоку (не Q и не верстак). Это отдельная карточка окунутого варианта, без грида «вход→выход»; отдельная рецептная категория не нужна.
-- Логи: `[boots] DIP item_uuid=... method=powder_snow_block`, `[boots] EQUIP target=goat|player id=<uuid> dipped=true|false`, `[boots] ABSORB target=goat|player id=<uuid> rawDamage=<d1> afterBase=<d2> absorbed=<d3> final=<d4> durabilityLeft=<n>`, `[boots] BREAK target=goat|player id=<uuid>`.
-
-### Кальцит, горный кальцит и `depleted_calcite`
-
-- Обычный `minecraft:calcite` (пещерный, Stony Peaks и т. п.) не солёный: ПКМ киркой соль не даёт, козы его не ищут и не лижут.
-- Новый блок `justgoatthings:mountain_calcite` («Горный кальцит») с ванильной текстурой кальцита генерируется в Frozen Peaks, Jagged Peaks и Snowy Slopes собственным ore-фильтром (size 24, count 2). Это солёный кальцит.
-- ПКМ **любой киркой** по горному кальциту даёт 1 `salt_dust` и заменяет блок на технический `justgoatthings:depleted_calcite` с собственной, чуть более тёмной текстурой (см. ниже). Один блок горного кальцита даёт соль игроку только один раз.
-- Козы лижут горный кальцит; каждый лизок с шансом `calciteDepleteChance` (по умолчанию 0.33) превращает блок в `depleted_calcite`. После опустошения блок больше не является целью коз.
-- `depleted_calcite` — производная горного кальцита; он полностью несолёный: не даёт соль игроку и не лижется козами (ни после коз, ни после кирки игрока).
-- Во время осадков `depleted_calcite` восстанавливается обратно в `mountain_calcite`: для каждого блока случайно выбирается задержка от `calciteRestoreMinTicks` (по умолчанию 3600 тиков = 3 минуты) до `calciteRestoreMaxTicks` (4800 тиков = 4 минуты). Прогресс идёт только при дожде/снеге и открытом небе над блоком; без осадков таймер замирает, но не сбрасывается. Таймер хранится в `DepletedCalciteBlockEntity` и переживает перезапуск.
-- `depleted_calcite` использует собственную текстуру `textures/block/depleted_calcite.png` — ванильный кальцит, чуть затемнённый и с уменьшенной долей белого, но с тем же рисунком; `mountain_calcite` и обычный `minecraft:calcite` остаются с ванильной текстурой. Так обеднённый блок отличим без Jade. Блок `depleted_calcite` дропает сам себя; слом/установка не превращают его в горный кальцит, таймер на новом месте начинается заново.
-- **Как проверить текстуру:** поставьте рядом `mountain_calcite` и `depleted_calcite` — обеднённый должен выглядеть чуть темнее и менее белым, не меняя рисунка; после восстановления под осадками блок снова получает ванильную текстуру горного кальцита.
-
-### Блок каменной соли `justgoatthings:rock_salt`
-
-- Состояния: стадии `4` (полная), `3`, `2`, `1` и `0` (каменное состояние). Дополнительный флаг `taming_used`.
-- ПКМ киркой по соляной стадии даёт 1 `salt_dust` и уменьшает стадию на 1. На стадии `0` соль не даётся.
-- Козы при обычном лизе не опускают соль ниже `forageSaltMinStage` (по умолчанию 1), поэтому всегда оставляют игроку хотя бы одну стадию.
-- Соль добывается только ПКМ киркой; любая кирка подходит, уровень/зачарования не важны, прочность не тратится, кулдауна нет.
-- «Любая кирка» определяется через `PickaxeMatcher`: тег `#minecraft:pickaxes`, конвенционный `#c:tools/mining_tool` либо `Tool`-компонент, который корректно добывает камень. Поэтому подходят и модовые кирки, даже если автор мода не добавил их в ванильный тег.
-- Без Silk Touch блок при разрушении дропает `minecraft:stone`; с Silk Touch — сам блок с той же стадией и `taming_used`.
-- `taming_used` ставится после успешного приручения: один блок — одна успешная попытка приручения одной козы. После успеха блок остаётся солёным ресурсом.
-- Разрушение и повторная установка не повышают стадию и не дают лишнюю соль.
+| `justgoatthings:salt_dust` | harvested with a pickaxe from mountain calcite/`rock_salt` | salt; part of `#c:dusts/salt` |
+| `justgoatthings:salted_wheat` | 1 wheat + 1 salt (from `#c:dusts/salt`) → 1 | feed for tamed goats only |
+| `justgoatthings:salted_bread` | 3 `salted_wheat` in a row → 1 | player food; right-clicking a wild or your own goat kills it, while a tamed goat owned by someone else is provoked into ramming |
+| `justgoatthings:rock_salt` (block item) | 4 salt + 4 stone → 1 | rock salt block |
+| `justgoatthings:goat_fur` | drop from a killed goat (0–2, increased by Looting) or shearing with shears (1–3) | goat fur for the saddle |
+| `justgoatthings:goat_saddle` | 4 `goat_fur` + 4 salt + 1 goat horn in the center (checkerboard) | saddle for a tamed adult goat |
+| `justgoatthings:goat_horn_caps` | 3×3: `lime_dye` on top, `slime_ball` in the center, 3 `goat_fur` on the bottom; stack size 1, not Damageable | horn caps: a slot on a tamed goat, right-click on a wild goat, reduces ram damage to zero |
+| `justgoatthings:goat_horns` | 2 `minecraft:goat_horn` in the two side slots (`H H`); stack size 1 | decorative player horns: head slot, 3D model; wild goats are more patient, a herd mother is less patient |
+| `justgoatthings:goat_fur_boots` | 2×2 of 4 `goat_fur` (like leather boots) | foot armor; dipping in powder snow enables fall-damage absorption and frostbite |
+| `justgoatthings:salt_on_a_stick` | fishing rod + salt (`#c:dusts/salt`) diagonally, like a carrot on a stick | steering a saddled goat; uses durability on a ram |
+| `justgoatthings:horn_shears` | 2 `minecraft:goat_horn` diagonally; durability 12 | cutting a horn off your own tamed goat |
+| `justgoatthings:goat_whetstone` (block) | 3×3: `stick`, `iron_ingot`, `stick` / `#minecraft:planks`, `goat_fur`, `#minecraft:planks` / `goat_fur`, `stick`, `goat_fur` | gradual sharpening of a removed horn (6–10% per right-click); durability 16, 3 wear stages; breaks without dropping |
+| `justgoatthings:cursed_goat_horn` | 75% from a killed goat (not affected by Looting); not added to the creative tab | curse: makes goats more aggressive; tooltip “Remember what you did.” |
+
+- Wheat is completely disabled for goats: it does not tempt them, breed them, speed up growth, or stop a ram.
+- `salted_wheat` is not a temptation: goats do not follow it, and it does not start taming interest.
+- `salt_dust` and the `rock_salt` item in the player's hand participate in the sneaking interest trigger.
+- Every item has an item definition at `assets/justgoatthings/items/<id>.json` (usually type `minecraft:model`) that references `assets/justgoatthings/models/item/<id>.json`. Without this file the item renders as a missing texture, even if the model and PNG exist. This applies to all items: `salt_dust`, `salted_wheat`, `salted_bread`, `rock_salt`, `mountain_calcite`, `depleted_calcite`, `goat_fur`, `goat_saddle`, `goat_horn_caps`, `goat_horns`, `goat_fur_boots`, `salt_on_a_stick`, `cursed_goat_horn`. The `goat_fur_boots` item definition is conditional (`minecraft:condition` on the `justgoatthings:dipped` component) and selects the regular or dipped model. `goat_horns` has a 3D item model: parent `minecraft:block/block` with its own `elements`, not `item/generated`.
+
+### Goat fur, shearing, and the cursed horn
+
+- `goat_fur` drops from a killed goat in amounts of 0–2, like leather from a cow; Looting adds 0–1 per level. The drop is defined by the loot table `minecraft:entities/goat` in the mod's resources.
+- A killed goat also drops `minecraft:mutton` (raw mutton) in amounts of **1–2**, like a vanilla sheep; Looting adds 0–1 per level. If the goat dies in fire or from a weapon with Fire Aspect / enchantments in `#minecraft:smelts_loot`, it drops `minecraft:cooked_mutton` (vanilla sheep behavior). The drop pool is copied from the vanilla `sheep.json` table and lives in the same `minecraft:entities/goat` file.
+- **Mutton check:** kill a goat (wild or tamed) and confirm that 1–2 `minecraft:mutton` drop (killing it with fire gives `minecraft:cooked_mutton`); repeat with a sword enchanted with Looting I–III and compare the amount range with a sheep. The `goat_fur` drop and the 75% `cursed_goat_horn` drop remain unchanged.
+- A goat (wild or tamed) can be sheared with regular shears, like a sheep. Only an adult goat that has not been sheared yet can be sheared; a repeated right-click before the fur regrows does nothing and does not consume shears. Shearing gives 1–3 `goat_fur`, plays the shearing sound, fires the `SHEAR` event, and costs 1 durability.
+- The “sheared” state is a boolean flag `Sheared` in the goat's `SynchedEntityData`, like `SHEARED` on a sheep. It syncs from server to client and is saved in the goat's NBT.
+- An unsheared goat is **completely vanilla**: standard geometry and texture `goat.png`, no extra layers, proportions, or color changes. A mixin only splits the vanilla `body` into the body and a child part `body_fur`, but the fur is visible on an unsheared goat, so the silhouette matches vanilla. The vanilla white fur is not recolored.
+- A sheared adult goat hides the outer fur layer: `GoatModelMixin` sets `body.getChild("body_fur").visible = false`; the body geometry, head, horns, legs, and beard stay vanilla. The texture is the normal `goat.png`/`goat_baby.png`. When the fur regrows, `body_fur` visibility is turned back on; it is recalculated every frame in `setupAnim`, so no reset is needed.
+- **Fresh Animations/EMF:** additionally, the `body` subtree is searched recursively for a part named `coat`, normalizing the `EMF_` prefix in names. In FA it is located at `body/EMF_body/EMF_coat`; when `Sheared` is true its `visible` is set to `false`, and back to `true` when the fur regrows. Finding and toggling `coat` happen in the same `setupAnim`.
+- Kits are not sheared by this mod: `BabyGoatModel` keeps its own `body` geometry and does not create `body_fur`, so the kit's visuals do not change.
+- Fur regrows from salt, not on a timer: every successful lick of salt or mountain calcite (the goat does not distinguish them) has a `furRegrowLickChance` chance (default 0.15) to clear the `Sheared` flag. The event is written to the log as `[fur] REGROW`.
+- Shearing a **wild** adult goat is an offense: it uses the same “ram and flee” reaction as a direct player hit (`HIT OFFENDED start` → `HIT strike start`). Shearing a tamed goat does not trigger a ram.
+- `salt_on_a_stick` is a separate item (recipe “fishing rod + salt”, durability 25, like a carrot on a stick). It can be held in either hand; it steers a saddled goat, while right-clicking with it in the main hand starts a ram and costs 1 durability.
+- `cursed_goat_horn` (“Horn of a Slain Goat”) drops from a killed goat with a 75% chance; Looting does not affect it. Tooltip: “Remember what you did.” It is intentionally not added to the mod's creative tab.
+- Horn curse: the owner is stored in the stack's NBT (`CursedOwner`). As long as the player has a horn with their UUID in their inventory (including the offhand), or a loaded `ItemEntity` with such a horn and their UUID exists in the world, the player is cursed. Dropping the horn is not enough; picking it up by another player overwrites the owner and transfers the curse instead of copying it. A horn in a chest/container is not scanned, so the curse does not apply there; destroying the horn (for example, in lava) also removes it. Multiple copies have the same effect.
+- A cursed player displays the “Mountain Outcast” effect (`justgoatthings:mountain_outcast`). It is refreshed by a periodic check every `curseCheckIntervalTicks` ticks, not by a separate counter on the player. While the effect (or the curse itself) is active, the player is considered an outcast: “sneak + salt” does not protect them (goats ignore the gesture and continue hunting/ramming), and taming is impossible — interest does not start, an already started `taming1`/`taming2` session fails with offense and a ram, and placing salt as an outcast does not start licking. Already tamed goats remain tamed; after the effect is removed, both rules work normally again.
+- While the curse is active, wild adult goats (except a herd mother) enter a separate hunting state (`justgoatthings:outcast_hunt`): they abandon foraging, herd, climbing, waiting, and taming; search for the cursed player in **their own biome** within `cursedHuntRadius` and move toward them at `cursedHuntSpeed`. When they close to `cursedRamRadius`, a regular fight with a run-up starts through the shared combat system; after the fight, hunting continues as long as the player and goat remain in the same biome. If the player leaves the biome (or the goat crosses the border), the target is cleared, the goat returns to normal activities, and does not try to find them. Tamed goats, kids, and herd mothers do not participate in the hunt.
+- Goats can still fight each other: combat has priority over hunting, and normal random/herd fights are still checked. The old chance trigger `cursedRamChance` per patience check (`patienceCheckIntervalTicks`) within `cursedRamRadius` remains as an additional trigger and also checks that the goat and player are in the same biome. “Sneak + salt” protects a regular player but not an outcast: with the “Mountain Outcast” effect active, goats ignore the gesture (see above).
+- A herd mother completely ignores a cursed player: they are not selected as a target for patience/“Alert” or for horn aggression, and her kits under her care do not receive that reaction from her. Other herd members (wild adults) get angry as usual.
+- Logs: `[curse] active players=...`, `[curse] STRIKE goat=... player=...`.
+
+### Goat death messages
+
+- If the final blow to a player was dealt by a goat (a ram, including while riding), the vanilla message is replaced with “[nick] was goated.” / “[ник] получил по рогам.”.
+- If, at the moment of death, the player is a “Mountain Outcast” (the curse/effect `justgoatthings:mountain_outcast` is active) and the goat is in the same biome, the message is “[nick] felt the wrath of the mountains.” / “[ник] столкнулся с кармой гор.”.
+- The replacement looks at the final damage source specifically: death from falling after a ram, or from another source, keeps the vanilla message.
+- **How to test:** in survival, stand next to a goat and run `/damage @s 20 minecraft:mob_attack by @e[type=minecraft:goat,limit=1]` — chat should show “... was goated.”. For the second variant, take `justgoatthings:cursed_goat_horn`, wait for the “Mountain Outcast” effect, and repeat the command while standing in the same biome as the goat: the message should be “... felt the wrath of the mountains.”. Test both client languages.
+
+### Riding a goat and the saddle
+
+- `justgoatthings:goat_saddle` is the saddle. Recipe: 4 `goat_fur` in the corners, 4 salt in the edges, 1 goat horn in the center (checkerboard `FSF / SHS / FSF`). The saddle stacks to 1.
+- The saddle is equipped by right-clicking a **tamed adult** goat owned by the player. Someone else's goat, a kit, and an already saddled goat do not accept the saddle. When a goat dies, the saddle drops as an item.
+- **Goat inventory:** the saddle is now stored as an item in a separate slot, not just as a boolean flag. The screen opens with **Shift+right-click with an empty hand** on a tamed adult goat owned by the player, or with **E while riding**. On the left is the goat model, on the right the saddle slot and the regular player inventory; it uses the vanilla horse background and the vanilla slot sprite, with no new GUI textures. The saddle can be placed and taken from the slot; removing it clears the saddled flag, dismounts the rider, and stops the current dash and head animation. Old worlds with `Saddled:1b` and no item migrate on load: the saddle item is created automatically. NBT stores `SaddleItem` and the compatible `Saddled` flag.
+- Mounting: right-click a saddled goat with an **empty hand** or salt on a stick (not while sneaking). The owner mounts the goat; other players cannot ride it. Dismount with the usual sneak.
+- While a rider is on the goat, its own AI (following, pushing, foraging/licking, fighting, climbing, herd, patience, hunting) does not tick. States, owner, herd, and timers are preserved and resume after the player dismounts. Startle dismounts the rider.
+- **Controls:** goat movement and turning work only if the rider holds `salt_on_a_stick` in either hand. Without it the goat stands still. W/S move forward/back, A/D strafe; the camera sets the goat's direction. The goat's head does not copy the camera pitch: the body follows the player's yaw, while the head stays level and turns using the vanilla `Goat.getMaxHeadYRot`/`setYHeadRot` limit relative to the body.
+- **Space jump:** like a horse/camel. Hold Space to fill the vanilla mount jump bar, release to jump. Strength depends on how long it was held; the maximum is `rideJumpMaxHeight` (default 10.0 blocks). Jumping works with salt on a stick in either hand; there is no jump cooldown.
+- **Falling while riding:** while the player is riding the goat, they take no fall damage — neither from a jump nor from an ordinary fall off a mountain. The goat itself falls normally: vanilla damage reduced by 10, or 0 with dipped boots. Dismounting in midair makes the player's subsequent fall vanilla again.
+- **Right-click ram:** only with `salt_on_a_stick` in the **main** hand and only if the goat has at least one horn. A hornless goat cannot ram: right-clicking does not spend durability and does not set a cooldown. Right-click starts a short dash forward; the goat rams only the target the player directed it at and collided with; there is no automatic target search by radius. One press — at most one ram. The ram uses the server combat logic: damage `ATTACK_DAMAGE × rideRamDamageMultiplier`, knockback `rideRamKnockback`, horn impact sound. The rider themselves, their tamed goats, spectator/creative players, and passengers of the same goat are not targets. A ram against a player can be blocked by a shield. Retaliatory mob aggression after a ride ram is directed at the rider as the responsible entity, not at the goat.
+- If the ram hits a block in `#minecraft:snaps_goat_horn`, one horn is knocked off via vanilla `dropHorn()`: a regular goat horn drops and can later be reattached by right-clicking. The exception is horn caps: while they are worn, the horn is not knocked off; instead green slime particles appear and `[horn] HORN SNAP BLOCKED` is logged; `[ride] HORN SNAP` then records `dropped=false`. Regular knock-off log: `[ride] HORN SNAP`.
+- **Ram animation:** at the start of the dash the goat lowers its head the vanilla way (`Goat` event 58); on impact, horn knock-off, end of dash, dismount, and startle the head returns (event 59). The animation flag is cleared along all these paths, so it does not get stuck.
+- **Smoothness and camera:** the speed multiplier and forced dash input ramp up and down over `rideRamEaseTicks` (default 1 tick; 0 disables). Thanks to the short ramp and the 2.5 multiplier, the dash really feels like half a second of acceleration rather than ordinary riding. During the dash the client camera briefly lifts by `rideRamCameraLiftDegrees` (default 4.0°) and smoothly returns over `rideRamCameraSmoothTicks` (default 3 ticks). This is only a render shift: `Player.xRot`, controls, and view are unchanged.
+- You can ram any number of times per ride. A ram costs 1 durability of the stick; the `rideRamCooldownTicks` cooldown (default 80 ticks = 4 seconds) is vanilla `ItemCooldown` on the stack, so it shows on the stick itself in the slot. The dash lasts `rideRamDurationTicks` (10 ticks = 0.5 seconds), riding speed is `rideSpeedMultiplier` (0.8), and during the dash `rideRamSpeedMultiplier` (2.5) applies additionally.
+- The “saddled” state is stored as an item in the goat's slot (NBT `SaddleItem`) and as a synced flag (`Saddled`; old saves with only the flag are supported). The dash countdown is synced; jumping is calculated on the client, like a vanilla mount, and ram damage on the server. The ram cooldown is the player's vanilla `ItemCooldown` and is not written to the goat's NBT.
+- Logs: `[ride] SADDLE`, `[ride] MOUNT`, `[ride] INVENTORY open`, `[ride] JUMP`, `[ride] RAM start`, `[ride] RAM hit`, `[ride] HORN SNAP`, `[ride] DEATH saddle dropped`.
+
+### Goat fur boots `goat_fur_boots`
+
+- A single item `justgoatthings:goat_fur_boots`; there is no separate Item for the dipped state. The recipe is like leather boots but made of `goat_fur`: `F F / F F`, 4 items. The mod's creative tab shows only the undipped variant.
+- Regular foot armor on the level of leather boots: durability **65** (a constant, not a config option), 1 armor, standard enchantments/repair/trimming. Class `ArmorItem` does not exist in 26.3, so armor is defined via `Item.Properties.humanoidArmor(...)` with a custom `ArmorMaterial` and equipment asset; the item is in the vanilla `#minecraft:foot_armor` tag. Behaviorally it is vanilla armor.
+- The “dipped” state is a boolean data component `justgoatthings:dipped`, which is **absent** on regular boots and `true` on dipped boots. Different components mean dipped and regular stacks do not merge. The item model switches via `minecraft:has_component` on this component.
+- **Dipping:** right-click the `minecraft:powder_snow` block with the boots. The block is not replaced, broken, or consumed. A repeated right-click on already dipped boots is a no-op. The method was chosen as block interaction, so there is no bucket recipe.
+- For the `DIP` log, a service UUID component `justgoatthings:boots_id` is created alongside `dipped`; it does not affect gameplay logic.
+- **On a goat:** the goat inventory screen (Shift+right-click with an empty hand / E while riding) has a second slot, “Boots”. It accepts only **dipped** `goat_fur_boots`; regular boots cannot go into the slot. The restrictions are the same as for the saddle: tamed adult goat owned by the player. Kits do not get the screen/slot. When the goat dies, the boots drop as an item with `Dipped` preserved.
+- The slot is stored in the goat's NBT as `BootsItem`. The item is synced to the client as an `ItemStack` in `SynchedEntityData`; there is no separate synced boolean flag, and the presence of boots for rendering is derived from that item.
+- **Falling:** dipped boots **fully negate** the goat's damage after the existing vanilla reduction by 10 (final 0), as long as durability lasts. On a player, dipped boots absorb `goatFurBootsAbsorbPercent` (default 0.7) of the full fall damage. Regular boots do not affect falling.
+- Durability is spent on actually absorbed damage: `round(absorbedDamage × goatFurBootsDurabilityPerDamage)`. If durability is insufficient, only the remaining absorbed part is absorbed, the boots break with the vanilla break effect, and the unabsorbed remainder passes through in the same fall. Spending goes through vanilla `hurtAndBreak`, so Unbreaking/creative behave as usual. Vanilla armor wear from falling is disabled for dipped boots so durability is not charged twice; regular boots wear from falling like vanilla armor.
+- **Frostbite:** while the player wears dipped boots, their freeze counter grows by `frostbittenBootsFreezeTicksPerTick` (default 0.5) per tick — half as fast as real powder snow. In actual snow the vanilla +1 and +0.5 stack. Outside snow the effect is not “eaten” by vanilla −2: the boots keep their own progress. Goats do not have frostbite. `minecraft:freeze_immune_wearables` was not added for the item.
+- **Powder snow under a goat:** if a goat wears dipped boots, it does not sink into `minecraft:powder_snow` and stands on its surface, but moves noticeably slower: speed is multiplied by `goatFurBootsPowderSnowSpeedMultiplier` (default 0.5). This does not apply to the player.
+- **Visuals:** the item has two models/textures (regular and frosted). The player's armor switches via an `EquipmentLayerRenderer` mixin to a separate equipment asset `goat_fur_boots_dipped` when the stack has `Dipped=true`. On an adult goat, cuffs are rendered with a texture adapted from the dipped boots; rendering is enabled only when dipped boots are present in the synced slot and never for a kit. **Fresh Animations/EMF:** the pose and cube bounds of each of the four legs are taken from the current renderer model; the cuff is built from the actual bounds of the lower leg and drawn in that pose. Both vanilla `*_leg` names and FA `EMF_legN_2` names are supported; the finished model is cached by bounds. If live legs are not found, the previous standalone overlay model is used.
+- **JEI:** for a stack with `Dipped=true`, a standard JEI 31.25 info page (`addItemStackInfo`) is registered with the text “Dip the goat fur boots in powder snow.” and a note about right-clicking a block (not Q and not a crafting table). This is a separate card for the dipped variant, with no input→output grid; a separate recipe category is not needed.
+- Logs: `[boots] DIP item_uuid=... method=powder_snow_block`, `[boots] EQUIP target=goat|player id=<uuid> dipped=true|false`, `[boots] ABSORB target=goat|player id=<uuid> rawDamage=<d1> afterBase=<d2> absorbed=<d3> final=<d4> durabilityLeft=<n>`, `[boots] BREAK target=goat|player id=<uuid>`.
+
+### Calcite, mountain calcite, and `depleted_calcite`
+
+- Regular `minecraft:calcite` (caves, Stony Peaks, etc.) is not salty: right-clicking it with a pickaxe gives no salt, and goats do not search for or lick it.
+- The new block `justgoatthings:mountain_calcite` (“Mountain Calcite”) uses the vanilla calcite texture and generates in Frozen Peaks, Jagged Peaks, and Snowy Slopes via its own ore feature (size 24, count 2). This is salty calcite.
+- Right-clicking mountain calcite with **any pickaxe** gives 1 `salt_dust` and replaces the block with the technical `justgoatthings:depleted_calcite`, which has its own slightly darker texture (see below). One mountain calcite block gives the player salt only once.
+- Goats lick mountain calcite; each lick has a `calciteDepleteChance` chance (default 0.33) to turn the block into `depleted_calcite`. Once depleted, the block is no longer a goat target.
+- `depleted_calcite` is derived from mountain calcite; it is completely non-salty: it gives the player no salt and is not licked by goats (neither after goats nor after a player's pickaxe).
+- During precipitation, `depleted_calcite` restores back to `mountain_calcite`: each block randomly picks a delay from `calciteRestoreMinTicks` (default 3600 ticks = 3 minutes) to `calciteRestoreMaxTicks` (4800 ticks = 4 minutes). Progress only advances in rain/snow with open sky above the block; without precipitation the timer freezes but does not reset. The timer is stored in `DepletedCalciteBlockEntity` and survives a restart.
+- `depleted_calcite` uses its own texture `textures/block/depleted_calcite.png` — vanilla calcite, slightly darkened and with less white, but the same pattern; `mountain_calcite` and regular `minecraft:calcite` keep the vanilla texture. That makes the depleted block distinguishable without Jade. `depleted_calcite` drops itself; breaking/placing does not turn it into mountain calcite, and the timer starts over at the new location.
+- **Texture check:** place `mountain_calcite` and `depleted_calcite` side by side — the depleted one should look slightly darker and less white without changing the pattern; after restoring in rain, the block receives the vanilla mountain calcite texture again.
+
+### Rock salt block `justgoatthings:rock_salt`
+
+- States: stages `4` (full), `3`, `2`, `1`, and `0` (stone state). An additional flag `taming_used`.
+- Right-clicking a salt stage with a pickaxe gives 1 `salt_dust` and lowers the stage by 1. Stage `0` gives no salt.
+- During normal licking, goats do not lower salt below `forageSaltMinStage` (default 1), so they always leave the player at least one stage.
+- Salt is harvested only by right-clicking with a pickaxe; any pickaxe works, level/enchantments do not matter, durability is not spent, and there is no cooldown.
+- “Any pickaxe” is determined by `PickaxeMatcher`: the `#minecraft:pickaxes` tag, the conventional `#c:tools/mining_tool`, or a `Tool` component that correctly mines stone. That includes modded pickaxes even if their author did not add them to the vanilla tag.
+- Without Silk Touch, the block drops `minecraft:stone` when broken; with Silk Touch, it drops itself with the same stage and `taming_used`.
+- `taming_used` is set after a successful taming: one block — one successful taming attempt for one goat. After success, the block remains a salt resource.
+- Breaking and placing the block again does not raise the stage and does not give extra salt.
 
-#### Восстановление блока
+#### Block restoration
 
-- **Осадки** (дождь или снег) восстанавливают +1 стадию раз в `rainRestoreIntervalTicks` (по умолчанию 2400 тиков = 2 минуты), пока стадия меньше 4.
-- После превращения в каменное состояние (`stage=0`) блок через `stoneRestoreDelayTicks` (по умолчанию 24000 тиков = 1 игровые сутки) восстанавливается до полной соляной стадии. Осадки для этого не нужны.
-- **Капельник (dripstone):** если на блок `rock_salt` капает вода со сталактита (те же геометрические условия, что у ванильного капельника: источник воды сверху, открытый путь вниз, высота сталактита; ветка с ванильным котлом не изменена и имеет приоритет), запускается цикл восстановления из 4 ступеней. Каждая ступень ждёт случайное время от `dripRestoreMinTicks / 4` до `dripRestoreMaxTicks / 4`; полный цикл со стадии 0 до 4 занимает от `dripRestoreMinTicks` (9600 тиков) до `dripRestoreMaxTicks` (10800 тиков), то есть примерно 8–9 минут. Цикл запускается, как только над солью появляется вода, капающая со сталактита (блок проверяет геометрию раз в секунду), а также в момент успешного капеля через миксин; таймер хранится в block entity и переживает перезапуск. Если сталактит/воду убрать или перекрыть путь блоком, цикл **ставится на паузу**: прогресс текущей ступени сохраняется, стадия не растёт; при возврате условий восстановление продолжается с того же места. Капает только вода (не лава).
-- Пути восстановления (осадки, камень, капельник) независимы и могут идти одновременно; каждый хранит свой таймер. Цикл капельника двигает стадию 0→4 сам, без ожидания следующих капель.
-- Таймеры хранятся в block entity и пропадают при поломке блока; Silk Touch переносит стадию, но таймеры на новом месте идут заново.
-- Для восстановления осадками блоку нужен доступ осадков сверху (открытый небу блок над солью).
-
-### Интеграции Jade и JEI (опционально)
-
-Jade и JEI — мягкие зависимости: мод грузится и работает без них. Классы интеграций не попадают в обязательные зависимости, а entrypoint'ы `jade` и `jei_mod_plugin` вызываются только самими модами.
-
-**Jade.** Поведение тултипов:
+- **Precipitation** (rain or snow) restores +1 salt stage once per `rainRestoreIntervalTicks` (default 2400 ticks = 2 minutes), while the stage is below 4.
+- After turning into the stone state (`stage=0`), the block restores to the full salt stage after `stoneRestoreDelayTicks` (default 24000 ticks = 1 in-game day). Precipitation is not required.
+- **Dripstone:** if water drips onto a `rock_salt` block from a stalactite (the same geometric conditions as vanilla dripstone: water source above, open path down, stalactite height; the vanilla cauldron branch is unchanged and has priority), a 4-step restoration cycle starts. Each step waits a random time from `dripRestoreMinTicks / 4` to `dripRestoreMaxTicks / 4`; the full cycle from stage 0 to 4 takes from `dripRestoreMinTicks` (9600 ticks) to `dripRestoreMaxTicks` (10800 ticks), roughly 8–9 minutes. The cycle starts as soon as water appears above the salt dripping from a stalactite (the block checks geometry once per second), and also at the moment of a successful drip via a mixin; the timer is stored in a block entity and survives a restart. If the stalactite/water is removed or the path is blocked, the cycle is **paused**: progress on the current step is preserved and the stage does not rise; when conditions return, restoration continues from the same point. Only water drips (not lava).
+- Restoration paths (precipitation, stone, dripstone) are independent and can run simultaneously; each keeps its own timer. The dripstone cycle advances stage 0→4 by itself, without waiting for further drips.
+- Timers are stored in the block entity and are lost when the block is broken; Silk Touch carries the stage, but timers start over at the new location.
+- For precipitation restoration, the block needs open sky above it (an open-to-sky block above the salt).
+
+### Jade and JEI integrations (optional)
+
+Jade and JEI are soft dependencies: the mod loads and works without them. Integration classes are not required dependencies, and the `jade` and `jei_mod_plugin` entrypoints are called only by those mods.
+
+**Jade.** Tooltip behavior:
 
-- `rock_salt` — первая строка `Соль: N/4` показывается всегда. Если стадия меньше 4, добавляется вторая строка `Восстановление: N%`; на максимальной стадии второй строки нет.
-  - на `stage=0` процент считается по таймеру `stoneSinceGameTime` до `stoneRestoreDelayTicks`;
-  - на `stage=1..3` процент считается по прогрессу осадков `rainExposureTicks / rainRestoreIntervalTicks`;
-  - если активен цикл капельника, процент показывается по текущей ступени капельника.
-- `mountain_calcite` — `Соль: 1/1`.
-- `depleted_calcite` — `Восстановление: N%`: прогресс таймера осадков до возврата в `mountain_calcite`.
-
-Процент и запас считает сервер и кладёт в NBT плоские поля `salt`, `maxSalt`, `regenPercent`. Клиент только читает их и форматирует локализованные строки; формулы таймеров на клиенте нет. Ключи локализации: `tooltip.justgoatthings.salt`, `tooltip.justgoatthings.regen`. Серверный и клиентский провайдеры регистрируются на `Block.class` и фильтруют соляные блоки; серверный `shouldRequestData` не запрашивает данные для остальных блоков.
-
-**JEI.** Добавлена категория `Добыча соли киркой` (`jei.justgoatthings.salt_harvest`):
-
-- слот-катализатор с киркой — все предметы, найденные `PickaxeMatcher` (теги `#minecraft:pickaxes`, `#c:tools/mining_tool` или `Tool`-компонент), включая модовые кирки без тега; они прокручиваются;
-- слот блока — `mountain_calcite` и `rock_salt` (рецепты собираются сканированием реестра блоков, а не одним жёстко заданным ID);
-- штатная стрелка JEI;
-- слот результата — `salt_dust` (1 шт.);
-- иконка ПКМ `assets/justgoatthings/textures/gui/right_click.png` (16×16, мышь с подсвеченной правой кнопкой), рисуется в `draw()` категории.
-
-Все найденные `PickaxeMatcher` кирки также зарегистрированы катализаторами категории, поэтому она доступна по кнопке «+» у любой кирки в инвентаре, в том числе у модовой без ванильного тега. `depleted_calcite` в рецепты не входит: он не даёт соль. Категория использует `RecipeIngredientRole.CRAFTING_STATION` (в JEI 31.25 роли `CATALYST` нет), штатный виджет стрелки `addRecipeArrowWidget()` и автоматическую рамку JEI; отдельный фон категории в новом API не рисуется. Отдельная иконка ПКМ — единственный новый арт, это GUI-текстура, а не текстура блока или моба.
-
-Дополнительно добавлена категория `Стрижка козы ножницами` (`jei.justgoatthings.goat_shearing`):
-
-- катализатор — ножницы `minecraft:shears`; категория доступна по кнопке «+» у ножниц;
-- вход — коза, представленная предметом `minecraft:goat_spawn_egg` (JEI 31.25 не поддерживает ингредиент-сущность);
-- штатная стрелка;
-- результат — `goat_fur` (1 шт. в слоте; фактическая стрижка даёт 1–3);
-- иконка ПКМ та же, `right_click.png`.
-
-Категория показывает существующую механику стрижки: ПКМ ножницами по взрослой неостриженной козе. Новых текстур и зависимостей нет.
-
-### Генерация `rock_salt` в мире
-
-- Собственные configured/placed features `justgoatthings:rock_salt_ore` в трёх биомах: Frozen Peaks, Jagged Peaks, Snowy Slopes.
-- Ore `size 4`, `count 6`: небольшие кластеры, без крупных глубинных жил.
-- Генерация выполняется на шаге `TOP_LAYER_MODIFICATION`, после `freeze_top_layer`, по `MOTION_BLOCKING`. Берётся верхний непустой блок; если это камень, снег или лёд, он заменяется на `rock_salt`. Поэтому над вкраплением остаётся воздух, а не свежий снег/лёд.
-- Кластеры маленькие и сидят у поверхности/на склонах; коза может до них добраться.
-- Старые чанки не перегенерируются; новые жилы появляются только в новых чанках.
-- Параметры — в `src/main/resources/data/justgoatthings/worldgen/feature/rock_salt_ore.json` и `placed_feature/rock_salt_ore.json`.
-
-### Приручение
-
-Приручается только **дикая** коза.
-
-1. Игрок в **шифте** держит `salt_dust` (из `#c:dusts/salt`) или предмет `rock_salt` и подходит к козе в радиусе `tamingInterestRadius` (по умолчанию 8 блоков).
-2. Ближайшая подходящая дикая коза становится заинтересованной (`taming1`). Ванильного приманивания пшеницей/солью нет.
-3. У игрока есть `tamingWindowTicks` (по умолчанию 200 тиков = 10 секунд), чтобы поставить блок `rock_salt`.
-4. Блок должен поставить **этот же игрок**. Коза переходит в `taming2`, подходит к блоку и лижет его.
-5. Каждый лизок уменьшает стадию блока на 1. После **2 лизков** коза приручается.
-6. Владелец — игрок, поставивший блок. Коза становится постоянной (`PersistenceRequired`) и переходит в `FOLLOW_DISTANCE`.
-7. Один блок — одна успешная попытка одной козы. У игрока одновременно может быть только один активный таргет приручения.
-8. Если блок стал камнем на первом лизке — приручение проваливается. Если на втором — приручение успешно. Провальные попытки не ставят `taming_used`; потраченные стадии не возвращаются.
-
-Провалы (коза становится «обиженной», идёт на таран с отходом/разбегом и убегает):
-
-- истекло окно времени;
-- игрок убрал соль до постановки блока;
-- игрок перестал красться;
-- игрок без соли до постановки блока;
-- блок сломан до второго лизка;
-- блок стал камнем до второго лизка (на первом лизке);
-- блок поставил другой игрок;
-- игрок ушёл/умер/перестал соответствовать условиям.
-
-Ответный таран при провале — исключение из правила «шифт + соль = ноль тарана»: он запускается даже при шифте с солью. После провала коза остаётся дикой и некоторое время не начинает новое приручение.
-
-Правило «шифт + соль»: все козы в радиусе `shiftSaltRamImmunityRadius` (по умолчанию 16 блоков) не выбирают такого игрока целью тарана. Исключения — ответный таран за провал приручения, спринт с солью и таран дикой козы на поводке. Для игрока с эффектом «Изгой горы» правило не действует: приручение для него невозможно (см. раздел про проклятый рог).
-
-**Спринт с солью.** Если игрок бежит (sprinting) с солью (`salt_dust` или `rock_salt`) в любой руке и оказывается в радиусе `sprintSaltTriggerRadius` (по умолчанию 6 блоков), подходящая взрослая коза детерминированно начинает таран через общую боевую систему: отход/разбег, подготовка, удар. Проверка выполняется раз в `sprintSaltCheckIntervalTicks` (5 тиков), после тарана действует `sprintSaltCooldownTicks` (600 тиков). Работает только на дикой козе (в том числе привязанной к забору); на приручённых козах в любом состоянии, включая `FOLLOW_PUSH`, триггер не срабатывает. Спринт-триггер — ещё одно исключение из правила «шифт + соль»: он запускает таран, даже если игрок одновременно защищён (в обычной игре sprint и shift несовместимы). Если точку разбега найти не удаётся, таран прерывается, как у остальных таранов. Лог: `[forage] SPRINT strike start ...`.
-
-### Приручённая коза и её состояния
-
-Состояние хранится в NBT и сохраняется между перезаходами:
-
-- **WANDER** — обычное блуждание, ванильные длинные прыжки, таран, размножение; за владельцем не следует, но при уходе дальше `wanderMaxDistance` (60 блоков) возвращается к нему безопасным телепортом (см. «Граница блуждания» ниже).
-- **FOLLOW_DISTANCE** — следует за владельцем, останавливается примерно в `followDistanceStopDistance` (2.5 блока), не толкает. Через `followDurationTicks` (1200 тиков) возвращается в `WANDER`. Это состояние сразу после приручения.
-- **FOLLOW_PUSH** — намеренно толкает владельца через `MoveControl`; не толкает, пока привязан к забору. Не имеет таймера, не снимается козьим рогом. Коза может сама выйти из него по настроению в `CLIMB_WANDER`; кормление солёной пшеницей принудительно переводит в `WANDER`. В этом состоянии отключены обычный таран, длинные прыжки и размножение; паника от урона не подавляется. Шансовый таран привязанной к забору козы может запустить отдельный бой с отходом/разбегом и перекрыть толкание на время боя.
-- **CLIMB_WANDER** — блуждание с самостоятельным лазаньем: коза ведёт себя как в `WANDER` (поиск соли/кальцита, драки, ванильные длинные прыжки и таран), но раз в `climbWanderIntervalTicks` (100 тиков), когда у неё нет цели поиска, выбирает достижимую опору выше себя и строит маршрут лазанья по стенам тега. Маршрут должен содержать либо висячую клетку, либо прыжок на 2+ блока — тогда это именно подъём, а не обычная ходьба; на естественных уступах подходят и прыжки между теговыми опорами. Во время маршрута активность `justgoatthings:climbing` не даёт перебить его тарану/длинному прыжку. По умолчанию коза может перейти в это состояние сама по отдельному случайному настроению из `WANDER`, `FOLLOW_DISTANCE` или `FOLLOW_PUSH` (см. ниже); ручной вход через NBT (`TamedState:3`) и команду тоже работает, состояние переживает перезапуск.
-
-Дополнительно:
-
-- В `WANDER` и `FOLLOW_DISTANCE` приручённая коза с двумя рогами может бодать; с нулём или одним рогом — не может.
-- Использование козьего рога в воздухе зовёт ближайшую приручённую козу этого игрока в радиусе `hornCallRadius` (104 блока), кроме коз в `FOLLOW_PUSH`, и переводит её в `FOLLOW_DISTANCE` с новым таймером.
-- **Агрессия к странствующему торговцу:** ручная коза раз в `traderAggroCheckIntervalTicks` (100 тиков) с шансом `traderAggroChance` (0.35) ищет в радиусе `traderAggroRadius` (16 блоков) ближайшего `WanderingTrader` или `TraderLlama` и начинает бой через общую боевую систему (отход/разбег, удар). После боя действует `traderAggroCooldownTicks` (600 тиков). Работает в `WANDER`, `CLIMB_WANDER` и `FOLLOW_DISTANCE` при наличии рога; `FOLLOW_PUSH`, привязка к забору, размножение и испуг по-прежнему подавляют бой. Лог: `[forage] FIGHT start ... reason="trader"`.
-- Случайное «настроение» толкания: раз в `pushMoodCheckIntervalTicks` (200 тиков) коза с шансом `pushMoodChance` (0.01) переходит в `FOLLOW_PUSH` из любого другого состояния. Состояние сохраняется, пока коза не сменит его другим настроением (лазанье), кормлением или командой; привязка к забору подавляет следование и толкание.
-- Случайное «настроение» лазанья: раз в `climbMoodCheckIntervalTicks` (200 тиков) коза в `WANDER`, `FOLLOW_DISTANCE` или `FOLLOW_PUSH` с шансом `climbMoodChance` (0.01) переходит в `CLIMB_WANDER`. В самом `CLIMB_WANDER` эта проверка не выполняется. Push-настроение проверяется первым и имеет приоритет; за один тик возможен только один переход. Вход в `CLIMB_WANDER` постоянный, без таймера — до смены состояния (push-настроение, рог/команда, ручной NBT и т. п.). Из `FOLLOW_PUSH` это штатный самостоятельный выход.
-- Телепорт к владельцу в рамках следования работает только в `FOLLOW_DISTANCE`/`FOLLOW_PUSH` при расстоянии больше `followTeleportDistance` (12 блоков) или при недоступности пути. Параметры попыток, смещений и интервалов — в конфиге. Отдельно от следования работает возврат при превышении `wanderMaxDistance` в `WANDER`/`CLIMB_WANDER` (см. «Граница блуждания»).
-- **Граница блуждания:** в `WANDER` и `CLIMB_WANDER` коза не остаётся дальше `wanderMaxDistance` (60 блоков) от владельца. При превышении она возвращается к нему тем же безопасным телепортом, что и следование; расстояние проверяется каждый тик, попытки телепорта — не чаще `followTeleportIntervalTicks`. Возврат подавляется привязкой к забору, пассажиром, spectator-владельцем и размножением; если владелец офлайн или в другом измерении, ограничение не действует. Лог: `[taming] WANDER limit ...`.
-- **Следование на крышу:** если владелец выше козы, коза раз в `followClimbPlanIntervalTicks` (40 тиков) пытается построить лазальный маршрут к опоре рядом с владельцем (радиусы `followClimbGoalHorizontalRange`/`followClimbGoalVerticalRange`, число попыток `followClimbGoalAttempts`). Это делается и при недоступном обычном пути, и при расстоянии больше `followTeleportDistance`; клетка, в которой стоит сам владелец, из целей исключается. Маршрут должен содержать висячую клетку или прыжок на 2+ блока. Если коза в `FOLLOW_PUSH` прыгает в стену, маршрут планируется от последней опорной клетки под ней, а не только в редкий тик на земле. Пока маршрут активен, коза не телепортируется по недоступности пути, а таймер недоступности сбрасывается. Если владелец выше и коза уже дальше `followTeleportDistance`, ей даётся пауза `followUnreachableTeleportTicks` на попытку лазанья, и только потом срабатывает обычный телепорт по расстоянию. Если лазального маршрута нет рядом, старый телепорт по недоступности пути работает как раньше. Прежние подавления (забор, пассажир, spectator, размножение) не менялись. В `FOLLOW_PUSH` коза так же поднимается на крышу, а после маршрута продолжает толкать владельца. Если владелец находится на 1 блок выше (0.5–1.5 блока по Y) и не дальше 2 блоков по горизонтали, коза сама подпрыгивает на ступеньку — в том числе в `FOLLOW_PUSH`.
-- **Прыжок к высокому владельцу:** если владелец выше козы, обычный путь недоступен и лазальный маршрут не найден, коза пытается прыгнуть к нему ванильным длинным прыжком (`LongJumpUtil`), если перепад высоты не больше `followJumpMaxHeight` (10), горизонтальная дистанция не больше `followJumpMaxHorizontalDistance` (10.0) и рядом с владельцем есть площадка для приземления. Работает в `FOLLOW_DISTANCE` и `FOLLOW_PUSH`. Если из текущей точки дуга не строится (например, коза стоит под выступом платформы), выбирается достижимая точка на земле в 2–4 блоках по горизонтали от владельца, над которой нет платформы; коза идёт туда (`followJumpApproachTicks`, 120 тиков), затем прыгает. Угол дуги перебирается 65–90°, чтобы попасть в площадку на высоте 6–10 блоков. Прыжок задаёт скорость/траекторию, как ванильный `LongJumpToRandomPos`, и не прерывается телепортом/лазаньем до приземления. После приземления действует `followJumpCooldownTicks`. Если владелец выше 10 блоков или прыжок невозможен, остаётся обычное поведение: лазанье/телепорт/блуждание.
-- Телепорт не срабатывает для пассажира (лодка/вагонетка), привязанной к забору козы, при мёртвом/spectator владельце, в другом измерении, а также во время размножения.
-- Привязка к забору (`LeashFenceKnotEntity`) подавляет следование, телепорт и толкание. После отвязки состояние сохраняется.
-- Привязанная к забору приручённая коза свободно гуляет в радиусе поводка: состояние сохраняется, но она использует обычные активности `WANDER` (блуждание, длинные прыжки, таран).
-- Такая коза не выбирает целью тарана мобов, но игрока — может. Раз в `leashedRamCheckIntervalTicks` (200 тиков) с шансом `leashedRamChance` (0.4) она ищет ближайшего игрока в радиусе `leashedRamTriggerRadius` (7.0) (не spectator, не под «шифт + соль») и при успехе начинает таран через общую боевую систему; это работает и в `FOLLOW_PUSH`, и при привязке к забору. Если начинается таран игрока (шансовый или ванильный), поводок срывается через `dropLeash()`: предмет поводка выпадает, лог `[leash] BREAK ... reason=leashed_strike|ram_player`. Состояние козы сохраняется; после срыва таран доводится до конца, затем действие состояния возобновляется. Лог тарана: `[forage] LEASHED strike start ...`.
-- Поводок, привязанный к игроку/мобу, а не к забору, следование не подавляет.
-- **Дикая коза на поводке.** Если игрок надевает поводок на дикую взрослую козу (держатель — игрок, не забор), коза не начинает приручение или следование. Если она не занята приручением/обидой/боем/лазаньем/размножением и не является пассажиром, коза подбрасывается вверх на высоту `wildLeashJumpHeight` (по умолчанию 10 блоков), а игрок — позже, через `wildLeashPlayerLaunchDelayTicks` (4 тика), с множителем `wildLeashPlayerLaunchMultiplier` (1.0). Через `wildLeashLaunchDelayTicks` (10 тиков) поводок срывается (`dropLeash()`, предмет выпадает), коза наводится на игрока со скоростью `wildLeashAirRamSpeed` (0.8) и таранит его в воздухе через общую боевую систему. После удара (или таймаута `wildLeashAirRamTimeoutTicks`) коза переходит в обиду и убегает по существующей механике. Логи: `[leash] WILD launch ...`, `[leash] WILD player launch ...`, `[leash] WILD air ram start ...`, `[leash] BREAK ... reason=wild_leash`, `[forage] FIGHT ram ...`. Таран на поводке — ещё одно исключение из правила «шифт + соль». Привязанная к забору дикая коза сценарий не запускает; если поводок снят или сменил держателя до начала воздушного тарана, сценарий прерывается. Детёныши и приручённые козы в сценарии не участвуют.
-- Приручённую козу можно доить; отдельного режима «сидеть» нет.
-- Детёныш приручённой пары рождается приручённым, с владельцем и `PersistenceRequired`.
-
-### Испуг горных коз
-
-При испуге коза падает на бок, замирает и лежит неподвижно `startleDurationTicks` (по умолчанию 60 тиков = 3 с), затем встаёт и возвращается к обычной деятельности. Это отдельное серверное transient-состояние (`GoatStartle`, activity `justgoatthings:startled`). Поза синхронизируется маркером `Pose.SLIDING`; клиентский рендер поворачивает модель на бок. Хитбокс не меняется, новых текстур и зависимостей нет.
-
-- **События** и шанс `startleChance` (по умолчанию 0.7), отдельный бросок на каждое событие для каждой козы:
-  - попадание снежка;
-  - удар молнии по козе или разряд в радиусе `startleLightningRadius` (по умолчанию 6 блоков); один бросок на один разряд;
-  - взрыв в радиусе `startleExplosionRadius` (по умолчанию 32 блока) от козы — не обязательно, чтобы он её задел; один бросок на козу на один взрыв;
-  - успешный воздушный таран дикой козы на поводке по игроку в сценарии `WildGoatLeash` — только после попадания, не после таймаута.
-- **Получение урона** — отдельный триггер с шансом `startleDamageChance` (по умолчанию 0.1): урон козе **не от игрока** и не от уже обработанных событий (молния, взрыв, снежок) бросает этот шанс один раз на событие урона. Урон, причинённый игроком (ближний удар или его снаряд), испуг от урона не запускает; прямой ближний удар вызывает отдельную реакцию «таранить и убежать» (см. ниже). Так один взрыв/разряд/снежок не даёт двух бросков.
-- Если коза уже в испуге, новые события его не запускают, не продлевают и не сбрасывают. Мёртвая/удалённая коза испуг не запускает.
-- На время испуга activity `justgoatthings:startled` имеет приоритет над боем, приручением, `FOLLOW_*`, `CLIMB_WANDER`, forage, herd и wild-leash. Движение, таран, лиз, драки, следование, толкание, лазанье и сценарий с поводком остановлены. `WALK_TARGET`/`LOOK_TARGET`/`PATH`/`RAM_TARGET`, навигация и `MoveControl` сбрасываются; прерванные бой, таран, forage-цель, лазальный маршрут и follow-jump не возобновляются.
-- `TamedState`, состояние приручения/обиды, стадо, терпение и здоровье сохраняются. После подъёма коза продолжает поведение своего состояния: `FOLLOW_PUSH` снова толкает, `FOLLOW_DISTANCE` снова следует, `WANDER`/`CLIMB_WANDER` — обычную деятельность. Если испуг сработал в воздухе, коза остаётся лежащей до приземления (таймер стартует от триггера, но вставание в воздухе запрещено).
-- Сценарий `WildGoatLeash`: после успешного попадания бросается испуг. При срабатывании коза не получает обиду и не убегает, а падает/лежит/встаёт и возвращается к обычной жизни; `offendedUntil`, который мог выставить `performFightRam` из-за игнорирования защиты, сбрасывается. Если испуг не сработал — прежнее поведение: обида и побег. Таймаут воздушного тарана испуг не запускает.
-- Если испуг прерывает активный сценарий дикой козы на поводке, поводок срывается (`reason=startle`), чтобы сценарий не запустился сразу после подъёма.
-- Испуг не пишется в NBT: после перезахода коза просто стоит в обычной позе; `TamedState` и остальные сохраняемые данные не затрагиваются.
-- Логи: `[startle] START goat=... source=leash|lightning|explosion|snowball|damage duration=... until=...`, `[startle] END goat=... source=... tick=...`, `[startle] SKIP goat=... source=... reason=roll|damage_roll|already_startled|dead_or_removed`.
-
-### Реакция на прямой удар игрока
-
-- Прямой ближний удар игрока по **дикой взрослой** козе не запускает испуг от урона (урон игроком исключён из `startleDamageChance`).
-- Коза переходит в обиду: при расстоянии до игрока в пределах `offendedButtRadius` таранит его через общую боевую систему, затем убегает. Таран игнорирует «шифт + соль», как ответный таран за провал приручения. Текущий бой/лазальный маршрут прерываются, taming-сессия блока и wild-leash сбрасываются. Логи: `[taming] HIT OFFENDED start ...`, `[forage] HIT strike start ...`.
-- Реакция работает только у диких взрослых коз. Приручённые козы и детёныши на удар не отвечают тараном/побегом. Снаряды (стрелы, снежки) испуг от урона не запускают, но и реакцию «таранить и убежать» тоже не вызывают.
-- Повторные удары во время уже начатого ответного тарана не перезапускают разбег: коза продолжает бой. После попадания тарана обида продлевается, поэтому коза всё равно убегает. Если коза уже лежит в испуге от другого события, реакция не запускается.
-
-### Рога
-
-- ПКМ **козьим рогом** по козе с 0/1 рогом ставит один рог на отсутствующую сторону; предмет расходуется.
-- Второй ПКМ ставит второй рог. Если у козы уже два рога — предмет не тратится.
-- Ванильная потеря рога при таране в блоки из `#minecraft:snaps_goat_horn` сохраняется.
-- Приручённая коза **без рогов** не бодается. Приручённая коза с одним рогом снова бодает игроков и мобов, как и дикая; с двумя рогами — тоже. Ванильный сбив рога при таране в блок из `#minecraft:snaps_goat_horn` сохранён: потеряв рог, приручённая коза с оставшимся рогом продолжает бодаться и может сбить второй рог.
-- Использование рога в воздухе — это вызов козы (см. выше), а ПКМ рогом по козе — установка рога.
-- **Острота рога.** У каждого рога своя острота от 0 до `hornMaxSharpness` (по умолчанию 12). Значение по умолчанию для обоих рогов задаёт `hornDefaultSharpness` (по умолчанию 3 — это ванильный урон тарана 2). Оно хранится у козы в `SynchedEntityData` и NBT (`LeftHornSharpness`/`RightHornSharpness`, плюс `LeftHornInstalled`/`RightHornInstalled` для отличия естественного рога от поставленного игроком), а у снятого рога — в `CUSTOM_DATA` предмета `minecraft:goat_horn` (`HornSharpness`, `HornSide`, `HornGoat`, `HornItemUuid`). Значения хранятся в сотых долях очка (0..1200 при максимуме 12), чтобы поддерживать дробный шаг заточки; старые сохранения в целых очках мигрируют умножением на 100. Старые сохранения без полей остроты и новый/ванильный рог без тега получают это значение по умолчанию, а не максимум. ПКМ рогом по козе с отсутствующим рогом переносит остроту с предмета на этот рог (в том числе у дикой козы; естественные рога при этом не меняются).
-- **Ножницы для рогов** (`horn_shears`, прочность 12). ПКМ по **своей приручённой взрослой** козе с рогом срезает один рог, даёт предмет рога с той же остротой и тратит 1 прочность. Если рогов два, срезается более тупой; при равенстве — левый. Детёныш и коза без рогов — no-op без прочности и без тарана. ПКМ по дикой козе или чужой приручённой козе рог не срезает, прочность не тратит и запускает существующую реакцию «таранить и убежать» (`[taming] HIT OFFENDED start` → `[forage] HIT strike start`); для приручённой козы это тот же путь тарана, но без перехода в дикое состояние.
-- **Точило для рогов** (`goat_whetstone`) — неполный блок с собственной моделью и текстурами мода, без ванильного GUI ремонта/зачарований. Форма и коллизия повторяют силуэт модели, блок не перекрывает свет и взаимодействие как полный куб (`noOcclusion`); в пустую часть силуэта можно пройти. ПКМ снятым рогом (предмет `minecraft:goat_horn`) подтачивает его на случайные `hornSharpenPercentMin`–`hornSharpenPercentMax` процентов (по умолчанию 6–10% от максимума) за один ПКМ, но не выше 100%; прочность рога не тратится. Острота хранится в сотых долях очка, поэтому шаг дробный: при максимуме 12 один ПКМ даёт примерно 0.72–1.2 очка. Старые значения в целых очках при загрузке переводятся в сотые (3 → 300). У точила есть прочность `whetstoneDurability` (по умолчанию 16); каждая заточка с шансом `whetstoneWearChance` (по умолчанию 0.5) тратит 1 единицу, даже в creative. Остаток делится на 3 равные визуальные стадии (`wear=0/1/2`): целое, покоцанное, сильно покоцанное. При 16 это 16–11, 10–6 и 5–1. На нуле блок ломается без дропа, как наковальня. Прочность хранится в `GoatWhetstoneBlockEntity` (NBT `Durability`), стадия — в blockstate, поэтому видна клиенту без синхронизации. Старый блок без block entity считается полным до первой заточки. Логи: `[horn] WHETSTONE wear durability=<n>/<total> stage=<0|1|2>`, `[horn] WHETSTONE BREAK pos=<x>,<y>,<z>`.
-- **Естественные рога дикой козы.** Рога, с которыми дикая коза появилась, всегда остаются на остроте по умолчанию: они не тупятся после таранов и не затачиваются (снять их ножницами у дикой козы нельзя). Если игрок сбил такой рог и поставил на отсутствующую сторону заточенный предмет `minecraft:goat_horn`, рог получает остроту предмета, становится «поставленным» и дальше затупляется как обычно — так игрок может намеренно сделать дикую козу-убийцу. Приручение сохраняет текущую остроту рогов; после приручения коза ведёт себя как обычная приручённая — её рога тупятся и затачиваются через срез и точило.
-- **Урон от остроты.** По умолчанию новая формула заменяет урон всех таранов: `hornFullSharpnessDamage × sharpness / hornMaxSharpness` (при дефолтах: 2 урона при остроте 3, 8 при 100%, 0 при 0%). При 0% таран всё ещё толкает и издаёт звук. Это подключено к общим боям (`GoatForage.performFightRam`), верховому тарану и ванильному тарану (`RamTarget`); затупление вызывается из тех же мест. Переключатель `hornSharpnessDamagesAllRams=false` оставляет новую формулу только верховому тарану, а обычные бои возвращает на старый урон.
-- **Затупление.** После каждого успешного тарана с шансом `hornDullChance` (0.9) острота использованного рога снижается на 1. Естественные рога дикой козы не затупляются; у приручённой козы и у любого поставленного игроком рога затупление работает. При двух рогах используется рог с большей остротой; при равенстве предпочитается рог, который может тупиться, иначе левый, поэтому два равных рога приручённой козы снашиваются по очереди. Урон 0 от нулевой остроты не затупляет рог повторно; если урон обнулён колпачками, затупление, наоборот, продолжается.
-- **GUI и Jade.** В инвентаре козы (Shift+ПКМ пустой рукой / E верхом) рядом с моделью рисуются две полоски остроты — левая и правая; отсутствующий рог полоску не рисует. При наведении показывается процент, тот же, что в Jade-тултипе козы; форматирование общее (`GoatHorns.sideTooltip`). Цвет полоски меняется от зелёного к красному. **Jade показывает строки остроты только у приручённых коз**; у диких коз параметры рогов не отправляются и не отображаются.
-- **Логи:** `[horn] SHEAR goat=<uuid> horn=left|right player=<name>`, `[horn] SHEAR DENIED goat=<uuid> player=<name> reason=wild|not_owner`, `[horn] DULL goat=<uuid> horn=left|right sharpness=<n>-><n-1> ram=<type>`, `[horn] SHARPEN source=whetstone itemUuid=... goat=<uuid|null> horn=left|right sharpness=<n>`, `[horn] DAMAGE goat=<uuid> sharpness=<n> effectiveDamage=<d>`.
-
-### Колпачки на рога `goat_horn_caps`
-
-- Предмет `justgoatthings:goat_horn_caps` крафтится по схеме `- lime_dye - / - slime_ball - / goat_fur goat_fur goat_fur`, стакается до 1 и не имеет прочности (не Damageable). Он есть в creative-вкладке мода, имеет item-definition и тултип.
-- **Инвентарь приручённой козы.** В экране инвентаря козы (Shift+ПКМ пустой рукой / E верхом) рядом со слотами седла и ботинок добавлен слот **«Колпачки»** с ванильной иконкой-заглушкой слота. Слот принимает только `goat_horn_caps`, только у приручённой взрослой козы владельца и только если у неё есть хотя бы один рог. На полностью безрогой козе слот предмет не принимает. Слот недоступен, если недоступен сам экран чужой козы; отдельного пути для чужой козы нет.
-- **Хранение.** Предмет лежит в серверном слоте козы как настоящий `ItemStack`; в NBT он пишется полем `HornCapsItem`. У дикой козы этот же стак является внутренним невидимым слотом. При приручении отдельного переноса нет: та же коза начинает показывать этот стак в слоте «Колпачки». Флаг `HornCapped` синхронизируется через `SynchedEntityData` и всегда выводится из наличия предмета; отдельного NBT-флага нет.
-- **Надевание ПКМ.** ПКМ `goat_horn_caps` по взрослой дикой козе с рогом кладёт один предмет во внутренний слот и расходует его из руки. Shift+ПКМ колпачками работает по **любой** взрослой козе с рогом: и по дикой, и по приручённой, включая чужую. У приручённой козы это обычная установка без реакции обиды (лог `wild=false`); одновременно она доступна через слот. Обычный ПКМ по приручённой козе с колпачками в руке ничего не делает — без Shift остаётся слот/обычные взаимодействия. Сразу после надевания на **дикую** козу она использует существующую реакцию обиды: `[taming] HIT OFFENDED start ... reason=horn_caps` → `[forage] HIT strike start ... reason=horn_caps`, злится и таранит игрока (при дистанции в пределах `offendedButtRadius`). На безрогой козе, детёныше или уже капнутой козе ПКМ — no-op, предмет не тратится.
-- **Урон.** Пока предмет лежит в слоте (у дикой — во внутреннем слоте), `HornCapped=true` и итоговый урон любого тарана равен 0. Обнуление стоит в общей точке `GoatHorns.ramDamage` **после** расчёта остроты и всех множителей, включая верховой `rideRamDamageMultiplier`; отброс, звук удара и остальная реакция сохраняются. Острота при этом продолжает затупляться и затачиваться по обычным правилам: колпачки не замораживают систему остроты. Снятие колпачков сразу возвращает урон по текущей остроте.
-- **Защита рогов от `#snaps_goat_horn`.** Пока колпачки надеты, таран в блок из тега не сбивает рог: общий `Goat.dropHorn()` при наличии колпачков возвращает `false` и не трогает рога. Вместо выпадения рога над козой появляются зелёные частицы слизни (`minecraft:item_slime`), в лог пишется `[horn] HORN SNAP BLOCKED ... caps=true`. Это работает и для ванильного тарана, и для верхового: оба пути сбивания рогов идут через `dropHorn()`. Сами колпачки при этом не расходуются и не слетают.
-- **Слёт с дикой козы.** После каждого успешно засчитанного тарана дикой козы с колпачками независимо проверяются два шанса: обычное затупление (`hornDullChance`) и слёт колпачков (`hornCapsDropChance`, по умолчанию 0.6, диапазон 0..1). При срабатывании второго шанса сохранённый стак очищается и выпадает рядом с козой настоящим `ItemEntity`; лог `[horn] CAPS DROP goat=<uuid> reason=ram`. У приручённой козы шанс слёта не действует — колпачки снимаются только вручную из слота (или выпадают при смерти козы, как седло и ботинки).
-- **Визуал.** На каждом имеющемся роге рисуется отдельный полупрозрачный зелёный слой-капюшон; на однорогой козе — только на одном роге. Слой использует синхронизированный `HornCapped` и собственную текстуру `textures/entity/goat/goat_horn_caps.png`; у детёнышей не рисуется. **Fresh Animations/EMF:** слой берёт позы и реальные границы кубов живых частей `left_horn`/`right_horn` из текущей модели рендерера (ванильной или подменённой EMF) и строит колпачок по этим границам с отступом `+0.25` юнита на сторону; поэтому колпачки следуют анимациям и облегают фактическую геометрию рога без подключения EMF API. Готовая модель кэшируется по набору границ и не пересобирается каждый кадр. Если таких частей/кубов в модели нет, используется прежний самостоятельный fallback.
-- **Jade.** При `HornCapped=true` в тултип козы добавляется строка «Рога в колпачках». У приручённой козы она идёт рядом со строками остроты; у дикой козы строки остроты по-прежнему скрыты, но строка про колпачки показывается.
-- **Логи:** `[horn] CAPS ON goat=<uuid> player=<name> wild=true|false`, `[horn] CAPS DROP goat=<uuid> reason=ram`, `[horn] CAPS OFF goat=<uuid> player=<name>` (при добровольном снятии из слота приручённой козы).
-- **Дополнительно:** при смерти козы колпачки выпадают предметом, чтобы снаряжение не пропадало. Добровольным снятием это не считается и `CAPS OFF` не пишется.
-
-### Козьи рога игрока `goat_horns`
-
-- `justgoatthings:goat_horns` — декоративный головной предмет: рецепт `H H` из двух `minecraft:goat_horn`, стак 1, надевается в слот головы ПКМ. Это не броня: своего equipment-asset нет, броня и защита не меняются.
-- В инвентаре отображается 3D-модель (пара рогов из исходной модели) с текстурой `textures/item/goat_horns.png`; на голове используется та же текстура из `textures/entity/goat_horns.png`. Боковая группа `bone` из Blockbench в мод не переносится.
-- **Терпение.** Пока предмет в слоте головы у отслеживаемого игрока, обычные дикие козы накапливают терпение медленнее (`goatHornsPatienceMultiplier`, по умолчанию 0.5 — вдвое дольше), а мать стада — быстрее (`goatHornsMotherPatienceMultiplier`, по умолчанию 2.0 — вдвое быстрее). Дедлайн и порог «Внимание» не меняются; меняется только скорость накопления. Правило «шифт + соль» по-прежнему замораживает счётчик. Если рога снять, скорость возвращается к обычной.
-- **Модель и FA.** Рога — самостоятельный слой на игроке, не часть `player.jem`. Слой берёт живую позу и границы куба головы из текущей модели (`EMF_head` при Fresh Animations), поэтому следует анимациям FA Player Extension и не требует EMF. Границы куба в модели заданы в пикселях (1/16 блока), а `PoseStack.translate` работает в блоках, поэтому сдвиг куба переводится делением на 16. Без этого перевода с FA Player Extension рога улетали примерно на 24 блока от головы и выглядели отсутствующими/спрятанными в голове. Референсная голова из Blockbench в мод не переносится.
-- **Проверка:** скрафтить, надеть ПКМ/в слот головы, увидеть 3D-иконку и рога на голове в третьем лице; проверить в ваниле и с FA Player Extension; сравнить время до «Внимание»/тарана с рогами и без у обычной козы и у матери стада; проверить снятие рогов.
-
-### Солёная пшеница и размножение
-
-- `salted_wheat` работает только на приручённых козах:
-  - взрослую козу переводит в состояние любви;
-  - детёнышу ускоряет рост;
-  - любую приручённую козу (в том числе уже в любви или взрослую, которая сейчас не может размножаться) всегда лечит на `healAmount` (по умолчанию 1 HP = полсердечка), если она ранена. Если взрослая коза не может размножаться, но ранена, солёная пшеница расходуется именно на лечение.
-- Работает у любого игрока, не только у владельца.
-- **ПКМ никогда не сажает верхом.** Обработка солёной пшеницы стоит до ветки посадки. Если пшеница лежит в руке взаимодействия, кормление идёт из неё; если рука взаимодействия пуста, игрок не крадётся, а пшеница лежит во второй руке — кормление берёт её оттуда. Когда кормить нечем (полное здоровье, не в любви, не в `FOLLOW_PUSH`), взаимодействие всё равно поглощается и не переходит в посадку, даже на осёдланной козе. Пустая рука и соль на удочке по-прежнему сажают верхом.
-- На диких козах не действует и не расходуется.
-- В `FOLLOW_PUSH` размножение не стартует (коза занята толканием).
-- Кормление взрослой приручённой козы солёной пшеницей в `FOLLOW_PUSH` принудительно выводит её из толкания в `WANDER` и сбрасывает follow-трекинг/движение. Это работает и при полном здоровье, и в кулдауне любви: предмет расходуется, звук поедания играет. Если коза может влюбиться — она получает `InLove` и лечится; если ранена — лечится; если и то и другое — сохраняются оба эффекта. Лог: `[taming] FEED leave push ...`. Повторный вход в `FOLLOW_PUSH` в тот же тик исключён: следующая проверка push-настроения — не раньше чем через `pushMoodCheckIntervalTicks`. Для детёнышей поведение не меняется (только взросление/лечение).
-- Приручённые козы размножаются между собой; дикие козы в этом моде не размножаются вообще.
-- Детёныш наследует владельца того родителя, который создал потомка; при разных владельцах — тот, кто раньше завершил размножение.
-- `salted_wheat` не приманка, не останавливает таран и не запускает интерес.
-
-### Солёный хлеб
-
-- Рецепт: 3 `justgoatthings:salted_wheat` в горизонтальный ряд → 1 `justgoatthings:salted_bread` (как обычный хлеб, но вместо пшеницы — солёная пшеница).
-- Еда игрока: 6 единиц голода и насыщение 7.2 (у ванильного хлеба 5 и 6), то есть чуть сытнее. Естся только при неполном голоде, как обычный хлеб.
-- При употреблении игроком накладывает **«Голод I» на 10 секунд** (200 тиков).
-- ПКМ солёным хлебом по **дикой козе** (взрослой или детёнышу) или по **своей приручённой козе** мгновенно убивает её (аналог печенья у попугая). Предмет при этом расходуется; это не корм, он не лечит и не запускает приручение.
-- **Чужую ручную козу травить нельзя.** Если игрок ПКМ солёным хлебом по приручённой козе, владелец которой — не он, коза не умирает, а получает ту же реакцию «обида → таран → побег», что при прямом ударе (`HIT OFFENDED start ... reason=salted_bread`); хлеб **не расходуется**. Если цель — детёныш чужой козы, тарана нет (как и при обычном ударе по детёнышу), но хлеб также не расходуется и коза не умирает.
-- **Проверка:** игрок A приручает козу; игрок B (не владелец) делает ПКМ солёным хлебом по этой козе — коза жива, хлеб остался в руке, коза обижается и пытается таранить (в логе `reason=salted_bread`). Затем тем же хлебом: владелец A убивает свою козу, а любой игрок убивает дикую козу — в этих случаях предмет расходуется и коза погибает.
-
-### Поиск и лиз соли/горного кальцита
-
-- Поиск — **основное занятие** дикой козы: она большую часть времени ищет соль/кальцит, а обычное ванильное блуждание и длинные прыжки считаются редкими перерывами.
-- Цикл поиска: `forageSeekDurationTicks` (600 тиков) активного поиска и `forageRelaxDurationTicks` (100 тиков) отдыха; фазы у разных коз сдвинуты по entity id. В активной фазе без цели коза медленно осматривается и делает короткие поисковые переходы, а не просто слоняется без дела.
-- Козы ищут `justgoatthings:mountain_calcite` и `justgoatthings:rock_salt` (у последнего `stage > forageSaltMinStage`, по умолчанию `stage > 1`). Обычный `minecraft:calcite` и `depleted_calcite` целью не являются.
-- Цель ищется и в окружённых блоками стенах: если к ней можно дотянуться с соседней клетки (опоры или висячей у стены тега), она считается доступной. Коза с висячей клетки лижет её, а после визита отпускается и падает вниз.
-- Поиск идёт не каждый тик: раз в `forageSearchIntervalTicks` (80 тиков), радиус `forageSearchRadius` (10 блоков), вертикальный радиус 4. Выбирается ближайший подходящий блок; недостижимые/отработанные цели временно исключаются.
-- Ищут и лижут: дикие козы (если не в приручении) и приручённые в `WANDER`/`CLIMB_WANDER`.
-- В `FOLLOW_DISTANCE` и `FOLLOW_PUSH` поиск не запускается, цель сбрасывается.
-- Блок с активной taming-сессией (`TamingSession`) обычным лизом не расходуется.
-- Блок под снегом/снежным ковром считается доступным, но снег убирается **только из-под самой козы**: она должна встать на снег над блоком, затем копает снег по одному блоку под собой с интервалом `forageSnowDigIntervalTicks` (10 тиков) и смотрит вниз на цель. Снег не удаляется с расстояния. Глубина снега ограничена `forageMaxSnowDepth` (4). Лёд коза не убирает.
-- Перед копанием снега под собой и перед лизом сверху коза **выравнивается по центру блока** (допуск `forageCenterTolerance`, скорость `forageCenterSpeed`): стоя на границе двух блоков, она не копает и не лижет, а сначала встаёт по центру. Это убирает «копание между блоками» и лиз с края.
-- Если коза выкопала снег под собой и после визита осталась в яме (глубина >= `forageSelfBuriedJumpMinDepth`, по умолчанию 1), с шансом `forageSelfBuriedJumpChance` (0.6) на 200 тиков включается ванильная активность `LONG_JUMP`: коза сама выбирает цель вне ямы и выпрыгивает ванильным длинным прыжком. Если шанс не сработал, она остаётся в обычном поведении (поиск/лазанье).
-- Лиз раз в `forageLickIntervalTicks` (20 тиков), на расстоянии до `forageLickDistance` (1.8 блока; фактически вплотную или сверху), а не с 3 блоков.
-- `rock_salt` теряет 1 стадию за лизок, но обычный лиз не опускает её ниже `forageSaltMinStage` (по умолчанию 1). Горный кальцит за лизок с шансом `calciteDepleteChance` (0.33) становится `depleted_calcite`.
-- Обычный лиз **не запускает и не продвигает приручение** и не трогает `taming_used`.
-- Каждый успешный лиз (обычный и при приручении) с шансом `lickHealChance` (0.5) лечит козу на `healAmount` (1.0 HP = полсердечка). Лечение не применяется на полном здоровье.
-- За один визит коза делает: по горному кальциту — не больше `forageLicksPerVisit` (4) лизков; по соли — случайно от `forageSaltLicksMin` (1) до `forageSaltLicksMax` (3) лизков. Затем блок получает личный кулдаун `forageVisitCooldownTicks` (600 тиков).
-- После жилы: когда в области `forageVeinRadius` (по умолчанию 5 блоков) съедено `forageVeinBlocks` (2) блока (счёт общий для всех коз), вся область получает общий запрет на лизок на `forageVeinCooldownTicks` (600 тиков). Пока действует запрет, ни одна коза не выбирает там цели; коза ищет другую жилу. В логе — `[forage] VEIN lock ...`.
-- Конфликт за жилу: две козы считаются претендующими на одну жилу, если их цели находятся в пределах `forageVeinRadius` и относятся к одному ресурсу (соль или кальцит). Это позволяет драться козам на разных блоках одной жилы.
-- Поиск также отключается при пассажире, привязке к забору, `InLove`/размножении, taming и обиде.
-
-### Лазанье по вертикальным поверхностям
-
-- Коза лазает только по блокам из `#minecraft:goats_spawnable_on`. В 26.3 тег содержит `#minecraft:animals_spawnable_on` (там только `grass_block`), `minecraft:stone`, `minecraft:snow`, `minecraft:snow_block`, `minecraft:packed_ice`, `minecraft:gravel`. Своего блочного тега нет; кальцит, диорит, обычный `ice` и сам `rock_salt` в тег не входят и как стена для лазанья не используются.
-- Лазанье включается в трёх случаях: (1) коза ищет соль/кальцит и точка подхода к цели находится выше козы, а обычный pathfinding не смог туда дойти (три неудачные проверки пути подряд); (2) приручённая коза в `CLIMB_WANDER` без цели поиска сама выбирает опору выше себя; (3) приручённая коза в `FOLLOW_DISTANCE`/`FOLLOW_PUSH` не может добраться до владельца обычным путём, а владелец выше козы. Обычное блуждание в `WANDER`, таран, драки, приручение и лиз с достижимой земли идут прежними путями и не меняются.
-- Маршрут строит собственный локальный A* по трёхмерной сетке (`climb`): обычные клетки-опоры (`STAND`) и висячие клетки у стены тега (`HANG`). Горизонтальная ходьба и подъём на один блок остаются обычными; вертикальный подъём идёт по стене тега. Узел `HANG` — клетка в воздухе рядом с блоком тега; коза цепляется за него.
-- Движение — рывками: короткий вертикальный прыжок на следующую висячую клетку, затем пауза `climbBurstIntervalTicks` (по умолчанию 10 тиков), затем следующий рывок. Непрерывного «паучьего» подъёма нет. С висячей клетки коза подтягивается на твёрдую вершину/уступ в пределах `climbMaxJumpBlocks` (по умолчанию 3 блока).
-- Поза лазанья: пока коза на стене, в рывке или подтягивается, она плавно поворачивается к стене и ложится горизонтально, ногами к ней. Скорость поворота — `climbTurnSpeedDegreesPerTick` (15°/тик). Хитбокс не масштабируется: берётся поперечное сечение стоящей козы — ширина остаётся прежней (0.9 у взрослой), высота становится равной ширине (0.9), поэтому коза проходит в проём высотой 1 блок. На время обычной ходьбы к стене и по уступам коза остаётся вертикальной. Логика и размеры серверные, наклон модели — клиентские миксины `GoatClimbRendererMixin` и `GoatModelMixin`. Наклон хранится в состоянии лазанья и применяется после ванильного look-контрола: иначе `LookControl` каждый тик перезаписывает `xRot`/`yRot`, и коза не может накопиться до 90°.
-- Перепрыгивание непроходимых для лазанья блоков: более высокую висячую клетку коза берёт только тогда, когда промежуточные клетки стены не являются висячими (то есть перепрыгивается именно блок не из тега). Пример `камень → камень → лёд → камень → диорит → соль` проходится так: два камня — рывками, лёд пропускается взятием за следующий камень выше, затем прыжок на верх соли. Ступени-опоры из тега тоже позволяют перепрыгнуть промежуточный блок не из тега; стена целиком из блоков не из тега не лазается.
-- Доступ к горному кальциту и соли: так как они не входят в тег, коза поднимается по соседнему камню/гравию/траве/снежному блоку/`packed_ice` и залезает на верх горного кальцита/соли (или на соседний уступ). Если цель окружена блоками и сверху не открыта, но сбоку есть висячая клетка у стены тега, коза цепляется за неё, лижет соль/горный кальцит, а после окончания визита отпускается и падает. Горный кальцит не становится «лазальным» блоком; своего тега соли нет.
-- Маршрут и состояние лазанья хранятся только в памяти сервера и не пишутся в NBT. После перезахода коза просто строит маршрут заново. Если маршрут сорвался (цель исчезла, козу приручили, она привязана, состояние сменилось и т. п.), коза перестаёт держаться за стену и падает; падение наносит ванильный урон (у коз он снижен на 10), поэтому высота имеет значение. Нулевой урон от падения намеренно не вводится: козу можно подлечить лизком соли/кальцита или солёной пшеницей.
-- Во время активного лазального маршрута драки не начинаются (коза не может драться на стене), а `RAM`/`LONG_JUMP`/`IDLE` не перебивают маршрут. Остановка поисковой активности при переходе на лазанье не отменяет маршрут `CLIMB_WANDER`/`FOLLOW`; отменяется только поисковый маршрут.
-- Логи: `[climb] START ... purpose=FORAGE|CLIMB_WANDER|FOLLOW ... path=[...S/H...]`, `[climb] HOLD` (удержание на висячей цели), `[climb] DONE`, `[climb] FAIL ... reason=...`, `[climb] NO ROUTE ...` (для поисковых маршрутов).
-
-### Драки коз
-
-Драки за жилу — только между дикими взрослыми козами, чьи цели находятся в пределах `forageVeinRadius` (по умолчанию 5 блоков) и относятся к одному ресурсу (соль или горный кальцит); приручённые в драки за жилу не вступают.
-
-- **За `rock_salt`:** раз в `conflictCheckIntervalTicks` (40 тиков), шанс `conflictFightChance` (0.25) на пару, кулдаун `conflictFightCooldownTicks` (1200 тиков).
-- **За кальцит:** те же правила, но шанс `calciteConflictFightChance` (0.08), то есть заметно реже.
-- **Случайные драки вне жилы:** взрослые дикие/приручённые козы в `WANDER`/`CLIMB_WANDER`, не занятые лизком, приручением, следованием, поводком или размножением. Проверка раз в `randomFightCheckIntervalTicks` (200 тиков), шанс `randomFightChance` (0.005), партнёр в радиусе `randomFightRadius` (8 блоков), кулдаун `randomFightCooldownTicks` (2400 тиков).
-- Пара приручённых коз одного владельца не дерётся. Приручённые с 0 рогов не участвуют; с одним рогом участвуют. Дикие с 0/1 рогом — по ванильным правилам.
-
-Бой:
-
-- разбег 4–7 блоков;
-- если точку разбега найти не удаётся (нет достижимой опоры в 4–7 блоках вокруг цели), коза таранит **без разбега** с текущего места — бой не отменяется. Лог: `FIGHT charge ... withoutRunUp=no ram start position|ram start unreachable`;
-- 20 тиков подготовки;
-- скорость 3.0;
-- урон `ATTACK_DAMAGE` (2 у взрослой козы);
-- отброс 2.5;
-- звук `GOAT_RAM_IMPACT` (или screaming-вариант);
-- урон/блокировка/отброс/эффекты повторяют ванильный `RamTarget`.
-
-Бой заканчивается по `fightDurationTicks` (200 тиков), при расстоянии больше `fightBreakDistance` (12 блоков), смерти/исчезновении соперника, смене состояния (приручение, следование и т. п.), привязке к забору, посадке в транспорт или началу размножения. После боя обоим участникам выставляется кулдаун.
-
-Ванильные условия тарана не менялись: собственный бой использует отдельную активность и собственные цели, поэтому ванильный таран коз по игрокам/мобам и потеря рогов работают как раньше.
-
-### Скученность коз и драка толпы
-
-- Если несколько **диких взрослых** коз (не приручённых, не детёнышей) непрерывно трутся хитбоксами `crowdContactTicks` (по умолчанию 100 тиков = 5 секунд), они начинают драку толпы. Разъединение хитбоксов не дольше `crowdContactGraceTicks` (по умолчанию 20 тиков = 1 секунда) таймер не сбрасывает; более долгий разрыв считается уходом и сбрасывает контакт.
-- Это работает в любом месте, не только у соли/кальцита. Козы в бою, в испуге, на поводке-сценарии, приручённые и детёныши в контактной группе не участвуют.
-- Все участники получают разных соперников по кругу, поэтому таранят одновременно (направленные бои, а не только взаимные пары). Для каждого боя используется обычная боевая система с разбегом 4–7 блоков и запасным тараном без разбега.
-- После окончания всех боёв толпы выбирается ближайший к центру скопления доступный блок `rock_salt` (стадия выше `forageSaltMinStage`, не taming-сессия) или `mountain_calcite` в радиусе `crowdBlockClaimRadius` (по умолчанию 16 блоков) и по вертикали `forageSearchVerticalRadius`. Одна из коз-участниц (ближайшая к блоку и способная к forage) получает этот блок текущей целью, а сам блок на `crowdBlockClaimTicks` (по умолчанию 1200 тиков) закрепляется только за ней — другие козы его не выбирают.
-- После драки действует общий кулдаун `crowdBrawlCooldownTicks` (по умолчанию 1200 тиков). Минимум коз для запуска — `crowdBrawlMinGoats` (по умолчанию 2), частота проверки контакта — `crowdCheckIntervalTicks` (по умолчанию 5 тиков).
-- Логи: `[crowd] BRAWL center=... goats=[...]`, `[crowd] WINNER goat=... block=...`, `[crowd] NO BLOCK ...`, `[forage] CROWD claim goat=... block=...`, `[forage] FIGHT start ... reason="crowd brawl"`.
-- Состояние контакта, драк и закрепления блоков transient и очищается при старте/остановке сервера. Если рядом нет соли/кальцита, драка всё равно проходит, но блок не закрепляется.
-
-### Терпение диких коз
-
-- Участвуют только дикие взрослые козы. Детёныши и приручённые козы не отслеживаются.
-- Коза отслеживает ближайшего игрока в радиусе `patienceTriggerRadius` (6.0) в любом состоянии: forage, ожидание, приручение, обида, поводок, драка, размножение. Таймер не привязан к forage-циклу; короткие паузы (отдых, self-buried jump) его не замораживают и не сбрасывают.
-- `patienceTicks` увеличивается на `patienceCheckIntervalTicks` (10) раз в этот интервал. При достижении `patienceAlertThresholdTicks` (400 = 20 с) коза смотрит на игрока и предупреждающе звучит раз в `patienceAlertSoundIntervalTicks` (60); поиск/лиз не прерываются.
-- Пока отслеживаемый игрок прыгает, шаг накопления умножается на `patienceJumpTickMultiplier` (2.0); когда он перестал прыгать — снова обычный шаг. Защита «шифт + соль» по-прежнему замораживает счётчик.
-- Если на отслеживаемом игроке надеты `goat_horns`, шаг для обычной дикой козы умножается на `goatHornsPatienceMultiplier` (0.5), а для матери стада — на `goatHornsMotherPatienceMultiplier` (2.0). Множитель применяется после прыжкового; дедлайн и порог «Внимание» не меняются. См. раздел «Козьи рога игрока».
-- Дедлайн выбирается случайно при начале отслеживания: от `patienceDeadlineMinTicks` (400 = 20 с) до `patienceDeadlineMaxTicks` (600 = 30 с) и сохраняется в `JustGoatPatience.DeadlineTicks`. По достижении дедлайна коза начинает таран через боевую систему: отход/разбег 4–7 блоков, подготовка, удар. Если точку разбега найти не удаётся, коза таранит без разбега с текущего места (см. раздел «Драки коз»). Урон/отброс/звук — из `performFightRam`. Точка разбега ищется по опоре под игроком (в том числе если он прыгает) и, если прямых линий нет, по кольцу 4–7 блоков вокруг него.
-- После попадания `patienceTicks` сбрасывается, для пары (коза, игрок) ставится `patienceCooldownTicks` (400). Если таран прерван (игрок ушёл/защитился), кулдаун не ставится, но цель поиска уже сброшена и таймер начнётся заново.
-- Если игрок вышел из радиуса или ближайший игрок сменился — таймер сбрасывается. Также сбрасывается, если коза перестала быть дикой взрослой (приручена). Драка, приручение/обида, поводок и размножение таймер не сбрасывают и не замораживают. Если в момент дедлайна коза пассажир, в любви или в бою, таран начнётся, как только это состояние закончится; счётчик при этом остаётся на дедлайне.
-- **Шифт + соль:** пока игрок защищён, счётчик не растёт, но накопленный прогресс не сбрасывается; удар на дедлайне блокируется. Иммунитет проверяется и непосредственно перед ударом, поэтому таран не сработает, если игрок перешёл в шифт во время разбега.
-- Мать стада терпеливее к игроку меньше обычной козы: фиксированный дедлайн `herdMotherPatienceDeadlineTicks` (по умолчанию 300 тиков = 15 с против 20–30 с у обычной) и свой порог «Внимание» `herdMotherPatienceAlertThresholdTicks` (200 тиков = 10 с). Радиус терпения — `herdMotherPatienceTriggerRadius` (8.0).
-- Логи: `[patience] ALERT goat=<uuid> player=<name> ticks=<n>`, `[patience] STRIKE goat=<uuid> player=<name>`, `[patience] RESET ... reason=<...>`.
-
-### Стада диких коз
-
-- Группа — общий `herdGroupId` (UUID) на каждой козе; список участников восстанавливается сканированием загруженных коз с тем же UUID. Приручённые козы в стадах не участвуют.
-- При естественном спавне взрослой дикой козы с шансом `herdMotherSpawnChance` (0.15) она становится матерью стада: получает `HerdMother`, новую группу и случайное число козлят (`herdMotherChildCountMin`..`Max`, по умолчанию 1–4) в радиусе `herdMotherChildSpawnRadius` (3.0). Козлята — обычные дикие детёныши с тем же `herdGroupId`.
-- Козлята следуют за живой матерью на дистанции `herdMotherChildFollowDistance` (по умолчанию 3.0 блока), пока не вырастут. Пока они в стаде с матерью, они не ищут соль/кальцит, не дерутся и не бродят самостоятельно. После взросления становятся обычными козами этой же группы, если мать ещё жива; группа при этом сохраняется.
-- Свободная дикая взрослая коза раз в `herdFormationCheckIntervalTicks` (200) может присоединиться к существующей группе в радиусе `herdJoinRadius` (6.0) с шансом `herdJoinChance` (0.05), если размер меньше `herdMaxSize` (5), или образовать новую группу с ближайшей свободной козой в радиусе `herdFormationSearchRadius` (10.0) с шансом `herdFormationChance` (0.02). Свободная — без группы, не в драке/приручении/на цели, не привязана и не в любви.
-- Участник группы подтягивается к ближайшему соседу, если тот дальше `herdCohesionDistance` (6.0). Поиск соли/кальцита, драки за жилу и лазанье к жиле приоритетнее отдельной активности `justgoatthings:herding`. Во время поискового обхода без цели отставшая от группы коза смещает цель обхода к соседу, но поиск цели не отключается.
-- Раз в `herdFightCheckIntervalTicks` (400) каждая пара внутри группы проверяется с шансом `herdInternalFightChance` (0.13). При срабатывании запускается обычная драка пары, группа полностью распускается, всем участникам ставится `herdReformCooldownTicks` (1200).
-- Случайные драки выбирают противника только вне своей группы; мать стада к чужим козам применяет множитель `herdMotherOutsiderFightChanceMultiplier` (3.0) к `randomFightChance`, а с козами своей группы не дерётся.
-- Группа распускается при смерти или приручении участника, а также при разбредании: если у козы нет соседа по группе в радиусе `herdDisbandDistance` (20.0), распускаются все найденные участники. После распада действует `herdReformCooldownTicks`.
-- NBT: `JustGoatThings.HerdGroup`, `JustGoatThings.HerdMother`, `JustGoatThings.HerdReformCooldownUntil`; прогресс/кулдауны терпения — `JustGoatPatience`. Таймеры проверок переживают перезапуск через сохранённые значения группы/кулдаунов и пересчитываются после загрузки.
-- Логи: `[herd] FORM group=<id> members=[...]`, `[herd] JOIN group=<id> member=<uuid>`, `[herd] FIGHT group=<id> a=<uuid> b=<uuid>`, `[herd] DISBAND group=<id> reason=internal_fight|death|tamed|scattered`.
-
-### Достижения
-
-В моде есть отдельная вкладка достижений `justgoatthings` с корнем «Царь горы». Все названия и описания лежат в ключах `advancements.justgoatthings.*` файлов `en_us.json` и `ru_ru.json`; `G.O.A.T.` намеренно не переводится.
-
-| ID | Название (ru) | Родитель | Иконка | Frame | Условие |
+- `rock_salt`: the first line `Salt: N/4` is always shown. If the stage is below 4, a second line `Restoring: N%` is added; at the maximum stage there is no second line.
+  - at `stage=0` the percentage is calculated from the `stoneSinceGameTime` timer to `stoneRestoreDelayTicks`;
+  - at `stage=1..3` the percentage is calculated from precipitation progress `rainExposureTicks / rainRestoreIntervalTicks`;
+  - if the dripstone cycle is active, the percentage is shown from the current dripstone step.
+- `mountain_calcite` — `Salt: 1/1`.
+- `depleted_calcite` — `Restoring: N%`: precipitation timer progress until it returns to `mountain_calcite`.
+
+The server calculates the percentage and stock and puts them into flat NBT fields `salt`, `maxSalt`, `regenPercent`. The client only reads them and formats localized strings; there are no timer formulas on the client. Localization keys: `tooltip.justgoatthings.salt`, `tooltip.justgoatthings.regen`. The server and client providers are registered on `Block.class` and filter salt blocks; the server-side `shouldRequestData` does not request data for other blocks.
+
+**JEI.** The category `Harvesting Salt with a Pickaxe` (`jei.justgoatthings.salt_harvest`) was added:
+
+- pickaxe catalyst slot — all items found by `PickaxeMatcher` (`#minecraft:pickaxes`, `#c:tools/mining_tool`, or a `Tool` component), including modded pickaxes without the tag; they cycle;
+- block slot — `mountain_calcite` and `rock_salt` (recipes are collected by scanning the block registry rather than one hardcoded ID);
+- standard JEI arrow;
+- result slot — `salt_dust` (1 item);
+- right-click icon `assets/justgoatthings/textures/gui/right_click.png` (16×16, a mouse with the right button highlighted), drawn in the category's `draw()`.
+
+All pickaxes found by `PickaxeMatcher` are also registered as catalysts for the category, so it is available via the “+” button on any pickaxe in the inventory, including a modded one without the vanilla tag. `depleted_calcite` is not included in the recipes: it gives no salt. The category uses `RecipeIngredientRole.CRAFTING_STATION` (JEI 31.25 has no `CATALYST` role), the standard arrow widget `addRecipeArrowWidget()`, and JEI's automatic frame; a separate category background is not drawn in the new API. The separate right-click icon is the only new art, and it is a GUI texture, not a block or mob texture.
+
+A category `Shearing a Goat with Shears` (`jei.justgoatthings.goat_shearing`) was also added:
+
+- catalyst — `minecraft:shears`; the category is available via the “+” button on shears;
+- input — a goat represented by the `minecraft:goat_spawn_egg` item (JEI 31.25 does not support entity ingredients);
+- standard arrow;
+- result — `goat_fur` (1 item in the slot; actual shearing gives 1–3);
+- the same right-click icon, `right_click.png`.
+
+The category shows the existing shearing mechanic: right-click an adult unsheared goat with shears. No new textures or dependencies.
+
+### Generating `rock_salt` in the world
+
+- Own configured/placed features `justgoatthings:rock_salt_ore` in three biomes: Frozen Peaks, Jagged Peaks, Snowy Slopes.
+- Ore `size 4`, `count 6`: small clusters, no large deep veins.
+- Generation runs at the `TOP_LAYER_MODIFICATION` step, after `freeze_top_layer`, using `MOTION_BLOCKING`. The top non-empty block is taken; if it is stone, snow, or ice, it is replaced with `rock_salt`. That leaves air above the deposit rather than fresh snow/ice.
+- Clusters are small and sit near the surface/on slopes; a goat can reach them.
+- Old chunks are not regenerated; new veins appear only in new chunks.
+- Parameters are in `src/main/resources/data/justgoatthings/worldgen/feature/rock_salt_ore.json` and `placed_feature/rock_salt_ore.json`.
+
+### Taming
+
+Only a **wild** goat can be tamed.
+
+1. A player **sneaking** while holding `salt_dust` (from `#c:dusts/salt`) or the `rock_salt` item approaches a goat within `tamingInterestRadius` (default 8 blocks).
+2. The nearest eligible wild goat becomes interested (`taming1`). There is no vanilla tempting with wheat/salt.
+3. The player has `tamingWindowTicks` (default 200 ticks = 10 seconds) to place a `rock_salt` block.
+4. The block must be placed by **the same player**. The goat switches to `taming2`, approaches the block, and licks it.
+5. Each lick lowers the block's stage by 1. After **2 licks**, the goat becomes tamed.
+6. The owner is the player who placed the block. The goat becomes persistent (`PersistenceRequired`) and switches to `FOLLOW_DISTANCE`.
+7. One block — one successful attempt for one goat. A player can have only one active taming target at a time.
+8. If the block turns to stone on the first lick, taming fails. If it turns to stone on the second, taming succeeds. Failed attempts do not set `taming_used`; spent stages are not returned.
+
+Failures (the goat becomes “offended”, rams with a run-up/charge, and runs away):
+
+- the time window expires;
+- the player removes the salt before placing the block;
+- the player stops sneaking;
+- the player has no salt before placing the block;
+- the block is broken before the second lick;
+- the block turns to stone before the second lick (on the first lick);
+- another player places the block;
+- the player leaves/dies/stops meeting the conditions.
+
+The retaliatory ram on failure is an exception to the “sneak + salt = zero rams” rule: it starts even while sneaking with salt. After a failure the goat remains wild and does not start a new taming for a while.
+
+The “sneak + salt” rule: all goats within `shiftSaltRamImmunityRadius` (default 16 blocks) do not select such a player as a ram target. Exceptions are the retaliatory ram for a taming failure, sprinting with salt, and a wild goat on a lead. The rule does not apply to a player with the “Mountain Outcast” effect: taming is impossible for them (see the cursed horn section).
+
+**Sprinting with salt.** If a player is sprinting with salt (`salt_dust` or `rock_salt`) in either hand and comes within `sprintSaltTriggerRadius` (default 6 blocks), an eligible adult goat deterministically starts a ram through the shared combat system: run-up, preparation, hit. The check runs once per `sprintSaltCheckIntervalTicks` (5 ticks), and after a ram `sprintSaltCooldownTicks` (600 ticks) applies. It works only on wild goats (including ones tied to a fence); it does not trigger on tamed goats in any state, including `FOLLOW_PUSH`. The sprint trigger is another exception to the “sneak + salt” rule: it starts a ram even if the player is simultaneously protected (in normal play sprint and sneak are incompatible). If no run-up point can be found, the ram aborts like any other ram. Log: `[forage] SPRINT strike start ...`.
+
+### Tamed goats and their states
+
+The state is stored in NBT and persists across relogs:
+
+- **WANDER** — ordinary wandering, vanilla long jumps, ramming, breeding; does not follow the owner, but when farther than `wanderMaxDistance` (60 blocks) returns to them via safe teleport (see “Wander limit” below).
+- **FOLLOW_DISTANCE** — follows the owner and stops at roughly `followDistanceStopDistance` (2.5 blocks), without pushing. After `followDurationTicks` (1200 ticks) it returns to `WANDER`. This is the state immediately after taming.
+- **FOLLOW_PUSH** — intentionally pushes the owner via `MoveControl`; does not push while tied to a fence. It has no timer and is not cleared by a goat horn. The goat can leave it on its own via the CLIMB_WANDER mood; feeding salted wheat forces it into `WANDER`. In this state normal ramming, long jumps, and breeding are disabled; panic from damage is not suppressed. A chance ram by a fence-tied goat can start a separate fight with a run-up and override pushing for the duration of the fight.
+- **CLIMB_WANDER** — wandering with self-directed climbing: the goat behaves like in `WANDER` (foraging for salt/calcite, fighting, vanilla long jumps and ramming), but once per `climbWanderIntervalTicks` (100 ticks), when it has no forage target, it picks a reachable support above itself and builds a climbing route along walls of the tag. The route must contain either a hanging cell or a jump of 2+ blocks — otherwise it is just walking; on natural ledges, jumps between tagged supports also qualify. During the route, activity `justgoatthings:climbing` prevents ramming/long jumps from overriding it. By default the goat can enter this state on its own via a separate random mood from `WANDER`, `FOLLOW_DISTANCE`, or `FOLLOW_PUSH` (see below); manual entry via NBT (`TamedState:3`) and a command also works, and the state survives a restart.
+
+Additionally:
+
+- In `WANDER` and `FOLLOW_DISTANCE` a tamed goat with two horns can butt; with zero or one horn it cannot.
+- Using a goat horn in the air calls the nearest tamed goat of that player within `hornCallRadius` (104 blocks), except goats in `FOLLOW_PUSH`, and switches it to `FOLLOW_DISTANCE` with a new timer.
+- **Aggression toward a wandering trader:** once per `traderAggroCheckIntervalTicks` (100 ticks), a tamed goat with a `traderAggroChance` chance (0.35) looks within `traderAggroRadius` (16 blocks) for the nearest `WanderingTrader` or `TraderLlama` and starts a fight through the shared combat system (run-up, hit). After the fight, `traderAggroCooldownTicks` (600 ticks) applies. It works in `WANDER`, `CLIMB_WANDER`, and `FOLLOW_DISTANCE` when the goat has a horn; `FOLLOW_PUSH`, fence leashing, breeding, and startle still suppress the fight. Log: `[forage] FIGHT start ... reason="trader"`.
+- Random push “mood”: once per `pushMoodCheckIntervalTicks` (200 ticks), a goat has a `pushMoodChance` (0.01) chance to switch into `FOLLOW_PUSH` from any other state. The state persists until the goat changes it via another mood (climbing), feeding, or a command; fence leashing suppresses following and pushing.
+- Random climbing “mood”: once per `climbMoodCheckIntervalTicks` (200 ticks), a goat in `WANDER`, `FOLLOW_DISTANCE`, or `FOLLOW_PUSH` has a `climbMoodChance` (0.01) chance to switch into `CLIMB_WANDER`. This check does not run in `CLIMB_WANDER` itself. The push mood is checked first and has priority; only one transition can happen per tick. Entering `CLIMB_WANDER` is permanent, with no timer, until the state changes (push mood, horn/command, manual NBT, etc.). From `FOLLOW_PUSH` this is the normal self-directed exit.
+- Teleport to the owner as part of following works only in `FOLLOW_DISTANCE`/`FOLLOW_PUSH` when the distance is greater than `followTeleportDistance` (12 blocks) or when the path is unavailable. Attempt counts, offsets, and intervals are in the config. Separately from following, the return when exceeding `wanderMaxDistance` works in `WANDER`/`CLIMB_WANDER` (see “Wander limit”).
+- **Wander limit:** in `WANDER` and `CLIMB_WANDER` a goat does not stay farther than `wanderMaxDistance` (60 blocks) from its owner. Beyond that it returns via the same safe teleport as following; distance is checked every tick, and teleport attempts are no more frequent than `followTeleportIntervalTicks`. The return is suppressed by fence leashing, being a passenger, a spectator owner, and breeding; if the owner is offline or in another dimension, the limit does not apply. Log: `[taming] WANDER limit ...`.
+- **Following onto a roof:** if the owner is above the goat, once per `followClimbPlanIntervalTicks` (40 ticks) the goat tries to build a climbing route to a support near the owner (radii `followClimbGoalHorizontalRange`/`followClimbGoalVerticalRange`, attempt count `followClimbGoalAttempts`). This is done both when the ordinary path is unavailable and when the distance exceeds `followTeleportDistance`; the cell the owner stands in is excluded from targets. The route must contain a hanging cell or a jump of 2+ blocks. If a goat in `FOLLOW_PUSH` jumps into a wall, the route is planned from the last stand cell below it, not only from the rare tick on the ground. While the route is active, the goat does not teleport due to an unavailable path, and the unreachable timer resets. If the owner is above and the goat is already farther than `followTeleportDistance`, it gets a `followUnreachableTeleportTicks` pause to try climbing, and only then does the regular distance teleport fire. If there is no climbing route nearby, the old teleport-by-unreachable-path works as before. The previous suppressions (fence, passenger, spectator, breeding) are unchanged. In `FOLLOW_PUSH` the goat also climbs onto the roof and continues pushing the owner after the route. If the owner is 1 block higher (0.5–1.5 blocks in Y) and no more than 2 blocks horizontally, the goat hops onto the step by itself — including in `FOLLOW_PUSH`.
+- **Jump to a high owner:** if the owner is above the goat, the ordinary path is unavailable, and no climbing route is found, the goat tries to jump to them with a vanilla long jump (`LongJumpUtil`) if the height difference is no more than `followJumpMaxHeight` (10), horizontal distance is no more than `followJumpMaxHorizontalDistance` (10.0), and there is a landing platform near the owner. Works in `FOLLOW_DISTANCE` and `FOLLOW_PUSH`. If the arc cannot be built from the current point (for example, the goat is under a platform overhang), it picks a reachable ground point 2–4 blocks horizontally from the owner with no platform above it; the goat walks there (`followJumpApproachTicks`, 120 ticks) and then jumps. The arc angle is searched over 65–90° to land on a platform at heights 6–10 blocks. The jump sets velocity/trajectory like vanilla `LongJumpToRandomPos` and is not interrupted by teleport/climbing until landing. After landing, `followJumpCooldownTicks` applies. If the owner is more than 10 blocks above or the jump is impossible, normal behavior remains: climbing/teleport/wandering.
+- Teleport does not happen for a passenger (boat/minecart), a fence-tied goat, a dead/spectator owner, another dimension, or during breeding.
+- Fence leashing (`LeashFenceKnotEntity`) suppresses following, teleport, and pushing. After unleashing, the state persists.
+- A fence-tied tamed goat roams freely within the lead radius: the state persists, but it uses ordinary `WANDER` activities (wandering, long jumps, ramming).
+- Such a goat does not select mobs as ram targets, but it can target players. Once per `leashedRamCheckIntervalTicks` (200 ticks) with a `leashedRamChance` (0.4) chance it looks for the nearest player within `leashedRamTriggerRadius` (7.0) (not spectator, not under “sneak + salt”) and on success starts a ram through the shared combat system; this works both in `FOLLOW_PUSH` and while tied to a fence. If a ram at a player starts (chance-based or vanilla), the lead snaps via `dropLeash()`: the lead item drops, log `[leash] BREAK ... reason=leashed_strike|ram_player`. The goat's state persists; after the lead snaps the ram finishes, then the state's action resumes. Ram log: `[forage] LEASHED strike start ...`.
+- A lead tied to a player/mob, not a fence, does not suppress following.
+- **Wild goat on a lead.** If a player puts a lead on a wild adult goat (holder is a player, not a fence), the goat does not start taming or following. If it is not busy with taming/offense/fighting/climbing/breeding and is not a passenger, the goat is launched upward to `wildLeashJumpHeight` (default 10 blocks), and the player later, after `wildLeashPlayerLaunchDelayTicks` (4 ticks), with multiplier `wildLeashPlayerLaunchMultiplier` (1.0). After `wildLeashLaunchDelayTicks` (10 ticks) the lead snaps (`dropLeash()`, item drops), the goat homes in on the player at `wildLeashAirRamSpeed` (0.8), and rams them in the air through the shared combat system. After the hit (or `wildLeashAirRamTimeoutTicks` timeout) the goat becomes offended and flees via the existing mechanic. Logs: `[leash] WILD launch ...`, `[leash] WILD player launch ...`, `[leash] WILD air ram start ...`, `[leash] BREAK ... reason=wild_leash`, `[forage] FIGHT ram ...`. The lead ram is another exception to the “sneak + salt” rule. A fence-tied wild goat does not start the scenario; if the lead is removed or changes holder before the air ram starts, the scenario aborts. Kits and tamed goats do not participate in the scenario.
+- A tamed goat can be milked; there is no separate “sit” mode.
+- A kit of a tamed pair is born tamed, with an owner and `PersistenceRequired`.
+
+### Goat startle
+
+When startled, a goat falls onto its side, freezes, and lies still for `startleDurationTicks` (default 60 ticks = 3 s), then gets up and returns to normal activity. This is a separate server transient state (`GoatStartle`, activity `justgoatthings:startled`). The pose is synced via the `Pose.SLIDING` marker; the client renderer rotates the model onto its side. Hitbox is unchanged; no new textures or dependencies.
+
+- **Events** and chance `startleChance` (default 0.7), with a separate roll per event per goat:
+  - a snowball hit;
+  - lightning striking the goat or a bolt within `startleLightningRadius` (default 6 blocks); one roll per bolt;
+  - an explosion within `startleExplosionRadius` (default 32 blocks) of the goat — it does not have to hit the goat; one roll per goat per explosion;
+  - a successful air ram by a wild goat on a lead against a player in the `WildGoatLeash` scenario — only after a hit, not after a timeout.
+- **Taking damage** — a separate trigger with `startleDamageChance` (default 0.1): damage to a goat **not from a player** and not from already handled events (lightning, explosion, snowball) rolls this chance once per damage event. Damage caused by a player (melee hit or their projectile) does not start a damage startle; a direct melee hit triggers a separate “ram and flee” reaction (see below). Thus one explosion/bolt/snowball does not produce two rolls.
+- If a goat is already startled, new events do not start, extend, or reset it. A dead/removed goat does not start a startle.
+- During a startle, activity `justgoatthings:startled` takes priority over fighting, taming, `FOLLOW_*`, `CLIMB_WANDER`, foraging, herd, and wild-leash. Movement, ramming, licking, fights, following, pushing, climbing, and the lead scenario stop. `WALK_TARGET`/`LOOK_TARGET`/`PATH`/`RAM_TARGET`, navigation, and `MoveControl` are cleared; interrupted fights, rams, forage targets, climbing routes, and follow-jumps do not resume.
+- `TamedState`, taming/offense state, herd, patience, and health are preserved. After getting up, the goat resumes its state behavior: `FOLLOW_PUSH` pushes again, `FOLLOW_DISTANCE` follows again, `WANDER`/`CLIMB_WANDER` resumes normal activity. If a startle triggers in midair, the goat remains lying until it lands (the timer starts at the trigger, but getting up in midair is not allowed).
+- `WildGoatLeash` scenario: after a successful hit, a startle roll is made. If it triggers, the goat does not become offended and does not flee; it falls/lies/gets up and returns to normal life; `offendedUntil`, which `performFightRam` might have set due to ignoring protection, is cleared. If the startle does not trigger, the previous behavior applies: offense and flight. An air ram timeout does not trigger a startle.
+- If a startle interrupts an active wild-goat-on-a-lead scenario, the lead snaps (`reason=startle`) so the scenario does not immediately restart after getting up.
+- Startle is not written to NBT: after a relog the goat simply stands in a normal pose; `TamedState` and other persisted data are untouched.
+- Logs: `[startle] START goat=... source=leash|lightning|explosion|snowball|damage duration=... until=...`, `[startle] END goat=... source=... tick=...`, `[startle] SKIP goat=... source=... reason=roll|damage_roll|already_startled|dead_or_removed`.
+
+### Reaction to a direct player hit
+
+- A direct melee hit by a player on a **wild adult** goat does not trigger a damage startle (player damage is excluded from `startleDamageChance`).
+- The goat becomes offended: if the player is within `offendedButtRadius`, it rams them through the shared combat system, then flees. The ram ignores “sneak + salt”, like the retaliatory ram for a taming failure. The current fight/climbing route is interrupted, and the block taming session and wild-leash are reset. Logs: `[taming] HIT OFFENDED start ...`, `[forage] HIT strike start ...`.
+- The reaction works only for wild adult goats. Tamed goats and kits do not respond to a hit with a ram/flight. Projectiles (arrows, snowballs) do not trigger a damage startle and do not trigger the “ram and flee” reaction either.
+- Repeated hits during an already started retaliatory ram do not restart the run-up: the goat continues the fight. After the ram hits, the offense is extended, so the goat still flees. If the goat is already lying in a startle from another event, the reaction does not start.
+
+### Horns
+
+- Right-clicking a goat with 0/1 horn with a **goat horn** installs one horn on the missing side; the item is consumed.
+- A second right-click installs the second horn. If the goat already has two horns, the item is not consumed.
+- Vanilla horn loss when ramming blocks in `#minecraft:snaps_goat_horn` is preserved.
+- A tamed goat **with no horns** cannot butt. A tamed goat with one horn can butt players and mobs again, like a wild one; with two horns too. Vanilla horn knock-off when ramming a block in `#minecraft:snaps_goat_horn` is preserved: after losing a horn, a tamed goat with the remaining horn continues to butt and can knock off the second horn.
+- Using a horn in the air calls the goat (see above), while right-clicking a goat with a horn installs a horn.
+- **Horn sharpness.** Each horn has its own sharpness from 0 to `hornMaxSharpness` (default 12). The default value for both horns is given by `hornDefaultSharpness` (default 3 — vanilla ram damage 2). It is stored on the goat in `SynchedEntityData` and NBT (`LeftHornSharpness`/`RightHornSharpness`, plus `LeftHornInstalled`/`RightHornInstalled` to distinguish a natural horn from one installed by a player), and on a removed horn in `CUSTOM_DATA` of the `minecraft:goat_horn` item (`HornSharpness`, `HornSide`, `HornGoat`, `HornItemUuid`). Values are stored in hundredths of a point (0..1200 at maximum 12) to support fractional sharpening steps; old saves in whole points migrate by multiplying by 100. Old saves without sharpness fields and a new/vanilla horn without the tag receive this default value, not the maximum. Right-clicking a goat with a missing horn with a horn transfers the item's sharpness to that horn (including on a wild goat; natural horns are unchanged).
+- **Horn shears** (`horn_shears`, durability 12). Right-clicking **your own tamed adult** goat with a horn cuts off one horn, gives a horn item with the same sharpness, and costs 1 durability. If there are two horns, the duller one is cut; on a tie, the left one. A kit and a hornless goat are a no-op with no durability cost and no ram. Right-clicking a wild goat or someone else's tamed goat does not cut a horn, does not spend durability, and starts the existing “ram and flee” reaction (`[taming] HIT OFFENDED start` → `[forage] HIT strike start`); for a tamed goat this is the same ram path but without becoming wild.
+- **Horn whetstone** (`goat_whetstone`) is a non-full block with its own model and mod textures, no vanilla repair/enchanting GUI. Shape and collision follow the model silhouette, and the block does not block light and interaction like a full cube (`noOcclusion`); you can walk through the empty part of the silhouette. Right-clicking with a removed horn (item `minecraft:goat_horn`) sharpens it by a random `hornSharpenPercentMin`–`hornSharpenPercentMax` percent (default 6–10% of maximum) per right-click, not above 100%; horn durability is not spent. Sharpness is stored in hundredths of a point, so the step is fractional: at maximum 12, one right-click gives roughly 0.72–1.2 points. Old values in whole points are converted to hundredths on load (3 → 300). The whetstone has durability `whetstoneDurability` (default 16); each sharpening has a `whetstoneWearChance` (default 0.5) chance to spend 1 point, even in creative. The remainder is split into 3 equal visual stages (`wear=0/1/2`): intact, chipped, heavily chipped. At 16 these are 16–11, 10–6, and 5–1. At zero the block breaks without dropping, like an anvil. Durability is stored in `GoatWhetstoneBlockEntity` (NBT `Durability`), and the stage is in the blockstate, so it is visible to the client without syncing. An old block without a block entity is treated as full until the first sharpening. Logs: `[horn] WHETSTONE wear durability=<n>/<total> stage=<0|1|2>`, `[horn] WHETSTONE BREAK pos=<x>,<y>,<z>`.
+- **Natural horns of a wild goat.** Horns a wild goat spawned with always stay at default sharpness: they do not dull after rams and cannot be sharpened (they cannot be cut with shears on a wild goat). If the player knocks off such a horn and installs a sharpened `minecraft:goat_horn` item on the missing side, the horn receives the item's sharpness, becomes “installed”, and then dulls as usual — this is how a player can deliberately make a wild goat a killer. Taming preserves the current horn sharpness; after taming the goat behaves like a normal tamed goat — its horns dull and can be sharpened via shearing and the whetstone.
+- **Sharpness damage.** By default the new formula replaces damage for all rams: `hornFullSharpnessDamage × sharpness / hornMaxSharpness` (at defaults: 2 damage at sharpness 3, 8 at 100%, 0 at 0%). At 0% a ram still pushes and plays sound. This is wired into shared fights (`GoatForage.performFightRam`), ride rams, and vanilla rams (`RamTarget`); dulling is called from the same places. The switch `hornSharpnessDamagesAllRams=false` leaves the new formula only for ride rams and returns regular fights to the old damage.
+- **Dulling.** After each successful ram, with a `hornDullChance` (0.9) chance the used horn's sharpness drops by 1. Natural horns of wild goats do not dull; dulling works on a tamed goat and on any horn installed by a player. With two horns, the horn with higher sharpness is used; on a tie, the horn that can dull is preferred, otherwise the left one, so two equal horns of a tamed goat wear out in turn. Damage 0 from zero sharpness does not dull the horn again; if damage is zeroed by horn caps, dulling, on the contrary, continues.
+- **GUI and Jade.** In the goat inventory (Shift+right-click with an empty hand / E while riding), two sharpness bars are drawn next to the model — left and right; a missing horn draws no bar. Hovering shows the percentage, the same as in the Jade goat tooltip; formatting is shared (`GoatHorns.sideTooltip`). The bar color changes from green to red. **Jade shows sharpness lines only for tamed goats**; for wild goats horn parameters are not sent or displayed.
+- **Logs:** `[horn] SHEAR goat=<uuid> horn=left|right player=<name>`, `[horn] SHEAR DENIED goat=<uuid> player=<name> reason=wild|not_owner`, `[horn] DULL goat=<uuid> horn=left|right sharpness=<n>-><n-1> ram=<type>`, `[horn] SHARPEN source=whetstone itemUuid=... goat=<uuid|null> horn=left|right sharpness=<n>`, `[horn] DAMAGE goat=<uuid> sharpness=<n> effectiveDamage=<d>`.
+
+### Horn caps `goat_horn_caps`
+
+- The item `justgoatthings:goat_horn_caps` is crafted as `- lime_dye - / - slime_ball - / goat_fur goat_fur goat_fur`, stacks to 1, and has no durability (not Damageable). It is in the mod's creative tab, has an item definition and a tooltip.
+- **Tamed goat inventory.** In the goat inventory screen (Shift+right-click with an empty hand / E while riding), next to the saddle and boots slots there is a **“Caps”** slot with a vanilla placeholder slot icon. The slot accepts only `goat_horn_caps`, only on a tamed adult goat owned by the player, and only if the goat has at least one horn. A completely hornless goat does not accept the item. The slot is unavailable if the screen of someone else's goat is unavailable; there is no separate path for someone else's goat.
+- **Storage.** The item lives in the goat's server slot as a real `ItemStack`; NBT stores it in `HornCapsItem`. On a wild goat this same stack is an internal invisible slot. On taming there is no separate transfer: the same goat starts showing this stack in the “Caps” slot. The `HornCapped` flag is synced via `SynchedEntityData` and is always derived from the item's presence; there is no separate NBT flag.
+- **Right-click equipping.** Right-clicking an adult wild goat with a horn with `goat_horn_caps` puts one item into the internal slot and consumes it from the hand. Shift+right-click with caps works on **any** adult goat with a horn: wild or tamed, including someone else's. On a tamed goat it is a normal equip with no offense reaction (log `wild=false`); at the same time it is available through the slot. A regular right-click on a tamed goat with caps in hand does nothing — without Shift the slot/regular interactions remain. Immediately after putting caps on a **wild** goat, it uses the existing offense reaction: `[taming] HIT OFFENDED start ... reason=horn_caps` → `[forage] HIT strike start ... reason=horn_caps`, gets angry, and rams the player (if within `offendedButtRadius`). On a hornless goat, a kit, or an already capped goat, right-click is a no-op and the item is not consumed.
+- **Damage.** While the item is in the slot (internal slot on a wild goat), `HornCapped=true` and the final damage of any ram is 0. The zeroing is at the shared `GoatHorns.ramDamage` point **after** sharpness and all multipliers, including the ride `rideRamDamageMultiplier`; knockback, impact sound, and the rest of the reaction remain. Sharpness still dulls and sharpens by normal rules: caps do not freeze the sharpness system. Removing the caps immediately restores damage based on current sharpness.
+- **Horn protection from `#snaps_goat_horn`.** While caps are worn, a ram into a block from the tag does not knock off a horn: the shared `Goat.dropHorn()` returns `false` when caps are present and does not touch horns. Instead of a horn dropping, green slime particles (`minecraft:item_slime`) appear above the goat, and `[horn] HORN SNAP BLOCKED ... caps=true` is logged. This works for both vanilla and ride rams: both horn-knock paths go through `dropHorn()`. The caps themselves are not consumed and do not fall off.
+- **Dropping from a wild goat.** After each successfully counted ram by a capped wild goat, two chances are rolled independently: normal dulling (`hornDullChance`) and caps dropping (`hornCapsDropChance`, default 0.6, range 0..1). If the second chance triggers, the stored stack is cleared and a real `ItemEntity` drops next to the goat; log `[horn] CAPS DROP goat=<uuid> reason=ram`. On a tamed goat the drop chance does not apply — caps are removed only manually from the slot (or drop when the goat dies, like the saddle and boots).
+- **Visuals.** Each existing horn renders a separate translucent green cap layer; a one-horned goat has it on only one horn. The layer uses the synced `HornCapped` and its own texture `textures/entity/goat/goat_horn_caps.png`; it is not drawn on kits. **Fresh Animations/EMF:** the layer takes poses and real cube bounds of live `left_horn`/`right_horn` parts from the current renderer model (vanilla or replaced by EMF) and builds the cap from those bounds with a `+0.25` unit offset per side; therefore caps follow animations and fit the actual horn geometry without using the EMF API. The finished model is cached by the bounds set and is not rebuilt every frame. If such parts/cubes are not present in the model, the previous standalone fallback is used.
+- **Jade.** With `HornCapped=true`, the goat tooltip gets the line “Horns capped”. On a tamed goat it appears next to the sharpness lines; on a wild goat sharpness lines are still hidden, but the caps line is shown.
+- **Logs:** `[horn] CAPS ON goat=<uuid> player=<name> wild=true|false`, `[horn] CAPS DROP goat=<uuid> reason=ram`, `[horn] CAPS OFF goat=<uuid> player=<name>` (when voluntarily removed from a tamed goat's slot).
+- **Additionally:** when a goat dies, caps drop as an item so equipment is not lost. This is not considered a voluntary removal and no `CAPS OFF` is logged.
+
+### Player goat horns `goat_horns`
+
+- `justgoatthings:goat_horns` is a decorative head item: recipe `H H` from two `minecraft:goat_horn`, stack size 1, equipped into the head slot by right-clicking. It is not armor: it has no equipment asset, and armor/protection do not change.
+- In the inventory it displays a 3D model (a pair of horns from the source model) with texture `textures/item/goat_horns.png`; on the head it uses the same texture from `textures/entity/goat_horns.png`. The side group `bone` from Blockbench is not brought into the mod.
+- **Patience.** While the item is in the head slot of the tracked player, ordinary wild goats accumulate patience more slowly (`goatHornsPatienceMultiplier`, default 0.5 — twice as long), while a herd mother accumulates it faster (`goatHornsMotherPatienceMultiplier`, default 2.0 — twice as fast). The deadline and “Alert” threshold do not change; only the accumulation speed changes. The “sneak + salt” rule still freezes the counter. If the horns are removed, the speed returns to normal.
+- **Model and FA.** The horns are a standalone player layer, not part of `player.jem`. The layer takes the live pose and cube bounds of the head from the current model (`EMF_head` with Fresh Animations), so it follows FA Player Extension animations and does not require EMF. Cube bounds in the model are in pixels (1/16 of a block), while `PoseStack.translate` works in blocks, so the cube offset is converted by dividing by 16. Without this conversion, with FA Player Extension the horns flew roughly 24 blocks from the head and looked absent/hidden in the head. The reference head from Blockbench is not brought into the mod.
+- **Check:** craft it, equip it with right-click/the head slot, see the 3D icon and horns on the head in third person; test in vanilla and with FA Player Extension; compare time to “Alert”/ram with and without horns on a regular goat and on a herd mother; test removing the horns.
+
+### Salted wheat and breeding
+
+- `salted_wheat` works only on tamed goats:
+  - puts an adult goat into love mode;
+  - speeds up a kit's growth;
+  - always heals any tamed goat (including one already in love, or an adult that currently cannot breed) by `healAmount` (default 1 HP = half a heart) if it is hurt. If an adult goat cannot breed but is hurt, salted wheat is spent on healing.
+- Works for any player, not just the owner.
+- **Right-click never mounts.** Salted wheat handling comes before the mount branch. If wheat is in the interaction hand, feeding uses it; if the interaction hand is empty, the player is not sneaking, and wheat is in the offhand, feeding takes it from there. When there is nothing to feed (full health, not in love, not in `FOLLOW_PUSH`), the interaction is still consumed and does not fall through to mounting, even on a saddled goat. An empty hand and salt on a stick still mount.
+- Does not work on wild goats and is not consumed.
+- In `FOLLOW_PUSH` breeding does not start (the goat is busy pushing).
+- Feeding salted wheat to an adult tamed goat in `FOLLOW_PUSH` forces it out of pushing into `WANDER` and clears follow tracking/movement. This works at full health and during the love cooldown: the item is consumed and the eating sound plays. If the goat can fall in love, it gets `InLove` and is healed; if hurt, it is healed; if both, both effects are preserved. Log: `[taming] FEED leave push ...`. Re-entering `FOLLOW_PUSH` on the same tick is prevented: the next push-mood check is no earlier than `pushMoodCheckIntervalTicks`. For kits the behavior is unchanged (only growth/healing).
+- Tamed goats breed with each other; wild goats do not breed at all in this mod.
+- A kit inherits the owner of the parent that created it; with different owners, the one who finished breeding first.
+- `salted_wheat` is not a temptation, does not stop a ram, and does not start interest.
+
+### Salted bread
+
+- Recipe: 3 `justgoatthings:salted_wheat` in a horizontal row → 1 `justgoatthings:salted_bread` (like regular bread, but with salted wheat instead of wheat).
+- Player food: 6 hunger and saturation 7.2 (vanilla bread is 5 and 6), so slightly more filling. Eaten only when hunger is not full, like regular bread.
+- When eaten by a player, applies **Hunger I for 10 seconds** (200 ticks).
+- Right-clicking a **wild goat** (adult or kit) or **your own tamed goat** with salted bread instantly kills it (like a cookie on a parrot). The item is consumed; it is not feed, does not heal, and does not start taming.
+- **You cannot poison someone else's tamed goat.** If a player right-clicks a tamed goat owned by someone else with salted bread, the goat does not die and instead gets the same “offense → ram → flee” reaction as a direct hit (`HIT OFFENDED start ... reason=salted_bread`); the bread is **not consumed**. If the target is a kit of someone else's goat, there is no ram (as with a normal hit on a kit), but the bread is also not consumed and the goat does not die.
+- **Check:** player A tames a goat; player B (not the owner) right-clicks that goat with salted bread — the goat is alive, the bread remains in the hand, the goat becomes offended and tries to ram (log `reason=salted_bread`). Then with the same bread: owner A kills their goat, and any player kills a wild goat — in those cases the item is consumed and the goat dies.
+
+### Searching for and licking salt/mountain calcite
+
+- Searching is a **primary activity** of a wild goat: it spends most of its time looking for salt/calcite, while ordinary vanilla wandering and long jumps are rare breaks.
+- Search cycle: `forageSeekDurationTicks` (600 ticks) of active searching and `forageRelaxDurationTicks` (100 ticks) of rest; phases for different goats are offset by entity id. In the active phase without a target, the goat slowly looks around and makes short search moves instead of just standing idle.
+- Goats search for `justgoatthings:mountain_calcite` and `justgoatthings:rock_salt` (for the latter, `stage > forageSaltMinStage`, default `stage > 1`). Regular `minecraft:calcite` and `depleted_calcite` are not targets.
+- The target is also searched in wall-enclosed spots: if it can be reached from an adjacent cell (a support or a hanging cell next to a tag wall), it is considered reachable. A goat hangs on the wall cell, licks it, and after the visit is released and falls.
+- Searching is not every tick: once per `forageSearchIntervalTicks` (80 ticks), radius `forageSearchRadius` (10 blocks), vertical radius 4. The nearest eligible block is chosen; unreachable/exhausted targets are temporarily excluded.
+- They search and lick: wild goats (if not being tamed) and tamed goats in `WANDER`/`CLIMB_WANDER`.
+- In `FOLLOW_DISTANCE` and `FOLLOW_PUSH`, searching does not start and the target is cleared.
+- A block with an active taming session (`TamingSession`) is not consumed by normal licking.
+- A block under snow/snow layers is considered reachable, but snow is removed **only from under the goat itself**: it must stand on the snow above the block, then digs snow one block at a time under itself with interval `forageSnowDigIntervalTicks` (10 ticks), looking down at the target. Snow is not removed at a distance. Snow depth is limited by `forageMaxSnowDepth` (4). The goat does not remove ice.
+- Before digging snow under itself and before licking from above, the goat **centers on the block** (tolerance `forageCenterTolerance`, speed `forageCenterSpeed`): standing on the border of two blocks, it does not dig or lick until it first moves to the center. This eliminates “digging between blocks” and licking from the edge.
+- If the goat dug snow under itself and remains in a pit after the visit (depth >= `forageSelfBuriedJumpMinDepth`, default 1), with `forageSelfBuriedJumpChance` (0.6) it enables the vanilla `LONG_JUMP` activity for 200 ticks: the goat chooses a target outside the pit by itself and jumps out with a vanilla long jump. If the chance does not trigger, it stays in normal behavior (searching/climbing).
+- Licking happens once per `forageLickIntervalTicks` (20 ticks), at a distance up to `forageLickDistance` (1.8 blocks; effectively adjacent or from above), not from 3 blocks away.
+- `rock_salt` loses 1 stage per lick, but normal licking does not lower it below `forageSaltMinStage` (default 1). Mountain calcite becomes `depleted_calcite` per lick with a `calciteDepleteChance` (0.33) chance.
+- Normal licking **does not start or advance taming** and does not touch `taming_used`.
+- Each successful lick (normal or during taming) has a `lickHealChance` (0.5) chance to heal the goat by `healAmount` (1.0 HP = half a heart). Healing is not applied at full health.
+- Per visit, the goat makes: on mountain calcite, no more than `forageLicksPerVisit` (4) licks; on salt, randomly from `forageSaltLicksMin` (1) to `forageSaltLicksMax` (3) licks. Then the block gets a personal cooldown `forageVisitCooldownTicks` (600 ticks).
+- After a vein: when `forageVeinBlocks` (2) blocks have been eaten within `forageVeinRadius` (default 5 blocks) (the count is shared by all goats), the whole area gets a shared licking ban for `forageVeinCooldownTicks` (600 ticks). While the ban is active, no goat selects targets there; the goat looks for another vein. Log: `[forage] VEIN lock ...`.
+- Vein conflict: two goats are considered contesting the same vein if their targets are within `forageVeinRadius` and belong to the same resource (salt or calcite). This lets goats fight over different blocks of the same vein.
+- Searching is also disabled while a passenger, fence-tied, in `InLove`/breeding, taming, or offended.
+
+### Climbing vertical surfaces
+
+- A goat climbs only blocks in `#minecraft:goats_spawnable_on`. In 26.3 the tag contains `#minecraft:animals_spawnable_on` (only `grass_block` there), `minecraft:stone`, `minecraft:snow`, `minecraft:snow_block`, `minecraft:packed_ice`, and `minecraft:gravel`. There is no own block tag; calcite, diorite, regular `ice`, and `rock_salt` itself are not in the tag and are not used as climbing walls.
+- Climbing is enabled in three cases: (1) the goat is searching for salt/calcite and the approach point is above the goat, and ordinary pathfinding could not reach it (three failed path checks in a row); (2) a tamed goat in `CLIMB_WANDER` with no forage target picks a support above itself; (3) a tamed goat in `FOLLOW_DISTANCE`/`FOLLOW_PUSH` cannot reach the owner by an ordinary path and the owner is above the goat. Ordinary wandering in `WANDER`, ramming, fights, taming, and licking from reachable ground use the previous paths and are unchanged.
+- The route is built by a custom local A* over a 3D grid (`climb`): ordinary stand cells (`STAND`) and hanging cells next to a tag wall (`HANG`). Horizontal walking and stepping up one block remain normal; vertical ascent goes along the tag wall. A `HANG` node is an air cell next to a tag block; the goat grabs it.
+- Movement is in bursts: a short vertical jump to the next hanging cell, then a pause `climbBurstIntervalTicks` (default 10 ticks), then the next burst. There is no continuous “spider” climb. From a hanging cell the goat pulls itself onto a solid top/ledge within `climbMaxJumpBlocks` (default 3 blocks).
+- Climbing pose: while the goat is on a wall, in a burst, or pulling up, it smoothly turns toward the wall and lies horizontally with its legs toward it. Turn speed is `climbTurnSpeedDegreesPerTick` (15°/tick). The hitbox is not scaled: the cross-section of a standing goat is used — width stays the same (0.9 for an adult), height becomes equal to width (0.9), so the goat fits through a 1-block-high opening. During ordinary walking toward the wall and along ledges the goat stays upright. Logic and dimensions are server-side; the model tilt is client mixins `GoatClimbRendererMixin` and `GoatModelMixin`. The tilt is stored in the climbing state and applied after the vanilla look control: otherwise `LookControl` overwrites `xRot`/`yRot` every tick, and the goat cannot accumulate to 90°.
+- Jumping over blocks that are not climbable: a higher hanging cell is taken only when intermediate wall cells are not hanging (i.e., a block outside the tag is being jumped over). Example `stone → stone → ice → stone → diorite → salt` goes like this: two stones — in bursts; ice is skipped by grabbing the next stone above; then a jump onto the top of the salt. Tagged step supports also allow jumping over an intermediate non-tag block; a wall made entirely of non-tag blocks is not climbed.
+- Access to mountain calcite and salt: since they are not in the tag, the goat climbs a neighboring stone/gravel/grass/snow block/`packed_ice` and gets onto the top of mountain calcite/salt (or an adjacent ledge). If the target is surrounded by blocks and not open from above, but there is a hanging cell next to a tag wall on the side, the goat grabs it, licks the salt/mountain calcite, and after the visit is released and falls. Mountain calcite does not become a “climbable” block; there is no custom salt tag.
+- The route and climbing state are stored only in server memory and are not written to NBT. After a relog the goat simply builds the route again. If the route fails (target disappears, goat is tamed, is leashed, state changes, etc.), the goat stops holding the wall and falls; the fall deals vanilla damage (reduced by 10 for goats), so height matters. Zero fall damage is intentionally not introduced: the goat can be healed by licking salt/calcite or with salted wheat.
+- During an active climbing route, fights do not start (the goat cannot fight on a wall), and `RAM`/`LONG_JUMP`/`IDLE` do not override the route. Stopping the forage activity when switching to climbing does not cancel a `CLIMB_WANDER`/`FOLLOW` route; only the forage route is cancelled.
+- Logs: `[climb] START ... purpose=FORAGE|CLIMB_WANDER|FOLLOW ... path=[...S/H...]`, `[climb] HOLD` (holding on a hanging target), `[climb] DONE`, `[climb] FAIL ... reason=...`, `[climb] NO ROUTE ...` (for forage routes).
+
+### Goat fights
+
+Vein fights happen only between wild adult goats whose targets are within `forageVeinRadius` (default 5 blocks) and belong to the same resource (salt or mountain calcite); tamed goats do not join vein fights.
+
+- **For `rock_salt`:** once per `conflictCheckIntervalTicks` (40 ticks), chance `conflictFightChance` (0.25) per pair, cooldown `conflictFightCooldownTicks` (1200 ticks).
+- **For calcite:** the same rules, but chance `calciteConflictFightChance` (0.08), i.e. noticeably rarer.
+- **Random fights outside a vein:** adult wild/tamed goats in `WANDER`/`CLIMB_WANDER`, not busy licking, taming, following, leashed, or breeding. Check once per `randomFightCheckIntervalTicks` (200 ticks), chance `randomFightChance` (0.005), partner within `randomFightRadius` (8 blocks), cooldown `randomFightCooldownTicks` (2400 ticks).
+- Two tamed goats of the same owner do not fight. Tamed goats with 0 horns do not participate; with one horn they do. Wild goats with 0/1 horn follow vanilla rules.
+
+Fight:
+
+- run-up 4–7 blocks;
+- if no run-up point can be found (no reachable support within 4–7 blocks around the target), the goat rams **without a run-up** from its current position — the fight is not cancelled. Log: `FIGHT charge ... withoutRunUp=no ram start position|ram start unreachable`;
+- 20 ticks of preparation;
+- speed 3.0;
+- damage `ATTACK_DAMAGE` (2 for an adult goat);
+- knockback 2.5;
+- sound `GOAT_RAM_IMPACT` (or the screaming variant);
+- damage/blocking/knockback/effects repeat vanilla `RamTarget`.
+
+A fight ends after `fightDurationTicks` (200 ticks), when distance exceeds `fightBreakDistance` (12 blocks), on the opponent's death/removal, on a state change (taming, following, etc.), fence leashing, entering a vehicle, or starting breeding. After the fight both participants get a cooldown.
+
+Vanilla ram conditions are unchanged: the custom fight uses a separate activity and its own targets, so vanilla goat rams against players/mobs and horn loss work as before.
+
+### Goat crowding and crowd brawl
+
+- If several **wild adult** goats (not tamed, not kits) keep touching hitboxes for `crowdContactTicks` (default 100 ticks = 5 seconds), they start a crowd brawl. A hitbox separation no longer than `crowdContactGraceTicks` (default 20 ticks = 1 second) does not reset the timer; a longer gap counts as leaving and resets contact.
+- This works anywhere, not only near salt/calcite. Goats in a fight, startled, in a lead scenario, tamed goats, and kits do not participate in the contact group.
+- All participants get different opponents in a circle, so they ram simultaneously (directed fights, not just mutual pairs). Each fight uses the regular combat system with a 4–7 block run-up and a fallback ram without a run-up.
+- After all crowd fights end, the nearest available `rock_salt` block (stage above `forageSaltMinStage`, not a taming session) or `mountain_calcite` to the crowd center within `crowdBlockClaimRadius` (default 16 blocks) and vertical `forageSearchVerticalRadius` is chosen. One participating goat (closest to the block and able to forage) gets that block as its current target, and the block is claimed for it alone for `crowdBlockClaimTicks` (default 1200 ticks) — other goats do not select it.
+- After a brawl, the shared cooldown `crowdBrawlCooldownTicks` (default 1200 ticks) applies. The minimum number of goats to start is `crowdBrawlMinGoats` (default 2), and the contact check interval is `crowdCheckIntervalTicks` (default 5 ticks).
+- Logs: `[crowd] BRAWL center=... goats=[...]`, `[crowd] WINNER goat=... block=...`, `[crowd] NO BLOCK ...`, `[forage] CROWD claim goat=... block=...`, `[forage] FIGHT start ... reason="crowd brawl"`.
+- Contact, fight, and block claim state is transient and is cleared on server start/stop. If there is no salt/calcite nearby, the fight still happens, but no block is claimed.
+
+### Wild goat patience
+
+- Only wild adult goats participate. Kits and tamed goats are not tracked.
+- The goat tracks the nearest player within `patienceTriggerRadius` (6.0) in any state: forage, waiting, taming, offended, leashed, fighting, breeding. The timer is not tied to the forage cycle; short pauses (rest, self-buried jump) do not freeze or reset it.
+- `patienceTicks` increases by `patienceCheckIntervalTicks` (10) once per interval. On reaching `patienceAlertThresholdTicks` (400 = 20 s), the goat looks at the player and plays a warning sound once per `patienceAlertSoundIntervalTicks` (60); searching/licking is not interrupted.
+- While the tracked player is jumping, the accumulation step is multiplied by `patienceJumpTickMultiplier` (2.0); when they stop jumping, the normal step returns. The “sneak + salt” protection still freezes the counter.
+- If the tracked player wears `goat_horns`, the step for an ordinary wild goat is multiplied by `goatHornsPatienceMultiplier` (0.5), and for a herd mother by `goatHornsMotherPatienceMultiplier` (2.0). The multiplier is applied after the jump multiplier; the deadline and “Alert” threshold do not change. See “Player goat horns”.
+- The deadline is picked randomly when tracking starts: from `patienceDeadlineMinTicks` (400 = 20 s) to `patienceDeadlineMaxTicks` (600 = 30 s) and saved in `JustGoatPatience.DeadlineTicks`. On reaching the deadline the goat starts a ram through the combat system: run-up 4–7 blocks, preparation, hit. If no run-up point can be found, the goat rams without a run-up from its current position (see “Goat fights”). Damage/knockback/sound come from `performFightRam`. The run-up point is searched by support under the player (including if they are jumping) and, if there are no straight lines, along a ring 4–7 blocks around them.
+- After a hit, `patienceTicks` is cleared and `patienceCooldownTicks` (400) is set for the (goat, player) pair. If the ram is interrupted (player left/protected), the cooldown is not set, but the search target is already cleared and the timer starts over.
+- If the player leaves the radius or the nearest player changes, the timer resets. It also resets if the goat stops being a wild adult (is tamed). Fighting, taming/offense, leashing, and breeding do not reset or freeze the timer. If at the deadline the goat is a passenger, in love, or fighting, the ram starts as soon as that state ends; the counter stays at the deadline.
+- **Sneak + salt:** while the player is protected, the counter does not grow, but accumulated progress is not reset; the hit at the deadline is blocked. Immunity is also checked immediately before the hit, so the ram does not happen if the player starts sneaking during the run-up.
+- A herd mother is less patient with a player than a regular goat: fixed deadline `herdMotherPatienceDeadlineTicks` (default 300 ticks = 15 s vs. 20–30 s for a regular goat) and its own “Alert” threshold `herdMotherPatienceAlertThresholdTicks` (200 ticks = 10 s). Patience radius is `herdMotherPatienceTriggerRadius` (8.0).
+- Logs: `[patience] ALERT goat=<uuid> player=<name> ticks=<n>`, `[patience] STRIKE goat=<uuid> player=<name>`, `[patience] RESET ... reason=<...>`.
+
+### Wild goat herds
+
+- A group is a shared `herdGroupId` (UUID) on each goat; the member list is rebuilt by scanning loaded goats with the same UUID. Tamed goats do not participate in herds.
+- When an adult wild goat spawns naturally, with `herdMotherSpawnChance` (0.15) it becomes a herd mother: it gets `HerdMother`, a new group, and a random number of kits (`herdMotherChildCountMin`..`Max`, default 1–4) within `herdMotherChildSpawnRadius` (3.0). Kits are ordinary wild kits with the same `herdGroupId`.
+- Kits follow their living mother at `herdMotherChildFollowDistance` (default 3.0 blocks) until they grow up. While they are in the herd with their mother, they do not search for salt/calcite, do not fight, and do not wander on their own. After growing up they become ordinary goats of the same group if the mother is still alive; the group persists.
+- A free wild adult goat once per `herdFormationCheckIntervalTicks` (200) may join an existing group within `herdJoinRadius` (6.0) with `herdJoinChance` (0.05) if the size is less than `herdMaxSize` (5), or form a new group with the nearest free goat within `herdFormationSearchRadius` (10.0) with `herdFormationChance` (0.02). Free means: no group, not fighting/taming/targeting, not leashed, not in love.
+- A group member moves toward its nearest neighbor if that neighbor is farther than `herdCohesionDistance` (6.0). Foraging for salt/calcite, vein fights, and climbing to a vein take priority over the separate `justgoatthings:herding` activity. During an active search loop without a target, a goat that has fallen behind the group shifts its loop target toward its neighbor, but target searching is not disabled.
+- Once per `herdFightCheckIntervalTicks` (400) each pair inside a group is checked with `herdInternalFightChance` (0.13). On a roll, a regular pair fight starts, the group fully disbands, and all members get `herdReformCooldownTicks` (1200).
+- Random fights choose an opponent only outside their own group; a herd mother applies `herdMotherOutsiderFightChanceMultiplier` (3.0) to `randomFightChance` for outside goats and does not fight goats in her own group.
+- The group disbands on a member's death or taming, and also on scattering: if a goat has no group neighbor within `herdDisbandDistance` (20.0), all found members disband. After disbanding, `herdReformCooldownTicks` applies.
+- NBT: `JustGoatThings.HerdGroup`, `JustGoatThings.HerdMother`, `JustGoatThings.HerdReformCooldownUntil`; patience progress/cooldowns — `JustGoatPatience`. Check timers survive a restart through saved group/cooldown values and are recalculated after loading.
+- Logs: `[herd] FORM group=<id> members=[...]`, `[herd] JOIN group=<id> member=<uuid>`, `[herd] FIGHT group=<id> a=<uuid> b=<uuid>`, `[herd] DISBAND group=<id> reason=internal_fight|death|tamed|scattered`.
+
+### Advancements
+
+The mod has a separate advancement tab `justgoatthings` with the root “King of the Mountain”. All names and descriptions live in `advancements.justgoatthings.*` keys in `en_us.json` and `ru_ru.json`; `G.O.A.T.` is intentionally not translated.
+
+| ID | English name | Parent | Icon | Frame | Condition |
 |---|---|---|---|---|---|
-| `justgoatthings:root` | Царь горы | — | `salt_dust` | task | игрок находится в `frozen_peaks`, `jagged_peaks` или `snowy_slopes` |
-| `justgoatthings:salt_of_the_earth` | Соль земли | root | `mountain_calcite` | task | ПКМ киркой по `mountain_calcite` и получение соли |
-| `justgoatthings:look_before_you_leap` | Сначала присмотрись | salt_of_the_earth | `rock_salt` | task | успешное приручение дикой козы через ритуал с солью |
-| `justgoatthings:smart_goat_doesnt_climb` | Умный в гору не пойдёт | look_before_you_leap | `salted_wheat` | goal | приручённая коза в `FOLLOW_DISTANCE`/`FOLLOW_PUSH` завершила FOLLOW-маршрут лазанья с узлом `HANG` к владельцу |
-| `justgoatthings:safety_measures` | Меры безопасности | look_before_you_leap | `goat_horn_caps` | task | колпачки надеты на козу ПКМ/Shift+ПКМ или в слот инвентаря приручённой козы |
-| `justgoatthings:mountain_steed` | Горный скакун | look_before_you_leap | `goat_saddle` | goal | владелец сел верхом на осёдланную приручённую козу |
-| `justgoatthings:goat` | G.O.A.T. | mountain_steed | `goat_whetstone` | challenge | враждебный моб (`Enemy`) умер не позднее чем через 100 тиков после тарана козы; награда 50 XP |
-| `justgoatthings:icy_stride` | Ледяная поступь | salt_of_the_earth | `goat_fur_boots` с `justgoatthings:dipped=true` | task | ПКМ ботинками по `minecraft:powder_snow` |
+| `justgoatthings:root` | King of the Mountain | — | `salt_dust` | task | the player is in `frozen_peaks`, `jagged_peaks`, or `snowy_slopes` |
+| `justgoatthings:salt_of_the_earth` | Salt of the Earth | root | `mountain_calcite` | task | right-click `mountain_calcite` with a pickaxe and receive salt |
+| `justgoatthings:look_before_you_leap` | Look Before You Leap | salt_of_the_earth | `rock_salt` | task | successfully taming a wild goat through the salt ritual |
+| `justgoatthings:smart_goat_doesnt_climb` | The Wise Goat Doesn't Climb | look_before_you_leap | `salted_wheat` | goal | a tamed goat in `FOLLOW_DISTANCE`/`FOLLOW_PUSH` finished a FOLLOW climbing route with a `HANG` node to its owner |
+| `justgoatthings:safety_measures` | Safety Measures | look_before_you_leap | `goat_horn_caps` | task | horn caps are put on a goat by right-click/Shift+right-click or via the tamed goat's inventory slot |
+| `justgoatthings:mountain_steed` | Mountain Steed | look_before_you_leap | `goat_saddle` | goal | the owner mounted a saddled tamed goat |
+| `justgoatthings:goat` | G.O.A.T. | mountain_steed | `goat_whetstone` | challenge | a hostile mob (`Enemy`) died no later than 100 ticks after a goat ram; reward 50 XP |
+| `justgoatthings:icy_stride` | Icy Stride | salt_of_the_earth | `goat_fur_boots` with `justgoatthings:dipped=true` | task | right-click `minecraft:powder_snow` with the boots |
 
-Вкладка `justgoatthings` видна сразу: техническое скрытое достижение `justgoatthings:tab_visible` без `display` и с ванильным триггером `minecraft:tick` автоматически выдаётся в первый же тик и делает root видимым, но не рисуется в дереве. Само «Царь горы» при этом по-прежнему требует нахождения в одном из трёх биомов.
+The `justgoatthings` tab is visible immediately: the technical hidden advancement `justgoatthings:tab_visible` has no `display` and uses the vanilla `minecraft:tick` trigger, so it is granted automatically on the first tick and makes the root visible, but it is not drawn in the tree. “King of the Mountain” itself still requires being in one of the three biomes.
 
-Дополнительно в ванильной вкладке «Приключения» есть ачивка `justgoatthings:spyglass_at_goat` «Это Суперкоза!». Её родитель — `minecraft:adventure/spyglass_at_parrot` («Это птица?»), иконка — ванильная `minecraft:spyglass`. Условие использует ванильный триггер `minecraft:using_item`: в руках подзорная труба, а игрок смотрит на сущность `minecraft:goat` с `is_on_ground: false`, то есть на козу в прыжке/полёте.
+Additionally, the vanilla “Adventure” tab contains `justgoatthings:spyglass_at_goat` “Is It a Super Goat?”. Its parent is `minecraft:adventure/spyglass_at_parrot` (“Is It a Bird?”), and its icon is the vanilla `minecraft:spyglass`. The condition uses the vanilla `minecraft:using_item` trigger: a spyglass is in hand and the player looks at a `minecraft:goat` entity with `is_on_ground: false`, i.e. a goat in a jump/flight.
 
-Корень использует ванильный триггер `minecraft:location` с тремя критериями по биомам (достаточно любого). Для всех остальных достижений используется один общий кастомный триггер `justgoatthings:goat_action`: его условие — строковое поле `action` (`salt_harvest`, `tame_goat`, `climb_follow_hang`, `equip_horn_caps`, `mount_saddled_goat`, `goat_ram_kill`, `dip_boots`). Отдельного класса триггера на каждую ачивку нет.
+The root uses the vanilla `minecraft:location` trigger with three biome criteria (any one is enough). All other advancements use one shared custom trigger `justgoatthings:goat_action`: its condition is the string field `action` (`salt_harvest`, `tame_goat`, `climb_follow_hang`, `equip_horn_caps`, `mount_saddled_goat`, `goat_ram_kill`, `dip_boots`). There is no separate trigger class per advancement.
 
-G.O.A.T. учитывает и верховой таран игрока, и ванильный/кастомный таран приручённой козы владельца. Метка тарана ставится **до** нанесения урона, чтобы прямое убийство тараном успело её увидеть; смерть от падения после сброса со скалы тоже засчитывается, если с момента тарана прошло не более 100 тиков. Таран дикой козы не учитывается.
+G.O.A.T. counts both a player's ride ram and a vanilla/custom ram by the owner's tamed goat. The ram mark is set **before** damage is dealt, so a direct ram kill can see it; death from falling after being knocked off a cliff also counts if no more than 100 ticks have passed since the ram. A wild goat's ram does not count.
 
-**Как проверить:**
+**How to test:**
 
-1. Откройте вкладку достижений: должен появиться корень «Царь горы» с иконкой соли и фоном кальцита. Войдите в один из трёх биомов (`/locate biome minecraft:jagged_peaks`, затем телепорт в найденную точку) — корень выдаётся сам.
-2. `/advancement revoke @s only justgoatthings:salt_of_the_earth` затем ПКМ киркой по горному кальциту — достижение «Соль земли».
-3. Проведите обычный ритуал приручения (шифт + соль, поставить `rock_salt`, два лизка) — «Сначала присмотрись».
-4. Скрафтите/выдайте `goat_horn_caps`; наденьте ПКМ по дикой козе и отдельно Shift+ПКМ по ручной, затем повторите через слот «Колпачки» в инвентаре козы — каждый путь должен давать «Меры безопасности».
-5. Наденьте седло на ручную козу и сядьте на неё пустой рукой — «Горный скакун».
-6. Убейте враждебного моба тараном (удобнее верхом с `salt_on_a_stick`) или сбросьте его тараном с высоты; смерть должна произойти в пределах 100 тиков — «G.O.A.T.». Для проверки падения удобно ранить зомби тараном у края обрыва.
-7. ПКМ `goat_fur_boots` по `powder_snow` — «Ледяная поступь».
-8. Для повторной проверки используйте `/advancement revoke @s only justgoatthings:<id>`. Состояние FOLLOW-лазанья проверяется по логу `[climb] DONE ... purpose=FOLLOW` и наличию `H` в строке `[climb] START ... path=[...]`.
-9. Дополнительная ачивка «Это Суперкоза!»: возьмите `minecraft:spyglass` и посмотрите на козу в момент, когда она не касается земли (прыжок или полёт). Она должна появиться в ванильной вкладке «Приключения» после «Это птица?».
+1. Open the advancements tab: the root “King of the Mountain” with the salt icon and calcite background should appear. Enter one of the three biomes (`/locate biome minecraft:jagged_peaks`, then teleport to the found point) — the root is granted automatically.
+2. `/advancement revoke @s only justgoatthings:salt_of_the_earth`, then right-click mountain calcite with a pickaxe — “Salt of the Earth”.
+3. Perform the normal taming ritual (sneak + salt, place `rock_salt`, two licks) — “Look Before You Leap”.
+4. Craft/give `goat_horn_caps`; equip them by right-clicking a wild goat and separately by Shift+right-click on a tamed goat, then repeat via the “Caps” slot in the goat's inventory — each path should grant “Safety Measures”.
+5. Saddle a tamed goat and mount it with an empty hand — “Mountain Steed”.
+6. Kill a hostile mob with a ram (easier while riding with `salt_on_a_stick`) or knock it off a height with a ram; the death must occur within 100 ticks — “G.O.A.T.”. To test falling, it is convenient to hurt a zombie with a ram at a cliff edge.
+7. Right-click `goat_fur_boots` on `powder_snow` — “Icy Stride”.
+8. To re-test, use `/advancement revoke @s only justgoatthings:<id>`. The FOLLOW climbing state is checked by log `[climb] DONE ... purpose=FOLLOW` and `H` in the `[climb] START ... path=[...]` line.
+9. The extra advancement “Is It a Super Goat?”: take `minecraft:spyglass` and look at a goat while it is not touching the ground (jumping or flying). It should appear in the vanilla “Adventure” tab after “Is It a Bird?”.
 
-## Конфигурация
+## Configuration
 
-Файл: `config/justgoatthings.json` (в dev-запуске — `run/config/justgoatthings.json`). Все значения серверные, читаются при старте сервера и после успешного `/reload`. Файл ведёт Cloth Config AutoConfig: класс `JustGoatThingsConfig` реализует `ConfigData`, размечен `@Config(name = "justgoatthings")` и зарегистрирован через `AutoConfig.register(JustGoatThingsConfig.class, GsonConfigSerializer::new)`.
+File: `config/justgoatthings.json` (in a dev run — `run/config/justgoatthings.json`). All values are server-side and are read on server start and after a successful `/reload`. The file is managed by Cloth Config AutoConfig: class `JustGoatThingsConfig` implements `ConfigData`, is annotated with `@Config(name = "justgoatthings")`, and is registered via `AutoConfig.register(JustGoatThingsConfig.class, GsonConfigSerializer::new)`.
 
-Экран настроек открывается через Mod Menu: список модов → Just Goat Things → Configure. Подписи, подсказки и ограничения — из аннотаций AutoConfig и локализаций `en_us`/`ru_ru`. Целые поля показываются текстовыми полями с проверкой нижней границы (слайдер на диапазоне до `Integer.MAX_VALUE` неудобен), дробные — обычными полями с подсказкой о границах. Ограничения из `validatePostLoad()` — источник истины; они применяются при загрузке и `/reload`.
+The settings screen opens through Mod Menu: mod list → Just Goat Things → Configure. Labels, tooltips, and limits come from AutoConfig annotations and `en_us`/`ru_ru` localizations. Integer fields are shown as text fields with a lower-bound check (a slider over a range up to `Integer.MAX_VALUE` is inconvenient), and decimal fields as regular fields with a hint about the bounds. The limits in `validatePostLoad()` are the source of truth; they are applied on load and `/reload`.
 
-**Важно:** экран Mod Menu клиентский. В одиночной игре/интегрированном сервере клиент и сервер — один процесс, поэтому изменения сразу видны локальному серверу. На выделенном (dedicated) сервере экран меняет только `config/justgoatthings.json` клиента и не влияет на сервер: там конфиг нужно править на сервере, после чего выполнить `/reload` или перезапуск.
+**Important:** the Mod Menu screen is client-side. In singleplayer/an integrated server, client and server are one process, so changes are immediately visible to the local server. On a dedicated server the screen changes only the client's `config/justgoatthings.json` and does not affect the server: there, edit the config on the server and then run `/reload` or restart.
 
-**Режим разработчика.** По умолчанию экран Mod Menu показывает только «обычные» поля из белого списка `JustGoatThingsConfigScreen`: `rainRestoreIntervalTicks`, `stoneRestoreDelayTicks`, `tamingWindowTicks`, `tamingInterestRadius`, `hornCallRadius`, `hornMaxSharpness`, `herdMaxSize`, `herdMotherSpawnChance`, `rideSpeedMultiplier`, `goatFurBootsAbsorbPercent`, `startleChance`. Остальные параметры в экран не попадают и правятся через файл. Поле `developerMode` (по умолчанию `false`) в GUI не показывается: чтобы открыть полный экран со всеми полями, выставьте `"developerMode": true` в `config/justgoatthings.json` и перезапустите игру или выполните `/reload`. Это UI-замок, а не защита: у кого есть доступ к файлу конфига, тот может включить флаг сам.
+**Developer mode.** By default the Mod Menu screen shows only the “regular” fields from the `JustGoatThingsConfigScreen` whitelist: `rainRestoreIntervalTicks`, `stoneRestoreDelayTicks`, `tamingWindowTicks`, `tamingInterestRadius`, `hornCallRadius`, `hornMaxSharpness`, `herdMaxSize`, `herdMotherSpawnChance`, `rideSpeedMultiplier`, `goatFurBootsAbsorbPercent`, `startleChance`. Other parameters do not appear in the screen and are edited through the file. The `developerMode` field (default `false`) is not shown in the GUI: to open the full screen with all fields, set `"developerMode": true` in `config/justgoatthings.json` and restart the game or run `/reload`. This is a UI lock, not security: anyone with access to the config file can enable the flag themselves.
 
-**Логирование.** Поле `logging` (по умолчанию `false`) в обычный белый список экрана не входит; его можно задать в файле конфига вручную, а в полном экране режима разработчика оно показывается с подсказкой. Пока флаг выключен, мод не пишет свои диагностические строки (`[taming]`, `[forage]`, `[herd]`, `[boots]` и т. п.) в лог игры. Чтобы включить их для отладки, выставьте `"logging": true` в `config/justgoatthings.json` и перезапустите сервер/игру или выполните `/reload`; после проверки верните `false`.
+**Logging.** The `logging` field (default `false`) is not part of the regular screen whitelist; it can be set manually in the config file, and in the full developer-mode screen it is shown with a tooltip. While the flag is off, the mod does not write its diagnostic lines (`[taming]`, `[forage]`, `[herd]`, `[boots]`, etc.) to the game log. To enable them for debugging, set `"logging": true` in `config/justgoatthings.json` and restart the server/game or run `/reload`; after checking, set it back to `false`.
 
-| Поле | По умолчанию | Смысл |
+| Field | Default | Meaning |
 |---|---:|---|
-| `logging` | false | писать диагностические логи мода; вне обычного белого списка экрана |
-| `rainRestoreIntervalTicks` | 2400 | +1 стадия соли за столько тиков осадков |
-| `stoneRestoreDelayTicks` | 24000 | восстановление из камня до полной стадии |
-| `calciteRestoreMinTicks` | 3600 | минимальная задержка возврата `depleted_calcite` в горный кальцит во время осадков (3 минуты) |
-| `calciteRestoreMaxTicks` | 4800 | максимальная задержка возврата `depleted_calcite` в горный кальцит во время осадков (4 минуты) |
-| `tamingWindowTicks` | 200 | окно на постановку блока при приручении |
-| `tamingInterestRadius` | 8.0 | радиус интереса приручения |
-| `tamingBlockPlaceRadius` | 8.0 | радиус, в котором поставленный блок засчитывается |
-| `shiftSaltRamImmunityRadius` | 16.0 | радиус иммунитета к тарану при шифте с солью |
-| `sprintSaltCheckIntervalTicks` | 5 | интервал проверки спринта с солью |
-| `sprintSaltTriggerRadius` | 6.0 | радиус, где бегущий игрок с солью провоцирует таран |
-| `sprintSaltCooldownTicks` | 600 | кулдаун после тарана от спринта с солью |
-| `leashedRamCheckIntervalTicks` | 200 | интервал проверки шанса тарана у козы на поводке |
-| `leashedRamChance` | 0.4 | шанс за проверку, что коза на поводке начнёт таран игрока |
-| `leashedRamTriggerRadius` | 7.0 | радиус поиска игрока для тарана на поводке |
-| `wildLeashJumpHeight` | 10.0 | высота прыжка дикой козы на поводке, блоков |
-| `wildLeashLaunchDelayTicks` | 10 | задержка от подброса до начала воздушного тарана |
-| `wildLeashPlayerLaunchDelayTicks` | 4 | задержка подброса игрока относительно козы |
-| `wildLeashPlayerLaunchMultiplier` | 1.0 | множитель вертикального подброса игрока (0..1) |
-| `wildLeashAirRamTimeoutTicks` | 60 | таймаут воздушного тарана до отмены |
-| `wildLeashAirRamSpeed` | 0.8 | скорость наведения козы на игрока в воздухе |
-| `startleChance` | 0.7 | шанс испуга от одного события (0..1) |
-| `startleDamageChance` | 0.1 | шанс испуга от получения урона (0..1) |
-| `startleDurationTicks` | 60 | сколько тиков коза лежит на боку (минимум 1) |
-| `startleLightningRadius` | 6.0 | радиус, в котором разряд молнии пугает коз (минимум 1.0) |
-| `startleExplosionRadius` | 32.0 | радиус, в котором взрыв пугает коз (минимум 0.0) |
-| `crowdCheckIntervalTicks` | 5 | интервал проверки контакта хитбоксов коз |
-| `crowdContactTicks` | 100 | сколько тиков козы должны тереться хитбоксами для драки (5 с) |
-| `crowdContactGraceTicks` | 20 | допустимый разрыв контакта без сброса таймера (1 с) |
-| `crowdBrawlMinGoats` | 2 | минимум коз в драке толпы (2–16) |
-| `crowdBrawlCooldownTicks` | 1200 | кулдаун после драки толпы |
-| `crowdBlockClaimRadius` | 16.0 | радиус поиска ближайшего блока соли/кальцита для победителя |
-| `crowdBlockClaimTicks` | 1200 | сколько тиков блок закреплён за одной козой (0 — не закреплять) |
-| `offendedDurationTicks` | 100 | длительность обиды/побега |
-| `offendedButtRadius` | 6.0 | дистанция запуска ответного тарана при провале |
-| `lickIntervalTicks` | 20 | интервал между лизками при приручении |
-| `followDistanceStopDistance` | 2.5 | дистанция остановки в `FOLLOW_DISTANCE` |
-| `followDurationTicks` | 1200 | длительность `FOLLOW_DISTANCE` до возврата в `WANDER` |
-| `pushMoodCheckIntervalTicks` | 200 | интервал проверки «настроения» на `FOLLOW_PUSH` |
-| `pushMoodChance` | 0.01 | шанс перехода в `FOLLOW_PUSH` за проверку |
-| `climbMoodCheckIntervalTicks` | 200 | интервал проверки «настроения» на `CLIMB_WANDER` |
-| `climbMoodChance` | 0.01 | шанс перехода в `CLIMB_WANDER` за проверку |
-| `hornCallRadius` | 104.0 | радиус вызова козьим рогом |
-| `hornCapsDropChance` | 0.6 | шанс за успешный таран, что с дикой козы слетят колпачки (0..1); на приручённых не действует |
-| `followSpeed` | 1.25 | множитель скорости следования |
-| `followTeleportDistance` | 12.0 | телепорт при таком расстоянии до владельца |
-| `followTeleportAttempts` | 10 | число попыток подобрать безопасную точку |
-| `followTeleportHorizontalRange` | 3 | радиус поиска по X/Z |
-| `followTeleportVerticalRange` | 1 | радиус поиска по Y |
-| `followTeleportIntervalTicks` | 20 | минимальный интервал между попытками телепорта |
-| `followPathCheckIntervalTicks` | 20 | интервал проверки достижимости пути |
-| `followUnreachableTeleportTicks` | 60 | сколько тиков недоступности пути терпеть |
-| `followPathTeleportMinDistance` | 3.0 | минимальное расстояние для телепорта по недоступности пути |
-| `followClimbPlanIntervalTicks` | 40 | интервал попыток планировать лазанье к недоступному владельцу |
-| `followClimbGoalAttempts` | 4 | сколько опор рядом с владельцем проверять при планировании лазанья |
-| `followClimbGoalHorizontalRange` | 2 | горизонтальный радиус поиска опоры вокруг владельца |
-| `followClimbGoalVerticalRange` | 1 | вертикальный радиус поиска опоры вокруг владельца |
-| `followJumpMaxHeight` | 10 | макс. перепад высоты для прыжка к владельцу |
-| `followJumpMaxHorizontalDistance` | 10.0 | макс. горизонтальная дистанция для прыжка к владельцу |
-| `followJumpCooldownTicks` | 40 | кулдаун после прыжка к владельцу |
-| `followJumpApproachTicks` | 120 | сколько тиков коза может идти к точке прыжка до телепорта |
-| `forageSearchIntervalTicks` | 80 | интервал поиска соли/кальцита |
-| `forageSearchRadius` | 10.0 | радиус поиска |
-| `forageSearchVerticalRadius` | 4 | вертикальный радиус поиска |
-| `forageLickDistance` | 1.8 | дистанция лизка (вплотную/сверху) |
-| `forageLickIntervalTicks` | 20 | интервал между лизками |
-| `forageLicksPerVisit` | 4 | лимит лизков за визит по кальциту |
-| `forageVisitCooldownTicks` | 600 | личный кулдаун блока после визита/недостижимости |
-| `forageSeekDurationTicks` | 600 | длительность активного поиска в цикле |
-| `forageRelaxDurationTicks` | 100 | длительность перерыва (обычное блуждание) |
-| `forageSnowDigIntervalTicks` | 10 | интервал копания одного снежного блока |
-| `forageMaxSnowDepth` | 4 | максимальная толща снега над целью |
-| `forageSelfBuriedJumpChance` | 0.6 | шанс, что закопавшаяся в снег коза выпрыгнет ванильным длинным прыжком |
-| `forageSelfBuriedJumpMinDepth` | 1 | минимальное число выкопанных блоков снега за визит для этого шанса |
-| `calciteDepleteChance` | 0.33 | шанс за лизок, что кальцит станет `depleted_calcite` |
-| `forageSaltLicksMin` | 1 | минимум лизков соли за визит |
-| `forageSaltLicksMax` | 3 | максимум лизков соли за визит |
-| `forageSaltMinStage` | 1 | ниже какой стадии соли обычный лиз не опускает блок (1 — оставить игроку одну стадию) |
-| `forageVeinBlocks` | 2 | сколько блоков коза ест в одной жиле до ухода |
-| `forageVeinRadius` | 5.0 | радиус области жилы (общий запрет и конфликт за жилу) |
-| `forageVeinCooldownTicks` | 600 | общий кулдаун области жилы после съеденных блоков |
-| `forageCenterTolerance` | 0.12 | допуск отклонения от центра блока перед копанием/лизом сверху |
-| `forageCenterSpeed` | 0.6 | скорость выравнивания по центру блока |
-| `lickHealChance` | 0.5 | шанс лечения от одного лизка |
-| `healAmount` | 1.0 | сколько здоровья лечит лизок/солёная пшеница (1.0 — полсердечка) |
-| `climbBurstIntervalTicks` | 10 | пауза после каждого вертикального рывка лазанья |
-| `climbMaxJumpBlocks` | 3 | максимальная высота одного прыжка/подтягивания или перепрыгнутого блока не из тега |
-| `climbSearchRadius` | 6 | горизонтальный радиус локального поиска пути лазанья |
-| `climbSearchVerticalRadius` | 6 | вертикальный радиус локального поиска пути лазанья |
-| `climbMaxSearchNodes` | 6000 | лимит просмотренных узлов одного поиска пути лазанья |
-| `climbJumpVelocityMultiplier` | 2.5 | множитель силы прыжка для высоких прыжков лазанья |
-| `climbActionTimeoutTicks` | 60 | таймаут одного движения лазанья (шаг, рывок, прыжок) |
-| `climbRouteTimeoutTicks` | 600 | таймаут всего маршрута лазанья |
-| `climbWanderIntervalTicks` | 100 | интервал самостоятельных попыток залезть выше в `CLIMB_WANDER` |
-| `climbWanderGoalAttempts` | 4 | сколько более высоких опор проверять за одну попытку в `CLIMB_WANDER` |
-| `climbTurnSpeedDegreesPerTick` | 15 | скорость плавного разворота и наклона козы при лазанье (град/тик) |
-| `conflictCheckIntervalTicks` | 40 | интервал проверки драки за жилу |
-| `conflictFightChance` | 0.25 | шанс драки за `rock_salt` |
-| `calciteConflictFightChance` | 0.08 | шанс драки за кальцит (реже соли) |
-| `conflictFightCooldownTicks` | 1200 | кулдаун после драки за жилу |
-| `randomFightCheckIntervalTicks` | 200 | интервал проверки случайной драки |
-| `randomFightChance` | 0.005 | шанс случайной драки |
-| `randomFightRadius` | 8.0 | радиус поиска соперника |
-| `randomFightCooldownTicks` | 2400 | кулдаун после случайной драки |
-| `fightDurationTicks` | 200 | максимальная длительность боя |
-| `fightBreakDistance` | 12.0 | дистанция разрыва боя |
-| `fightRamCooldownTicks` | 80 | пауза между таранами одной козы в бою |
-| `patienceTriggerRadius` | 6.0 | радиус, в котором игрок раздражает занятую дикую козу |
-| `patienceCheckIntervalTicks` | 10 | интервал накопления терпения |
-| `patienceAlertThresholdTicks` | 400 | порог стадии «Внимание» |
-| `patienceDeadlineMinTicks` | 400 | минимальный случайный дедлайн тарана (20 с) |
-| `patienceDeadlineMaxTicks` | 600 | максимальный случайный дедлайн тарана (30 с) |
-| `patienceJumpTickMultiplier` | 2.0 | множитель накопления терпения, пока игрок прыгает |
-| `patienceAlertSoundIntervalTicks` | 60 | интервал предупреждающего звука (0 — выключить) |
-| `patienceCooldownTicks` | 400 | кулдаун пары (коза, игрок) после удара |
-| `goatHornsPatienceMultiplier` | 0.5 | множитель накопления терпения обычной дикой козы, если на игроке `goat_horns` |
-| `goatHornsMotherPatienceMultiplier` | 2.0 | множитель накопления терпения матери стада, если на игроке `goat_horns` |
-| `herdMotherSpawnChance` | 0.15 | шанс естественного спавна матери стада |
-| `herdMotherChildSpawnRadius` | 3.0 | радиус спавна козлят матери |
-| `herdMotherChildCountMin` | 1 | минимум козлят у матери |
-| `herdMotherChildCountMax` | 4 | максимум козлят у матери |
-| `herdMotherChildFollowDistance` | 3.0 | дистанция следования козлят за матерью |
-| `herdMotherPatienceDeadlineTicks` | 300 | дедлайн терпения матери (меньше, чем у обычной козы) |
-| `herdMotherPatienceAlertThresholdTicks` | 200 | порог «Внимание» матери |
-| `herdMotherPatienceTriggerRadius` | 8.0 | радиус терпения матери |
-| `herdMotherOutsiderFightChanceMultiplier` | 3.0 | множитель шанса драки матери с чужими козами |
-| `herdFormationCheckIntervalTicks` | 200 | интервал проверки образования/вступления в стадо |
-| `herdFormationChance` | 0.02 | шанс образовать новую группу |
-| `herdFormationSearchRadius` | 10.0 | радиус поиска партнёра для группы |
-| `herdJoinRadius` | 6.0 | радиус присоединения к существующей группе |
-| `herdJoinChance` | 0.05 | шанс присоединиться к группе |
-| `herdMaxSize` | 5 | максимальный размер группы |
-| `herdCohesionDistance` | 6.0 | дистанция, после которой коза подтягивается к соседу |
-| `herdFightCheckIntervalTicks` | 400 | интервал проверки внутренней драки |
-| `herdInternalFightChance` | 0.13 | шанс драки на пару внутри группы за проверку |
-| `herdReformCooldownTicks` | 1200 | кулдаун после распада группы |
-| `herdDisbandDistance` | 20.0 | дистанция разбредания, распускающая группу |
-| `furRegrowLickChance` | 0.15 | шанс отрастания меха за успешный лизок соли/кальцита |
-| `curseCheckIntervalTicks` | 20 | интервал проверки проклятого рога у игроков/на земле и обновления эффекта «Изгой горы» |
-| `cursedRamChance` | 0.05 | шанс дополнительного тарана проклятого игрока за проверку терпения |
-| `cursedRamRadius` | 16.0 | радиус, в котором дикие взрослые козы (кроме матери стада) идут таранить проклятого игрока и в котором охота переходит в бой |
-| `cursedHuntRadius` | 32.0 | радиус, в котором коза замечает проклятого игрока в своём биоме и начинает охоту |
-| `cursedHuntSpeed` | 1.5 | множитель скорости движения во время охоты |
-| `cursedHuntSearchIntervalTicks` | 20 | интервал поиска проклятого игрока для охоты |
-| `dripRestoreMinTicks` | 9600 | минимальное время полного цикла восстановления соли капельником (0→4) |
-| `dripRestoreMaxTicks` | 10800 | максимальное время полного цикла восстановления соли капельником (0→4) |
-| `rideSpeedMultiplier` | 0.8 | множитель скорости осёдланной козы под управлением солью на удочке |
-| `rideJumpMaxHeight` | 10.0 | максимальная высота прыжка на пробел (1–10 блоков) |
-| `rideRamSpeedMultiplier` | 2.5 | дополнительный множитель скорости во время рывка тарана |
-| `rideRamDurationTicks` | 10 | длительность рывка тарана |
-| `rideRamCooldownTicks` | 80 | кулдаун тарана (4 секунды), отображается через `ItemCooldown` на удочке |
-| `rideRamDamageMultiplier` | 1.5 | множитель урона тарана |
-| `rideRamKnockback` | 5.0 | множитель отброса цели при таране (по умолчанию усилен вдвое) |
-| `rideRamEaseTicks` | 1 | плавный вход/выход рывка, 0 отключает |
-| `rideRamCameraLiftDegrees` | 4.0 | визуальный подъём камеры при рывке, 0 отключает |
-| `rideRamCameraSmoothTicks` | 3 | скорость подъёма и возврата камеры |
-| `goatFurBootsAbsorbPercent` | 0.7 | доля урона падения, поглощаемая окунутыми ботинками **на игроке** (0..1); коза гасит остаток после −10 полностью |
-| `goatFurBootsDurabilityPerDamage` | 1.0 | единиц прочности ботинок за единицу поглощённого урона |
-| `frostbittenBootsFreezeTicksPerTick` | 0.5 | прирост счётчика заморозки игрока за тик в окунутых ботинках |
-| `goatFurBootsPowderSnowSpeedMultiplier` | 0.5 | множитель скорости козы, идущей по рыхлому снегу в окунутых ботинках (0.1..1.0) |
-| `wanderMaxDistance` | 60.0 | максимальное расстояние от владельца для ручной козы в `WANDER`/`CLIMB_WANDER`; дальше — безопасный телепорт к владельцу |
-| `traderAggroCheckIntervalTicks` | 100 | интервал проверки агрессии ручной козы к странствующему торговцу и его ламам |
-| `traderAggroChance` | 0.35 | шанс за проверку начать бой с торговцем или его ламой (0..1) |
-| `traderAggroRadius` | 16.0 | радиус поиска торговца и его лам |
-| `traderAggroCooldownTicks` | 600 | кулдаун после боя с торговцем или его ламой |
+| `logging` | false | write the mod's diagnostic logs; not part of the regular screen whitelist |
+| `rainRestoreIntervalTicks` | 2400 | +1 salt stage per this many ticks of precipitation |
+| `stoneRestoreDelayTicks` | 24000 | restore from stone to the full stage |
+| `calciteRestoreMinTicks` | 3600 | minimum delay for `depleted_calcite` to return to mountain calcite during precipitation (3 minutes) |
+| `calciteRestoreMaxTicks` | 4800 | maximum delay for `depleted_calcite` to return to mountain calcite during precipitation (4 minutes) |
+| `tamingWindowTicks` | 200 | window to place the block during taming |
+| `tamingInterestRadius` | 8.0 | taming interest radius |
+| `tamingBlockPlaceRadius` | 8.0 | radius in which a placed block counts |
+| `shiftSaltRamImmunityRadius` | 16.0 | ram immunity radius while sneaking with salt |
+| `sprintSaltCheckIntervalTicks` | 5 | sprint-with-salt check interval |
+| `sprintSaltTriggerRadius` | 6.0 | radius where a sprinting player with salt provokes a ram |
+| `sprintSaltCooldownTicks` | 600 | cooldown after a sprint-with-salt ram |
+| `leashedRamCheckIntervalTicks` | 200 | interval for the leashed goat's ram chance check |
+| `leashedRamChance` | 0.4 | chance per check that a leashed goat starts a ram at a player |
+| `leashedRamTriggerRadius` | 7.0 | radius for finding a player for a leashed ram |
+| `wildLeashJumpHeight` | 10.0 | wild goat on a lead jump height, blocks |
+| `wildLeashLaunchDelayTicks` | 10 | delay from launch to the start of the air ram |
+| `wildLeashPlayerLaunchDelayTicks` | 4 | player launch delay relative to the goat |
+| `wildLeashPlayerLaunchMultiplier` | 1.0 | player vertical launch multiplier (0..1) |
+| `wildLeashAirRamTimeoutTicks` | 60 | air ram timeout before aborting |
+| `wildLeashAirRamSpeed` | 0.8 | goat homing speed toward the player in the air |
+| `startleChance` | 0.7 | startle chance per event (0..1) |
+| `startleDamageChance` | 0.1 | startle chance from taking damage (0..1) |
+| `startleDurationTicks` | 60 | how many ticks the goat lies on its side (minimum 1) |
+| `startleLightningRadius` | 6.0 | radius in which lightning startles goats (minimum 1.0) |
+| `startleExplosionRadius` | 32.0 | radius in which an explosion startles goats (minimum 0.0) |
+| `crowdCheckIntervalTicks` | 5 | goat hitbox contact check interval |
+| `crowdContactTicks` | 100 | how many ticks goats must rub hitboxes to brawl (5 s) |
+| `crowdContactGraceTicks` | 20 | allowed contact gap without resetting the timer (1 s) |
+| `crowdBrawlMinGoats` | 2 | minimum goats in a crowd brawl (2–16) |
+| `crowdBrawlCooldownTicks` | 1200 | cooldown after a crowd brawl |
+| `crowdBlockClaimRadius` | 16.0 | radius to search for the nearest salt/calcite block for the winner |
+| `crowdBlockClaimTicks` | 1200 | how many ticks the block is claimed by one goat (0 — do not claim) |
+| `offendedDurationTicks` | 100 | offense/flight duration |
+| `offendedButtRadius` | 6.0 | distance to start the retaliatory ram on failure |
+| `lickIntervalTicks` | 20 | interval between licks during taming |
+| `followDistanceStopDistance` | 2.5 | stop distance in `FOLLOW_DISTANCE` |
+| `followDurationTicks` | 1200 | `FOLLOW_DISTANCE` duration before returning to `WANDER` |
+| `pushMoodCheckIntervalTicks` | 200 | interval for the `FOLLOW_PUSH` mood check |
+| `pushMoodChance` | 0.01 | chance to enter `FOLLOW_PUSH` per check |
+| `climbMoodCheckIntervalTicks` | 200 | interval for the `CLIMB_WANDER` mood check |
+| `climbMoodChance` | 0.01 | chance to enter `CLIMB_WANDER` per check |
+| `hornCallRadius` | 104.0 | goat horn call radius |
+| `hornCapsDropChance` | 0.6 | chance per successful ram that caps fall off a wild goat (0..1); does not apply to tamed goats |
+| `followSpeed` | 1.25 | following speed multiplier |
+| `followTeleportDistance` | 12.0 | teleport at this distance from the owner |
+| `followTeleportAttempts` | 10 | number of attempts to find a safe point |
+| `followTeleportHorizontalRange` | 3 | search radius on X/Z |
+| `followTeleportVerticalRange` | 1 | search radius on Y |
+| `followTeleportIntervalTicks` | 20 | minimum interval between teleport attempts |
+| `followPathCheckIntervalTicks` | 20 | path reachability check interval |
+| `followUnreachableTeleportTicks` | 60 | how many ticks of unreachable path to tolerate |
+| `followPathTeleportMinDistance` | 3.0 | minimum distance for a teleport due to unreachable path |
+| `followClimbPlanIntervalTicks` | 40 | interval for trying to plan climbing to an unreachable owner |
+| `followClimbGoalAttempts` | 4 | how many supports near the owner to check when planning climbing |
+| `followClimbGoalHorizontalRange` | 2 | horizontal support search radius around the owner |
+| `followClimbGoalVerticalRange` | 1 | vertical support search radius around the owner |
+| `followJumpMaxHeight` | 10 | maximum height difference for a jump to the owner |
+| `followJumpMaxHorizontalDistance` | 10.0 | maximum horizontal distance for a jump to the owner |
+| `followJumpCooldownTicks` | 40 | cooldown after a jump to the owner |
+| `followJumpApproachTicks` | 120 | how many ticks the goat may walk to the jump point before teleporting |
+| `forageSearchIntervalTicks` | 80 | salt/calcite search interval |
+| `forageSearchRadius` | 10.0 | search radius |
+| `forageSearchVerticalRadius` | 4 | vertical search radius |
+| `forageLickDistance` | 1.8 | lick distance (adjacent/from above) |
+| `forageLickIntervalTicks` | 20 | interval between licks |
+| `forageLicksPerVisit` | 4 | lick limit per visit on calcite |
+| `forageVisitCooldownTicks` | 600 | personal block cooldown after a visit/unreachability |
+| `forageSeekDurationTicks` | 600 | active search duration in the cycle |
+| `forageRelaxDurationTicks` | 100 | break duration (ordinary wandering) |
+| `forageSnowDigIntervalTicks` | 10 | interval for digging one snow block |
+| `forageMaxSnowDepth` | 4 | maximum snow thickness above the target |
+| `forageSelfBuriedJumpChance` | 0.6 | chance that a snow-buried goat jumps out with a vanilla long jump |
+| `forageSelfBuriedJumpMinDepth` | 1 | minimum number of snow blocks dug per visit for this chance |
+| `calciteDepleteChance` | 0.33 | chance per lick that calcite becomes `depleted_calcite` |
+| `forageSaltLicksMin` | 1 | minimum salt licks per visit |
+| `forageSaltLicksMax` | 3 | maximum salt licks per visit |
+| `forageSaltMinStage` | 1 | stage below which normal licking does not lower a salt block (1 — leave one stage for the player) |
+| `forageVeinBlocks` | 2 | how many blocks a goat eats in one vein before leaving |
+| `forageVeinRadius` | 5.0 | vein area radius (shared ban and vein conflict) |
+| `forageVeinCooldownTicks` | 600 | shared vein area cooldown after blocks are eaten |
+| `forageCenterTolerance` | 0.12 | tolerance from the block center before digging/licking from above |
+| `forageCenterSpeed` | 0.6 | centering speed |
+| `lickHealChance` | 0.5 | healing chance per lick |
+| `healAmount` | 1.0 | how much health a lick/salted wheat heals (1.0 — half a heart) |
+| `climbBurstIntervalTicks` | 10 | pause after each vertical climbing burst |
+| `climbMaxJumpBlocks` | 3 | maximum height of one jump/pull-up or jumped non-tag block |
+| `climbSearchRadius` | 6 | horizontal radius of the local climbing path search |
+| `climbSearchVerticalRadius` | 6 | vertical radius of the local climbing path search |
+| `climbMaxSearchNodes` | 6000 | node limit for one climbing path search |
+| `climbJumpVelocityMultiplier` | 2.5 | jump strength multiplier for high climbing jumps |
+| `climbActionTimeoutTicks` | 60 | timeout of one climbing movement (step, burst, jump) |
+| `climbRouteTimeoutTicks` | 600 | timeout of the whole climbing route |
+| `climbWanderIntervalTicks` | 100 | interval of self-directed attempts to climb higher in `CLIMB_WANDER` |
+| `climbWanderGoalAttempts` | 4 | how many higher supports to check per attempt in `CLIMB_WANDER` |
+| `climbTurnSpeedDegreesPerTick` | 15 | smooth turn and tilt speed of a goat while climbing (degrees/tick) |
+| `conflictCheckIntervalTicks` | 40 | vein fight check interval |
+| `conflictFightChance` | 0.25 | chance of a fight over `rock_salt` |
+| `calciteConflictFightChance` | 0.08 | chance of a fight over calcite (rarer than salt) |
+| `conflictFightCooldownTicks` | 1200 | cooldown after a vein fight |
+| `randomFightCheckIntervalTicks` | 200 | random fight check interval |
+| `randomFightChance` | 0.005 | random fight chance |
+| `randomFightRadius` | 8.0 | opponent search radius |
+| `randomFightCooldownTicks` | 2400 | cooldown after a random fight |
+| `fightDurationTicks` | 200 | maximum fight duration |
+| `fightBreakDistance` | 12.0 | fight break distance |
+| `fightRamCooldownTicks` | 80 | pause between rams by one goat in a fight |
+| `patienceTriggerRadius` | 6.0 | radius in which a player annoys a busy wild goat |
+| `patienceCheckIntervalTicks` | 10 | patience accumulation interval |
+| `patienceAlertThresholdTicks` | 400 | “Alert” stage threshold |
+| `patienceDeadlineMinTicks` | 400 | minimum random ram deadline (20 s) |
+| `patienceDeadlineMaxTicks` | 600 | maximum random ram deadline (30 s) |
+| `patienceJumpTickMultiplier` | 2.0 | patience accumulation multiplier while the player jumps |
+| `patienceAlertSoundIntervalTicks` | 60 | warning sound interval (0 — disable) |
+| `patienceCooldownTicks` | 400 | (goat, player) pair cooldown after a hit |
+| `goatHornsPatienceMultiplier` | 0.5 | patience accumulation multiplier for an ordinary wild goat if the player wears `goat_horns` |
+| `goatHornsMotherPatienceMultiplier` | 2.0 | patience accumulation multiplier for a herd mother if the player wears `goat_horns` |
+| `herdMotherSpawnChance` | 0.15 | natural herd mother spawn chance |
+| `herdMotherChildSpawnRadius` | 3.0 | herd mother kit spawn radius |
+| `herdMotherChildCountMin` | 1 | minimum kits per mother |
+| `herdMotherChildCountMax` | 4 | maximum kits per mother |
+| `herdMotherChildFollowDistance` | 3.0 | kit follow distance behind the mother |
+| `herdMotherPatienceDeadlineTicks` | 300 | mother's patience deadline (shorter than a regular goat) |
+| `herdMotherPatienceAlertThresholdTicks` | 200 | mother's “Alert” threshold |
+| `herdMotherPatienceTriggerRadius` | 8.0 | mother's patience radius |
+| `herdMotherOutsiderFightChanceMultiplier` | 3.0 | multiplier for the mother's fight chance with outside goats |
+| `herdFormationCheckIntervalTicks` | 200 | interval for herd formation/joining checks |
+| `herdFormationChance` | 0.02 | chance to form a new group |
+| `herdFormationSearchRadius` | 10.0 | partner search radius for a group |
+| `herdJoinRadius` | 6.0 | join radius for an existing group |
+| `herdJoinChance` | 0.05 | chance to join a group |
+| `herdMaxSize` | 5 | maximum group size |
+| `herdCohesionDistance` | 6.0 | distance after which a goat moves toward its neighbor |
+| `herdFightCheckIntervalTicks` | 400 | internal fight check interval |
+| `herdInternalFightChance` | 0.13 | fight chance per pair inside a group per check |
+| `herdReformCooldownTicks` | 1200 | cooldown after a group disbands |
+| `herdDisbandDistance` | 20.0 | scattering distance that disbands the group |
+| `furRegrowLickChance` | 0.15 | fur regrowth chance per successful salt/calcite lick |
+| `curseCheckIntervalTicks` | 20 | interval for checking cursed horns in player inventories/on the ground and refreshing the “Mountain Outcast” effect |
+| `cursedRamChance` | 0.05 | chance of an extra ram at a cursed player per patience check |
+| `cursedRamRadius` | 16.0 | radius in which wild adult goats (except herd mothers) ram a cursed player and in which hunting turns into a fight |
+| `cursedHuntRadius` | 32.0 | radius in which a goat notices a cursed player in its biome and starts hunting |
+| `cursedHuntSpeed` | 1.5 | movement speed multiplier while hunting |
+| `cursedHuntSearchIntervalTicks` | 20 | cursed player search interval for hunting |
+| `dripRestoreMinTicks` | 9600 | minimum full salt restoration cycle by dripstone (0→4) |
+| `dripRestoreMaxTicks` | 10800 | maximum full salt restoration cycle by dripstone (0→4) |
+| `rideSpeedMultiplier` | 0.8 | saddled goat speed multiplier while steered by salt on a stick |
+| `rideJumpMaxHeight` | 10.0 | maximum Space jump height (1–10 blocks) |
+| `rideRamSpeedMultiplier` | 2.5 | extra speed multiplier during the ram dash |
+| `rideRamDurationTicks` | 10 | ram dash duration |
+| `rideRamCooldownTicks` | 80 | ram cooldown (4 seconds), shown via `ItemCooldown` on the stick |
+| `rideRamDamageMultiplier` | 1.5 | ram damage multiplier |
+| `rideRamKnockback` | 5.0 | target knockback multiplier on a ram (default doubled) |
+| `rideRamEaseTicks` | 1 | smooth dash ramp in/out; 0 disables |
+| `rideRamCameraLiftDegrees` | 4.0 | visual camera lift during the dash; 0 disables |
+| `rideRamCameraSmoothTicks` | 3 | camera lift and return speed |
+| `goatFurBootsAbsorbPercent` | 0.7 | share of fall damage absorbed by dipped boots **on a player** (0..1); the goat negates the remainder after −10 completely |
+| `goatFurBootsDurabilityPerDamage` | 1.0 | boot durability points per point of absorbed damage |
+| `frostbittenBootsFreezeTicksPerTick` | 0.5 | player freeze counter increase per tick in dipped boots |
+| `goatFurBootsPowderSnowSpeedMultiplier` | 0.5 | goat speed multiplier on powder snow with dipped boots (0.1..1.0) |
+| `wanderMaxDistance` | 60.0 | maximum distance from the owner for a tamed goat in `WANDER`/`CLIMB_WANDER`; beyond that — safe teleport to the owner |
+| `traderAggroCheckIntervalTicks` | 100 | tamed goat aggression check interval toward a wandering trader and its llamas |
+| `traderAggroChance` | 0.35 | chance per check to start a fight with a trader or its llama (0..1) |
+| `traderAggroRadius` | 16.0 | trader and llama search radius |
+| `traderAggroCooldownTicks` | 600 | cooldown after a fight with a trader or its llama |
 
-## Устройство проекта
+## Project layout
 
-- `src/main/java/com/justgoatthings` — общая и серверная логика. Пакеты разделены по механикам: `taming` (приручение, состояния, следование и поводок), `forage` (поиск и лиз соли/кальцита, драки), `climb` (лазанье и маршруты), `herd` (стада), `patience` (терпение), `startle` (испуг), `curse` (проклятый рог и охота), `riding` (езда), `boots` (меховые ботинки), `horn` (рога, острота, колпачки), `fur` (стрижка), `crowd` (драки толпы), `block` (соль, кальцит, точило), `world` (worldgen), `config`, `registry` и `compat` (Jade/JEI).
-- `src/client/java/com/justgoatthings` — клиентская часть: рендеры и слои козы, манжеты ботинок, колпачки, слой рогов игрока, экран инвентаря козы, камера езды и экран настроек.
-- `src/main/resources` — рецепты, теги, лут-таблицы, worldgen, модели, текстуры и локализации. Данные подготовлены вручную, без datagen.
-- Клиент отвечает только за визуал и ввод. Игровая логика, состояния и таймеры находятся на сервере; серверный конфиг читается из `config/justgoatthings.json` и перечитывается после успешного `/reload`.
+- `src/main/java/com/justgoatthings` — shared and server logic. Packages are split by mechanic: `taming` (taming, states, following, and leads), `forage` (searching for and licking salt/calcite, fights), `climb` (climbing and routes), `herd` (herds), `patience` (patience), `startle` (startle), `curse` (cursed horn and hunting), `riding` (riding), `boots` (fur boots), `horn` (horns, sharpness, caps), `fur` (shearing), `crowd` (crowd fights), `block` (salt, calcite, whetstone), `world` (worldgen), `config`, `registry`, and `compat` (Jade/JEI).
+- `src/client/java/com/justgoatthings` — client side: goat renderers and layers, boot cuffs, horn caps, the player horn layer, the goat inventory screen, the riding camera, and the settings screen.
+- `src/main/resources` — recipes, tags, loot tables, worldgen, models, textures, and localizations. Data is prepared by hand, without datagen.
+- The client handles only visuals and input. Game logic, states, and timers live on the server; the server config is read from `config/justgoatthings.json` and reloaded after a successful `/reload`.
 
-### Данные и сохранения
+### Data and saves
 
-- Состояние козы хранится в NBT в нескольких compound-полях: `JustGoatThings` (приручение, владелец, `TamedState`, таймеры, стадо и т. п.), `JustGoatPatience`, `JustGoatForaging`, а также в отдельных полях `SaddleItem`, `Saddled`, `BootsItem`, `HornCapsItem`, `Sheared`, `LeftHornSharpness`/`RightHornSharpness` и `LeftHornInstalled`/`RightHornInstalled`.
-- Быстрые клиентские признаки (флаги и некоторые предметы) синхронизируются через `SynchedEntityData`; остальное при необходимости считается из NBT или серверных данных.
-- Таймеры блоков соли, кальцита и точила хранятся в block entity и переживают перезапуск. Маршруты лазанья, бои и часть таймеров являются временными и после загрузки пересоздаются.
-- Старые миры должны загружаться; изменения worldgen применяются только к новым чанкам.
+- Goat state is stored in NBT in several compound fields: `JustGoatThings` (taming, owner, `TamedState`, timers, herd, etc.), `JustGoatPatience`, `JustGoatForaging`, and separate fields `SaddleItem`, `Saddled`, `BootsItem`, `HornCapsItem`, `Sheared`, `LeftHornSharpness`/`RightHornSharpness`, and `LeftHornInstalled`/`RightHornInstalled`.
+- Fast client indicators (flags and some items) are synced via `SynchedEntityData`; the rest is computed from NBT or server data when needed.
+- Timers for salt, calcite, and whetstone blocks are stored in block entities and survive a restart. Climbing routes, fights, and some timers are temporary and are recreated after loading.
+- Old worlds must load; worldgen changes apply only to new chunks.
 
-### Миксины и клиент
+### Mixins and client
 
-- Миксины используются только там, где без них нельзя: ванильный AI козы (Brain/Activity вместо старого GoalSelector), условия тарана, установка рогов, поведение капельника, рендер шерсти, рогов, колпачков и ботинок.
-- Отдельные клиентские миксины отвечают за позу лазанья, камеру езды, слой колпачков, манжеты ботинок и слой рогов игрока. Fresh Animations/EMF поддерживаются через живую модель рендерера: позы и границы частей берутся из текущей модели, без новой зависимости от EMF.
-- Своих жидкостей и блочных тегов соли нет; единственная новая текстура кальцита — отдельная текстура `depleted_calcite`, `mountain_calcite` использует ванильную. Соль ищется через `#c:dusts/salt`, лазанье — через `#minecraft:goats_spawnable_on`, потери рогов — через `#minecraft:snaps_goat_horn`.
+- Mixins are used only where unavoidable: vanilla goat AI (Brain/Activity instead of the old GoalSelector), ram conditions, horn installation, dripstone behavior, and rendering of fur, horns, caps, and boots.
+- Separate client mixins handle the climbing pose, riding camera, horn cap layer, boot cuffs, and player horn layer. Fresh Animations/EMF are supported through the live renderer model: poses and part bounds are taken from the current model, without a new EMF dependency.
+- There are no custom fluids or salt block tags; the only new calcite texture is the separate `depleted_calcite` texture, while `mountain_calcite` uses the vanilla one. Salt is found via `#c:dusts/salt`, climbing via `#minecraft:goats_spawnable_on`, and horn loss via `#minecraft:snaps_goat_horn`.
 
-### Особенности 26.3
+### Minecraft 26.3 specifics
 
-- У козы нет `GoalSelector`: поведение собрано на Brain и собственных Activity (`taming`, `foraging`, `fighting`, `climbing`, `herding`, `startled`, `outcast_hunt`, `justgoatthings:following`, `riding`).
-- Сохранение сущностей и блоков идёт через `ValueInput`/`ValueOutput`, а не через `CompoundTag`.
-- Класса `ArmorItem` в 26.3 нет: броня ботинок задаётся через `Item.Properties.humanoidArmor` и собственный `ArmorMaterial`.
-- Ванильный таран козы ищет цель на дистанции 4–7 блоков; собственные бои и триггеры используют общую серверную боевую систему.
-- Генерация `rock_salt` и горного кальцита выполнена собственными configured/placed features; старые чанки не перегенерируются.
+- Goats have no `GoalSelector`: behavior is built on Brain and custom Activity (`taming`, `foraging`, `fighting`, `climbing`, `herding`, `startled`, `outcast_hunt`, `justgoatthings:following`, `riding`).
+- Entity and block saving goes through `ValueInput`/`ValueOutput`, not `CompoundTag`.
+- Class `ArmorItem` does not exist in 26.3: boot armor is defined via `Item.Properties.humanoidArmor` and a custom `ArmorMaterial`.
+- Vanilla goat ram searches for a target at 4–7 blocks; custom fights and triggers use the shared server combat system.
+- Generation of `rock_salt` and mountain calcite is done by custom configured/placed features; old chunks are not regenerated.
 
-## Документация
+## Documentation
 
-- `DOCS/SPEC.md` — дизайн-спецификация механик и границ изменений.
-- `TECH_NOTES.md` — подробные технические заметки по API 26.3 и фактической реализации.
+- `DOCS/SPEC.md` — design specification of mechanics and change boundaries.
+- `TECH_NOTES.md` — detailed technical notes on the 26.3 API and actual implementation.
 
-## Лицензия
+## License
 
-Проект распространяется под лицензией MIT; текст — в `LICENSE`.
+The project is distributed under the MIT license; see `LICENSE`.
