@@ -2347,6 +2347,7 @@
 - Иконка мода заменена на новую: `src/main/resources/assets/justgoatthings/icon.png` (имя файла уже было `icon.png`); ссылка в `fabric.mod.json` не менялась.
 - Описание мода в `fabric.mod.json` заменено на новое английское. Перевод добавлен в `en_us.json`/`ru_ru.json`: `modmenu.descriptionTranslation.justgoatthings` (Mod Menu) и `fml.menu.mods.info.description.justgoatthings` (NeoForge, на будущее).
 - README/README_RU: версия и имена jar обновлены.
+- Автор мода в `fabric.mod.json` — только `quxxciy`; правило закреплено в `AGENTS.md`, автор также указан рядом с лицензией в `DOCS/ENVIRONMENT.md` и в разделе лицензии README.
 
 ### 84.2. Проверка
 
