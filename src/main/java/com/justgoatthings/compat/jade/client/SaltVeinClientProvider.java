@@ -34,14 +34,14 @@ public enum SaltVeinClientProvider implements IBlockComponentProvider {
 		int maxSalt = data.getIntOr(SaltVeinJadeData.MAX_SALT, 0);
 		int regenPercent = data.getIntOr(SaltVeinJadeData.REGEN_PERCENT, 0);
 
-		if (block == ModBlocks.DEPLETED_CALCITE) {
+		if (block == ModBlocks.DEPLETED_CALCITE.get()) {
 			tooltip.add(Component.translatable(REGEN_KEY, regenPercent));
 			return;
 		}
 
 		tooltip.add(Component.translatable(SALT_KEY, salt, maxSalt));
 
-		if (block == ModBlocks.ROCK_SALT && salt < maxSalt) {
+		if (block == ModBlocks.ROCK_SALT.get() && salt < maxSalt) {
 			tooltip.add(Component.translatable(REGEN_KEY, regenPercent));
 		}
 	}

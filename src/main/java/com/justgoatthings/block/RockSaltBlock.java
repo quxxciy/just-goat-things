@@ -53,7 +53,7 @@ public class RockSaltBlock extends BaseEntityBlock {
 	) {
 		return level.isClientSide()
 			? null
-			: createTickerHelper(type, ModBlockEntities.ROCK_SALT, RockSaltBlockEntity::serverTick);
+			: createTickerHelper(type, ModBlockEntities.ROCK_SALT.get(), RockSaltBlockEntity::serverTick);
 	}
 
 	@Override

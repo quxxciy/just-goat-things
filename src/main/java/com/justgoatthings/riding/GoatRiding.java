@@ -12,8 +12,8 @@ import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.taming.GoatTaming;
 import com.justgoatthings.taming.GoatTamingData;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -125,12 +125,7 @@ public final class GoatRiding {
 			return;
 		}
 
-		serverPlayer.openMenu(new ExtendedMenuProvider<Integer>() {
-			@Override
-			public Integer getScreenOpeningData(ServerPlayer player) {
-				return goat.getId();
-			}
-
+		serverPlayer.openMenu(new MenuProvider() {
 			@Override
 			public Component getDisplayName() {
 				return goat.getDisplayName();
@@ -140,7 +135,7 @@ public final class GoatRiding {
 			public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
 				return new GoatInventoryMenu(containerId, inventory, goat);
 			}
-		});
+		}, buffer -> buffer.writeVarInt(goat.getId()));
 		log("INVENTORY open goat=" + GoatTaming.goatDesc(goat) + " player=" + GoatTaming.playerDesc(player));
 	}
 
@@ -157,12 +152,12 @@ public final class GoatRiding {
 	}
 
 	public static boolean isHoldingControl(Player player) {
-		return player.getMainHandItem().is(ModItems.SALT_ON_A_STICK)
-			|| player.getOffhandItem().is(ModItems.SALT_ON_A_STICK);
+		return player.getMainHandItem().is(ModItems.SALT_ON_A_STICK.get())
+			|| player.getOffhandItem().is(ModItems.SALT_ON_A_STICK.get());
 	}
 
 	public static boolean isHoldingControlInMainHand(Player player) {
-		return player.getMainHandItem().is(ModItems.SALT_ON_A_STICK);
+		return player.getMainHandItem().is(ModItems.SALT_ON_A_STICK.get());
 	}
 
 	public static boolean isOwner(Goat goat, Player player) {
@@ -688,10 +683,10 @@ public final class GoatRiding {
 
 		// Old saves only had the Saddled flag. Convert it to a real saddle item in the new slot.
 		if (saddle.isEmpty() && oldSaddled) {
-			saddle = new ItemStack(ModItems.GOAT_SADDLE);
+			saddle = new ItemStack(ModItems.GOAT_SADDLE.get());
 		}
 
-		if (!saddle.is(ModItems.GOAT_SADDLE)) {
+		if (!saddle.is(ModItems.GOAT_SADDLE.get())) {
 			saddle = ItemStack.EMPTY;
 		}
 
@@ -720,7 +715,7 @@ public final class GoatRiding {
 		cancel(level, goat);
 		data(goat).setSaddle(ItemStack.EMPTY);
 		setSaddled(goat, false);
-		ItemStack dropped = saddle.isEmpty() ? new ItemStack(ModItems.GOAT_SADDLE) : saddle;
+		ItemStack dropped = saddle.isEmpty() ? new ItemStack(ModItems.GOAT_SADDLE.get()) : saddle;
 		goat.spawnAtLocation(level, dropped);
 		log("DEATH saddle dropped goat=" + GoatTaming.goatDesc(goat));
 	}

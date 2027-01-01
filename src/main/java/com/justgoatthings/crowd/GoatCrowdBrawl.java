@@ -348,9 +348,9 @@ public final class GoatCrowdBrawl {
 	private static boolean isCrowdBlockCandidate(ServerLevel level, BlockPos pos, long now) {
 		BlockState state = level.getBlockState(pos);
 
-		if (state.is(ModBlocks.MOUNTAIN_CALCITE)) {
+		if (state.is(ModBlocks.MOUNTAIN_CALCITE.get())) {
 			// Salted calcite is always a valid crowd prize when accessible.
-		} else if (state.is(ModBlocks.ROCK_SALT)) {
+		} else if (state.is(ModBlocks.ROCK_SALT.get())) {
 			if (state.getValue(RockSaltBlock.STAGE) <= JustGoatThingsConfig.forageSaltMinStage()) {
 				return false;
 			}

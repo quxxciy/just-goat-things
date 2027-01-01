@@ -85,7 +85,7 @@ public final class GoatHornCapsContainer implements Container {
 
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
-		return slot == 0 && stack.is(ModItems.GOAT_HORN_CAPS) && GoatHornCaps.canUseSlot(this.goat);
+		return slot == 0 && stack.is(ModItems.GOAT_HORN_CAPS.get()) && GoatHornCaps.canUseSlot(this.goat);
 	}
 
 	@Override

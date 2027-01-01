@@ -20,7 +20,7 @@ public class GoatWhetstoneBlockEntity extends BlockEntity {
 	private int durability = -1;
 
 	public GoatWhetstoneBlockEntity(BlockPos pos, BlockState state) {
-		super(ModBlockEntities.WHETSTONE, pos, state);
+		super(ModBlockEntities.WHETSTONE.get(), pos, state);
 	}
 
 	public static int totalDurability() {

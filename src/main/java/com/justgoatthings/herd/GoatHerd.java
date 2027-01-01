@@ -6,12 +6,10 @@ import com.justgoatthings.config.JustGoatThingsConfig;
 import com.justgoatthings.forage.GoatForage;
 import com.justgoatthings.startle.GoatStartle;
 import com.justgoatthings.taming.GoatTaming;
-import net.fabricmc.fabric.api.event.lifecycle.v1.EntityLoadData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +19,7 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -168,16 +167,24 @@ public final class GoatHerd {
 		}
 	}
 
-	public static void onEntityLoad(Entity entity, ServerLevel level) {
-		if (!(entity instanceof Goat goat) || goat.isBaby() || GoatTaming.isTamed(goat)) {
+	public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+		if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Goat goat)) {
 			return;
 		}
 
-		if (!(entity instanceof EntityLoadData loadData) || loadData.isLoadedFromDisk()) {
+		// A goat read back from disk already had its one-time herd roll when it first spawned. NeoForge persists
+		// the spawn reason on Mob, so a fresh entity still exposes NATURAL/CHUNK_GENERATION here.
+		if (event.loadedFromDisk()) {
 			return;
 		}
 
-		EntitySpawnReason reason = loadData.spawnReason();
+		onEntityLoad(goat, level, goat.getSpawnType());
+	}
+
+	private static void onEntityLoad(Goat goat, ServerLevel level, EntitySpawnReason reason) {
+		if (goat.isBaby() || GoatTaming.isTamed(goat)) {
+			return;
+		}
 
 		if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) {
 			return;

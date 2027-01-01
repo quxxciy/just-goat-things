@@ -11,35 +11,48 @@ import me.shedaniel.autoconfig.annotation.ConfigEntry;
 import me.shedaniel.autoconfig.util.Utils;
 import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.Collections;
 
-public class JustGoatThingsClient implements ClientModInitializer {
-	@Override
-	public void onInitializeClient() {
+public final class JustGoatThingsClient {
+	private JustGoatThingsClient() {
+	}
+
+	public static void init(IEventBus modEventBus, ModContainer modContainer) {
+		// NeoForge's mod list opens this screen; this replaces the Fabric Mod Menu entrypoint.
+		IConfigScreenFactory configScreenFactory = (container, parent) -> JustGoatThingsConfigScreen.create(parent);
+		modContainer.registerExtensionPoint(IConfigScreenFactory.class, configScreenFactory);
 		registerConfigGuiProviders();
-		MenuScreens.register(ModMenus.GOAT_INVENTORY, GoatInventoryScreen::new);
-		ClientTickEvents.END_CLIENT_TICK.register(client -> GoatRideCamera.tick());
+		modEventBus.addListener(RegisterMenuScreensEvent.class, event ->
+			event.register(ModMenus.GOAT_INVENTORY.get(), GoatInventoryScreen::new)
+		);
+		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> GoatRideCamera.tick());
 		registerItemTooltips();
 	}
 
 	private static void registerItemTooltips() {
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> {
+			var stack = event.getItemStack();
+			var lines = event.getToolTip();
+
 			if (stack.is(Items.GOAT_HORN) && GoatHorns.hasSharpnessData(stack)) {
 				lines.add(GoatHorns.itemTooltip(stack));
 			}
 
-			if (stack.is(ModItems.HORN_SHEARS)) {
+			if (stack.is(ModItems.HORN_SHEARS.get())) {
 				lines.add(Component.translatable("tooltip.justgoatthings.horn_shears"));
 			}
 
-			if (stack.is(ModBlocks.GOAT_WHETSTONE.asItem())) {
+			if (stack.is(ModBlocks.GOAT_WHETSTONE.get().asItem())) {
 				lines.add(Component.translatable("tooltip.justgoatthings.goat_whetstone"));
 			}
 

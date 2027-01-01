@@ -49,7 +49,7 @@ public final class SaltOnAStickItem extends Item {
 
 		ItemStack stack = player.getMainHandItem();
 
-		if (!stack.is(ModItems.SALT_ON_A_STICK) || player.getCooldowns().isOnCooldown(stack)) {
+		if (!stack.is(ModItems.SALT_ON_A_STICK.get()) || player.getCooldowns().isOnCooldown(stack)) {
 			return InteractionResult.PASS;
 		}
 

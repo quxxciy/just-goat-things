@@ -30,7 +30,7 @@ public class RockSaltBlockEntity extends BlockEntity {
 	private @Nullable UUID tamingSession;
 
 	public RockSaltBlockEntity(BlockPos pos, BlockState state) {
-		super(ModBlockEntities.ROCK_SALT, pos, state);
+		super(ModBlockEntities.ROCK_SALT.get(), pos, state);
 	}
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, RockSaltBlockEntity rockSalt) {

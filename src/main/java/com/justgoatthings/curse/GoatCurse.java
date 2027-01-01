@@ -49,7 +49,7 @@ public final class GoatCurse {
 	}
 
 	public static boolean isCursedHorn(ItemStack stack) {
-		return stack.is(ModItems.CURSED_GOAT_HORN);
+		return stack.is(ModItems.CURSED_GOAT_HORN.get());
 	}
 
 	public static Optional<UUID> getOwner(ItemStack stack) {

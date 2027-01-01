@@ -1,6 +1,6 @@
 # Just Goat Things
 
-A mod for Minecraft Java Edition **26.1.2** on **Fabric**. Mod ID: `justgoatthings`; package: `com.justgoatthings`. Version: **0.8-beta+26.1.2**.
+A mod for Minecraft Java Edition **26.1.2** on **NeoForge**. Mod ID: `justgoatthings`; package: `com.justgoatthings`. Version: **0.8-beta+26.1.2**.
 
 ## About
 
@@ -15,10 +15,10 @@ Just Goat Things turns vanilla goats into mountain animals: they search for and 
 
 ## Requirements and building
 
-- Minecraft Java Edition **26.1.2**, Fabric Loader **0.20.1+**, Java **25**.
-- Required dependencies: **Fabric API 0.155.5+26.1.2** and **Cloth Config API 26.1.170+fabric**.
-- Optional: **Mod Menu 18.0.2** (settings screen), **Jade 26.1.11+fabric** and **JEI 29.54.0.123** (tooltips and recipes). JEI 29.54.0.123 needs its own required libraries, **MezzConfig 0.7.6** and **MezzConfig GUI mc26.1.2-0.8.1** (both available for 26.1.2).
-- For the Fresh Animations/EMF integration: **Fresh Animations 1.11.3**, **Entity Model Features (EMF) 3.3.17-fabric-26.1** and **Entity Texture Features (ETF) 7.2.11-fabric-26.1**.
+- Minecraft Java Edition **26.1.2**, NeoForge **26.1.2.130+**, Java **25**.
+- Required dependencies: **Cloth Config API 26.1.170+neoforge** (includes AutoConfig).
+- Optional: **Jade 26.1.12+neoforge** (tooltips) and **JEI 29.54.0.123** (recipes). The NeoForge build of JEI 29.54.0.123 declares a required dependency on **MezzConfig 0.7.6** for NeoForge; **MezzConfig GUI** is optional on this loader.
+- For the Fresh Animations/EMF integration: **Fresh Animations 1.11.3**, **Entity Model Features (EMF) 3.3.17-neoforge-26.1** and **Entity Texture Features (ETF) 7.2.11-neoforge-26.1**.
 - Build with the Gradle wrapper. On Windows use `gradlew.bat`; on Linux/macOS use `./gradlew`.
 
 ```powershell
@@ -29,7 +29,7 @@ Just Goat Things turns vanilla goats into mountain animals: they search for and 
 
 The built jar is `build/libs/justgoatthings-0.8-beta+26.1.2.jar`. Sources: `build/libs/justgoatthings-0.8-beta+26.1.2-sources.jar`; do not put the sources jar in the `mods` folder. To play in your own instance, put the mod jar and the required dependencies in `mods`.
 
-Jade and JEI are soft dependencies: the mod works without them, and integration classes are loaded only when the corresponding mods are present. Mod Menu is optional too: mechanics work without it, but there is no in-game settings screen.
+Jade and JEI are soft dependencies: the mod works without them, and integration classes are loaded only when the corresponding mods are present. The settings screen is provided through NeoForge's mod list (Cloth Config's config button); mechanics work without opening it.
 
 ## Game mechanics
 
@@ -153,7 +153,7 @@ Jade and JEI are soft dependencies: the mod works without them, and integration 
 
 ### Jade and JEI integrations (optional)
 
-Jade and JEI are soft dependencies: the mod loads and works without them. Integration classes are not required dependencies, and the `jade` and `jei_mod_plugin` entrypoints are called only by those mods.
+Jade and JEI are soft dependencies: the mod loads and works without them. Integration classes are not required dependencies: Jade discovers the `@WailaPlugin` class and JEI discovers the `@JeiPlugin` class by annotation scanning, and only when the corresponding mod loads.
 
 **Jade.** Tooltip behavior:
 
@@ -193,7 +193,7 @@ The category shows the existing shearing mechanic: right-click an adult unsheare
 - Generation runs at the `TOP_LAYER_MODIFICATION` step, after `freeze_top_layer`, using `MOTION_BLOCKING`. The top non-empty block is taken; if it is stone, snow, or ice, it is replaced with `rock_salt`. That leaves air above the deposit rather than fresh snow/ice.
 - Clusters are small and sit near the surface/on slopes; a goat can reach them.
 - Old chunks are not regenerated; new veins appear only in new chunks.
-- Parameters are in `src/main/resources/data/justgoatthings/worldgen/feature/rock_salt_ore.json` and `placed_feature/rock_salt_ore.json`.
+- Parameters are in `src/main/resources/data/justgoatthings/worldgen/configured_feature/rock_salt_ore.json` and `placed_feature/rock_salt_ore.json`; the biome assignment is `data/justgoatthings/neoforge/biome_modifier/rock_salt_ore.json`.
 
 ### Taming
 
@@ -476,11 +476,11 @@ G.O.A.T. counts both a player's ride ram and a vanilla/custom ram by the owner's
 
 File: `config/justgoatthings.json` (in a dev run — `run/config/justgoatthings.json`). All values are server-side and are read on server start and after a successful `/reload`. The file is managed by Cloth Config AutoConfig: class `JustGoatThingsConfig` implements `ConfigData`, is annotated with `@Config(name = "justgoatthings")`, and is registered via `AutoConfig.register(JustGoatThingsConfig.class, GsonConfigSerializer::new)`.
 
-The settings screen opens through Mod Menu: mod list → Just Goat Things → Configure. Labels, tooltips, and limits come from AutoConfig annotations and `en_us`/`ru_ru` localizations. Integer fields are shown as text fields with a lower-bound check (a slider over a range up to `Integer.MAX_VALUE` is inconvenient), and decimal fields as regular fields with a hint about the bounds. The limits in `validatePostLoad()` are the source of truth; they are applied on load and `/reload`.
+The settings screen opens through the NeoForge mod list: Mods → Just Goat Things → Config. Labels, tooltips, and limits come from AutoConfig annotations and `en_us`/`ru_ru` localizations. Integer fields are shown as text fields with a lower-bound check (a slider over a range up to `Integer.MAX_VALUE` is inconvenient), and decimal fields as regular fields with a hint about the bounds. The limits in `validatePostLoad()` are the source of truth; they are applied on load and `/reload`.
 
-**Important:** the Mod Menu screen is client-side. In singleplayer/an integrated server, client and server are one process, so changes are immediately visible to the local server. On a dedicated server the screen changes only the client's `config/justgoatthings.json` and does not affect the server: there, edit the config on the server and then run `/reload` or restart.
+**Important:** the settings screen is client-side. In singleplayer/an integrated server, client and server are one process, so changes are immediately visible to the local server. On a dedicated server the screen changes only the client's `config/justgoatthings.json` and does not affect the server: there, edit the config on the server and then run `/reload` or restart.
 
-**Developer mode.** By default the Mod Menu screen shows only the “regular” fields from the `JustGoatThingsConfigScreen` whitelist: `rainRestoreIntervalTicks`, `stoneRestoreDelayTicks`, `tamingWindowTicks`, `tamingInterestRadius`, `hornCallRadius`, `hornMaxSharpness`, `herdMaxSize`, `herdMotherSpawnChance`, `rideSpeedMultiplier`, `goatFurBootsAbsorbPercent`, `startleChance`. Other parameters do not appear in the screen and are edited through the file. The `developerMode` field (default `false`) is not shown in the GUI: to open the full screen with all fields, set `"developerMode": true` in `config/justgoatthings.json` and restart the game or run `/reload`. This is a UI lock, not security: anyone with access to the config file can enable the flag themselves.
+**Developer mode.** By default the settings screen shows only the “regular” fields from the `JustGoatThingsConfigScreen` whitelist: `rainRestoreIntervalTicks`, `stoneRestoreDelayTicks`, `tamingWindowTicks`, `tamingInterestRadius`, `hornCallRadius`, `hornMaxSharpness`, `herdMaxSize`, `herdMotherSpawnChance`, `rideSpeedMultiplier`, `goatFurBootsAbsorbPercent`, `startleChance`. Other parameters do not appear in the screen and are edited through the file. The `developerMode` field (default `false`) is not shown in the GUI: to open the full screen with all fields, set `"developerMode": true` in `config/justgoatthings.json` and restart the game or run `/reload`. This is a UI lock, not security: anyone with access to the config file can enable the flag themselves.
 
 **Logging.** The `logging` field (default `false`) is not part of the regular screen whitelist; it can be set manually in the config file, and in the full developer-mode screen it is shown with a tooltip. While the flag is off, the mod does not write its diagnostic lines (`[taming]`, `[forage]`, `[herd]`, `[boots]`, etc.) to the game log. To enable them for debugging, set `"logging": true` in `config/justgoatthings.json` and restart the server/game or run `/reload`; after checking, set it back to `false`.
 
@@ -654,8 +654,8 @@ The settings screen opens through Mod Menu: mod list → Just Goat Things → Co
 
 ## Project layout
 
-- `src/main/java/com/justgoatthings` — shared and server logic. Packages are split by mechanic: `taming` (taming, states, following, and leads), `forage` (searching for and licking salt/calcite, fights), `climb` (climbing and routes), `herd` (herds), `patience` (patience), `startle` (startle), `curse` (cursed horn and hunting), `riding` (riding), `boots` (fur boots), `horn` (horns, sharpness, caps), `fur` (shearing), `crowd` (crowd fights), `block` (salt, calcite, whetstone), `world` (worldgen), `config`, `registry`, and `compat` (Jade/JEI).
-- `src/client/java/com/justgoatthings` — client side: goat renderers and layers, boot cuffs, horn caps, the player horn layer, the goat inventory screen, the riding camera, and the settings screen.
+- `src/main/java/com/justgoatthings` — common and server logic, plus the client-only classes in the same source set (NeoForge loads them only through the client-gated setup). Packages are split by mechanic: `taming` (taming, states, following, and leads), `forage` (searching for and licking salt/calcite, fights), `climb` (climbing and routes), `herd` (herds), `patience` (patience), `startle` (startle), `curse` (cursed horn and hunting), `riding` (riding), `boots` (fur boots), `horn` (horns, sharpness, caps), `fur` (shearing), `crowd` (crowd fights), `block` (salt, calcite, whetstone), `config`, `registry`, and `compat` (Jade/JEI).
+- Client-only classes live under `client`, `boots/client`, `fur/client`, `horn/client`, and `mixin/client`: goat renderers and layers, boot cuffs, horn caps, the player horn layer, the goat inventory screen, the riding camera, and the settings screen.
 - `src/main/resources` — recipes, tags, loot tables, worldgen, models, textures, and localizations. Data is prepared by hand, without datagen.
 - The client handles only visuals and input. Game logic, states, and timers live on the server; the server config is read from `config/justgoatthings.json` and reloaded after a successful `/reload`.
 

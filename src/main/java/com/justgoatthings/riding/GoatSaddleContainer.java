@@ -61,7 +61,7 @@ public final class GoatSaddleContainer implements Container {
 			return;
 		}
 
-		if (stack == null || stack.isEmpty() || !stack.is(ModItems.GOAT_SADDLE)) {
+		if (stack == null || stack.isEmpty() || !stack.is(ModItems.GOAT_SADDLE.get())) {
 			GoatRiding.setSaddleStack(this.goat, ItemStack.EMPTY);
 		} else {
 			GoatRiding.setSaddleStack(this.goat, stack.copyWithCount(1));
@@ -86,7 +86,7 @@ public final class GoatSaddleContainer implements Container {
 
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
-		return slot == 0 && stack.is(ModItems.GOAT_SADDLE);
+		return slot == 0 && stack.is(ModItems.GOAT_SADDLE.get());
 	}
 
 	@Override

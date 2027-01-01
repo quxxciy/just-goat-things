@@ -43,7 +43,7 @@ public final class GoatShearing {
 		int count = 1 + level.getRandom().nextInt(3);
 
 		for (int i = 0; i < count; i++) {
-			goat.spawnAtLocation(level, new ItemStack(ModItems.GOAT_FUR), 1.0F);
+			goat.spawnAtLocation(level, new ItemStack(ModItems.GOAT_FUR.get()), 1.0F);
 		}
 
 		setSheared(goat, true);

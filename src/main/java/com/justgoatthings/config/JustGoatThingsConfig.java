@@ -6,7 +6,12 @@ import me.shedaniel.autoconfig.ConfigHolder;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import com.justgoatthings.JustGoatThings;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Server-side configuration persisted by Cloth Config AutoConfig as {@code config/justgoatthings.json}.
@@ -30,12 +35,16 @@ public final class JustGoatThingsConfig implements ConfigData {
 
 		holder = AutoConfig.register(JustGoatThingsConfig.class, GsonConfigSerializer::new);
 
-		ServerLifecycleEvents.SERVER_STARTING.register(server -> load());
-		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> {
-			if (success) {
-				load();
-			}
-		});
+		NeoForge.EVENT_BUS.addListener(ServerStartingEvent.class, event -> load());
+		NeoForge.EVENT_BUS.addListener(AddServerReloadListenersEvent.class, event -> event.addListener(
+			JustGoatThings.id("config"),
+			// Apply on the reload worker thread: scheduling on reloadExecutor can deadlock while the server thread
+			// waits for the reload to finish.
+			(currentReload, taskExecutor, preparationBarrier, reloadExecutor) ->
+				CompletableFuture.supplyAsync(() -> null, taskExecutor)
+					.thenCompose(preparationBarrier::wait)
+					.thenRun(JustGoatThingsConfig::load)
+		));
 	}
 
 	/**

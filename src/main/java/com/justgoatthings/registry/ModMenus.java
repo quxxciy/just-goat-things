@@ -2,26 +2,27 @@ package com.justgoatthings.registry;
 
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.riding.GoatInventoryMenu;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.inventory.MenuType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModMenus {
-	public static final MenuType<GoatInventoryMenu> GOAT_INVENTORY = Registry.register(
+	private static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(
 		BuiltInRegistries.MENU,
-		JustGoatThings.id("goat_inventory"),
-		new ExtendedMenuType<>(
-			(containerId, inventory, goatId) -> new GoatInventoryMenu(containerId, inventory, goatId),
-			ByteBufCodecs.VAR_INT
-		)
+		JustGoatThings.MOD_ID
 	);
+	public static final DeferredHolder<MenuType<?>, MenuType<GoatInventoryMenu>> GOAT_INVENTORY =
+		MENU_TYPES.register("goat_inventory", () -> IMenuTypeExtension.create(
+			(containerId, inventory, data) -> new GoatInventoryMenu(containerId, inventory, data.readVarInt())
+		));
 
 	private ModMenus() {
 	}
 
-	public static void register() {
-		// Static initialisation registers the menu type.
+	public static void register(IEventBus modEventBus) {
+		MENU_TYPES.register(modEventBus);
 	}
 }

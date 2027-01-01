@@ -1,107 +1,123 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'java-library'
 	id 'maven-publish'
+	id 'net.neoforged.moddev' version '2.0.152'
 }
+
+version = project.mod_version
+group = project.mod_group_id
+
+base {
+	archivesName = project.mod_id
+}
+
+// Mojang ships Java 25 to end users in 26.1.2, so mods target Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
 	maven {
-		name = "Shedaniel"
-		url = "https://maven.shedaniel.me/"
+		name = 'Shedaniel'
+		url = 'https://maven.shedaniel.me/'
 	}
 	maven {
-		name = "Terraformers"
-		url = "https://maven.terraformersmc.com/releases/"
+		name = 'BlameJared'
+		url = 'https://maven.blamejared.com'
 	}
 	maven {
-		name = "Modrinth"
-		url = "https://api.modrinth.com/maven"
-	}
-	maven {
-		name = "BlameJared"
-		url = "https://maven.blamejared.com"
+		name = 'Modrinth'
+		url = 'https://api.modrinth.com/maven'
 	}
 }
 
-loom {
-	splitEnvironmentSourceSets()
+neoForge {
+	version = project.neo_version
+
+	runs {
+		client {
+			client()
+		}
+
+		server {
+			server()
+			programArgument '--nogui'
+		}
+
+		configureEach {
+			logLevel = org.slf4j.event.Level.INFO
+		}
+	}
 
 	mods {
-		"justgoatthings" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
+		"${mod_id}" {
+			sourceSet(sourceSets.main)
 		}
 	}
 }
 
+configurations {
+	runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
-	// To change the versions see the gradle.properties file
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-	// Fabric API. This is technically optional, but you probably want it anyway.
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-
-	// Cloth Config (AutoConfig is part of it since 26.x). Required at runtime by the config class.
-	implementation "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
-
-	// Mod Menu is client-only; it is optional at runtime and supplies the config screen button.
-	implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+	// Cloth Config (with AutoConfig) is required at runtime by the config class.
+	compileOnly "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+	localRuntime "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
 
 	// Optional integrations. Both are compile-only: the mod must work without Jade/JEI installed.
-	compileOnly "maven.modrinth:jade:${project.jade_version}"
-	compileOnly "mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}"
+	compileOnly "maven.modrinth:jade:${jade_version}"
+	localRuntime "maven.modrinth:jade:${jade_version}"
+	compileOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 }
 
-processResources {
-	def version = project.version
-	inputs.property "version", version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": version
-	}
+// NeoFormRuntime's Gradle tasks default to a Java 21 toolchain. The build itself only needs Java 25, so point these
+// helper tasks at the same JVM instead of requiring every developer to install a second JDK.
+def javaExecutableName = System.getProperty('os.name').toLowerCase().contains('windows') ? 'java.exe' : 'java'
+def javaExecutablePath = "${System.getProperty('java.home')}/bin/${javaExecutableName}"
+tasks.withType(net.neoforged.nfrtgradle.NeoFormRuntimeTask).configureEach {
+	javaExecutable = javaExecutablePath
 }
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+	var replaceProperties = [
+			minecraft_version      : minecraft_version,
+			minecraft_version_range: minecraft_version_range,
+			neo_version            : neo_version,
+			neo_version_range      : neo_version_range,
+			mod_id                 : mod_id,
+			mod_name               : mod_name,
+			mod_license            : mod_license,
+			mod_version            : mod_version,
+	]
+	inputs.properties replaceProperties
+	expand replaceProperties
+	from 'src/main/templates'
+	into 'build/generated/sources/modMetadata'
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	options.encoding = 'UTF-8'
 }
 
 java {
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-	// if it is present.
-	// If you remove this line, sources will not be generated.
 	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {
 	def projectName = project.name
-	inputs.property "projectName", projectName
+	inputs.property 'projectName', projectName
 
-	from("LICENSE") {
-		rename { "${it}_$projectName"}
+	from('LICENSE') {
+		rename { "${it}_$projectName" }
 	}
 }
 
-// configure the maven publication
 publishing {
 	publications {
-		create("mavenJava", MavenPublication) {
+		create('mavenJava', MavenPublication) {
 			from components.java
 		}
-	}
-
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
 	}
 }

@@ -39,19 +39,19 @@ public final class SaltHarvest {
 			return null;
 		}
 
-		if (state.getBlock() == ModBlocks.MOUNTAIN_CALCITE) {
+		if (state.getBlock() == ModBlocks.MOUNTAIN_CALCITE.get()) {
 			if (!(level instanceof ServerLevel serverLevel)) {
 				return InteractionResult.SUCCESS;
 			}
 
-			serverLevel.setBlock(pos, ModBlocks.DEPLETED_CALCITE.defaultBlockState(), 3);
-			giveOrDrop(player, new ItemStack(ModItems.SALT_DUST));
+			serverLevel.setBlock(pos, ModBlocks.DEPLETED_CALCITE.get().defaultBlockState(), 3);
+			giveOrDrop(player, new ItemStack(ModItems.SALT_DUST.get()));
 			GoatAdvancements.award(player, GoatActions.SALT_HARVEST);
 			serverLevel.playSound(null, pos, SoundEvents.CALCITE_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
 			return InteractionResult.SUCCESS;
 		}
 
-		if (state.getBlock() == ModBlocks.ROCK_SALT) {
+		if (state.getBlock() == ModBlocks.ROCK_SALT.get()) {
 			int stage = state.getValue(RockSaltBlock.STAGE);
 			if (stage <= 0) {
 				return null;
@@ -69,7 +69,7 @@ public final class SaltHarvest {
 				rockSalt.startStoneTimer(serverLevel.getGameTime());
 			}
 
-			giveOrDrop(player, new ItemStack(ModItems.SALT_DUST));
+			giveOrDrop(player, new ItemStack(ModItems.SALT_DUST.get()));
 			serverLevel.playSound(null, pos, SoundEvents.CALCITE_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
 			return InteractionResult.SUCCESS;
 		}

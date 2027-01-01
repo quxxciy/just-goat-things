@@ -28,6 +28,7 @@ import com.justgoatthings.horn.GoatHorns;
 import com.justgoatthings.patience.GoatPatience;
 import com.justgoatthings.patience.GoatPatienceAccess;
 import com.justgoatthings.patience.GoatPatienceData;
+import com.justgoatthings.registry.ModAttachments;
 import com.justgoatthings.registry.ModItems;
 import com.justgoatthings.riding.GoatRiding;
 import com.justgoatthings.riding.GoatRidingAccess;
@@ -40,8 +41,6 @@ import com.justgoatthings.taming.GoatTamingAccess;
 import com.justgoatthings.taming.GoatTamingData;
 import com.justgoatthings.taming.WildGoatLeash;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -82,27 +81,6 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 	@Shadow
 	@Final
 	private static EntityDataAccessor<Boolean> DATA_HAS_RIGHT_HORN;
-
-	@Unique
-	private static final EntityDataAccessor<Boolean> jgt$SHEARED = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
-
-	@Unique
-	private static final EntityDataAccessor<Boolean> jgt$SADDLED = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
-
-	@Unique
-	private static final EntityDataAccessor<Integer> jgt$RIDE_RAM_TICKS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
-
-	@Unique
-	private static final EntityDataAccessor<ItemStack> jgt$BOOTS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.ITEM_STACK);
-
-	@Unique
-	private static final EntityDataAccessor<Integer> jgt$LEFT_HORN_SHARPNESS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
-
-	@Unique
-	private static final EntityDataAccessor<Integer> jgt$RIGHT_HORN_SHARPNESS = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.INT);
-
-	@Unique
-	private static final EntityDataAccessor<Boolean> jgt$HORN_CAPPED = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
 
 	@Unique
 	private boolean jgt$leftHornInstalled;
@@ -235,52 +213,52 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Override
 	public boolean jgt$isHornCapped() {
-		return ((Goat)(Object)this).getEntityData().get(jgt$HORN_CAPPED);
+		return ((Goat)(Object)this).getData(ModAttachments.HORN_CAPPED);
 	}
 
 	@Override
 	public void jgt$setHornCapped(boolean capped) {
-		((Goat)(Object)this).getEntityData().set(jgt$HORN_CAPPED, capped);
+		((Goat)(Object)this).setData(ModAttachments.HORN_CAPPED, capped);
 	}
 
 	@Override
 	public ItemStack jgt$getSyncedBoots() {
-		return ((Goat)(Object)this).getEntityData().get(jgt$BOOTS);
+		return ((Goat)(Object)this).getData(ModAttachments.BOOTS);
 	}
 
 	@Override
 	public void jgt$setSyncedBoots(ItemStack stack) {
-		((Goat)(Object)this).getEntityData().set(jgt$BOOTS, stack == null ? ItemStack.EMPTY : stack);
+		((Goat)(Object)this).setData(ModAttachments.BOOTS, stack == null ? ItemStack.EMPTY : stack);
 	}
 
 	@Override
 	public boolean jgt$isSaddled() {
-		return ((Goat)(Object)this).getEntityData().get(jgt$SADDLED);
+		return ((Goat)(Object)this).getData(ModAttachments.SADDLED);
 	}
 
 	@Override
 	public void jgt$setSaddled(boolean saddled) {
-		((Goat)(Object)this).getEntityData().set(jgt$SADDLED, saddled);
+		((Goat)(Object)this).setData(ModAttachments.SADDLED, saddled);
 	}
 
 	@Override
 	public int jgt$getRideRamTicks() {
-		return ((Goat)(Object)this).getEntityData().get(jgt$RIDE_RAM_TICKS);
+		return ((Goat)(Object)this).getData(ModAttachments.RIDE_RAM_TICKS);
 	}
 
 	@Override
 	public void jgt$setRideRamTicks(int ramTicks) {
-		((Goat)(Object)this).getEntityData().set(jgt$RIDE_RAM_TICKS, ramTicks);
+		((Goat)(Object)this).setData(ModAttachments.RIDE_RAM_TICKS, ramTicks);
 	}
 
 	@Override
 	public boolean jgt$isSheared() {
-		return ((Goat)(Object)this).getEntityData().get(jgt$SHEARED);
+		return ((Goat)(Object)this).getData(ModAttachments.SHEARED);
 	}
 
 	@Override
 	public void jgt$setSheared(boolean sheared) {
-		((Goat)(Object)this).getEntityData().set(jgt$SHEARED, sheared);
+		((Goat)(Object)this).setData(ModAttachments.SHEARED, sheared);
 	}
 
 	@Override
@@ -295,22 +273,22 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 	@Override
 	public int jgt$getLeftHornSharpness() {
-		return ((Goat)(Object)this).getEntityData().get(jgt$LEFT_HORN_SHARPNESS);
+		return ((Goat)(Object)this).getData(ModAttachments.LEFT_HORN_SHARPNESS);
 	}
 
 	@Override
 	public void jgt$setLeftHornSharpness(int sharpness) {
-		((Goat)(Object)this).getEntityData().set(jgt$LEFT_HORN_SHARPNESS, sharpness);
+		((Goat)(Object)this).setData(ModAttachments.LEFT_HORN_SHARPNESS, sharpness);
 	}
 
 	@Override
 	public int jgt$getRightHornSharpness() {
-		return ((Goat)(Object)this).getEntityData().get(jgt$RIGHT_HORN_SHARPNESS);
+		return ((Goat)(Object)this).getData(ModAttachments.RIGHT_HORN_SHARPNESS);
 	}
 
 	@Override
 	public void jgt$setRightHornSharpness(int sharpness) {
-		((Goat)(Object)this).getEntityData().set(jgt$RIGHT_HORN_SHARPNESS, sharpness);
+		((Goat)(Object)this).setData(ModAttachments.RIGHT_HORN_SHARPNESS, sharpness);
 	}
 
 	@Override
@@ -361,7 +339,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 		// Horn caps: wild goats have no inventory, so caps are put on with a right-click. Tamed goats use the inventory
 		// slot or Shift+right-click with the caps item; a plain right-click with the item returns PASS there.
-		if (stack.is(ModItems.GOAT_HORN_CAPS)) {
+		if (stack.is(ModItems.GOAT_HORN_CAPS.get())) {
 			if (goat.level() instanceof ServerLevel serverLevel) {
 				cir.setReturnValue(GoatHornCaps.equipOnGoat(serverLevel, goat, player, stack));
 			} else {
@@ -373,7 +351,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 		// Horn shears: cut a horn from the owner's tamed adult goat. Wild goats and other players' goats are denied
 		// and use the same ram-and-flee reaction as shearing/hitting a wild goat.
-		if (stack.is(ModItems.HORN_SHEARS)) {
+		if (stack.is(ModItems.HORN_SHEARS.get())) {
 			if (goat.level() instanceof ServerLevel serverLevel) {
 				cir.setReturnValue(GoatHorns.useHornShears(serverLevel, goat, player, stack, hand));
 			} else {
@@ -410,7 +388,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 
 		// Riding: a mod saddle goes on a tamed adult goat owned by the player. Mounting uses an empty hand or the
 		// salt on a stick itself, so the rider is ready to steer right away.
-		if (stack.is(ModItems.GOAT_SADDLE)) {
+		if (stack.is(ModItems.GOAT_SADDLE.get())) {
 			if (GoatRiding.canSaddle(goat, player)) {
 				if (goat.level() instanceof ServerLevel serverLevel) {
 					GoatRiding.saddle(serverLevel, goat, player, stack);
@@ -426,13 +404,13 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		// and never stops the vanilla ram. This check must run before mounting: the same click on a saddled goat
 		// must feed it (or do nothing) and never put the player on its back. A wheat stack in the other hand is
 		// treated as the feeding stack when the interacting hand is empty, so feeding from the off hand works too.
-		ItemStack feedStack = stack.is(ModItems.SALTED_WHEAT)
+		ItemStack feedStack = stack.is(ModItems.SALTED_WHEAT.get())
 			? stack
 			: (stack.isEmpty() && !player.isSecondaryUseActive()
 				? (hand == InteractionHand.MAIN_HAND ? player.getOffhandItem() : player.getMainHandItem())
 				: ItemStack.EMPTY);
 
-		if (feedStack.is(ModItems.SALTED_WHEAT) && GoatTaming.isTamed(goat)) {
+		if (feedStack.is(ModItems.SALTED_WHEAT.get()) && GoatTaming.isTamed(goat)) {
 			if (goat.isBaby()) {
 				if (goat.level() instanceof ServerLevel serverLevel) {
 					feedStack.consume(1, player);
@@ -497,8 +475,8 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 			return;
 		}
 
-		if (!stack.is(ModItems.SALTED_WHEAT)
-			&& (stack.isEmpty() || stack.is(ModItems.SALT_ON_A_STICK))
+		if (!stack.is(ModItems.SALTED_WHEAT.get())
+			&& (stack.isEmpty() || stack.is(ModItems.SALT_ON_A_STICK.get()))
 			&& GoatRiding.canMount(goat, player)) {
 			if (goat.level() instanceof ServerLevel serverLevel) {
 				GoatRiding.mount(serverLevel, goat, player);
@@ -550,7 +528,7 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		// Salted bread is deadly to goats, like a cookie to a parrot. Another player's tamed goat is protected: the
 		// attempt provokes the same ram-and-flee reaction as a hit and the bread is not consumed, so outsiders cannot
 		// poison someone else's pet. Wild goats, babies and the owner's own tamed goats still die.
-		if (stack.is(ModItems.SALTED_BREAD)) {
+		if (stack.is(ModItems.SALTED_BREAD.get())) {
 			if (goat.level() instanceof ServerLevel serverLevel) {
 				if (GoatTaming.isTamed(goat) && !GoatRiding.isOwner(goat, player)) {
 					GoatTaming.startHitReaction(
@@ -679,17 +657,6 @@ public abstract class GoatMixin implements GoatTamingAccess, GoatForageAccess, G
 		GoatCurse.tickGoat(level, goat);
 		GoatOutcastHunt.tick(level, goat);
 		GoatHerd.tick(level, goat);
-	}
-
-	@Inject(method = "defineSynchedData", at = @At("TAIL"))
-	private void jgt$defineSheared(SynchedEntityData.Builder builder, CallbackInfo ci) {
-		builder.define(jgt$SHEARED, false);
-		builder.define(jgt$SADDLED, false);
-		builder.define(jgt$RIDE_RAM_TICKS, 0);
-		builder.define(jgt$BOOTS, ItemStack.EMPTY);
-		builder.define(jgt$LEFT_HORN_SHARPNESS, GoatHorns.defaultSharpnessRaw());
-		builder.define(jgt$RIGHT_HORN_SHARPNESS, GoatHorns.defaultSharpnessRaw());
-		builder.define(jgt$HORN_CAPPED, false);
 	}
 
 	@Override

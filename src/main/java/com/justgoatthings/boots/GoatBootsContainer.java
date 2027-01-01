@@ -80,7 +80,7 @@ public final class GoatBootsContainer implements Container {
 
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
-		return slot == 0 && stack.is(ModItems.GOAT_FUR_BOOTS) && GoatFurBootsItem.isDipped(stack);
+		return slot == 0 && stack.is(ModItems.GOAT_FUR_BOOTS.get()) && GoatFurBootsItem.isDipped(stack);
 	}
 
 	@Override

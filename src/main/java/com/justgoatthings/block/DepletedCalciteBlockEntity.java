@@ -19,7 +19,7 @@ public class DepletedCalciteBlockEntity extends BlockEntity {
 	private long restoreDelayTicks;
 
 	public DepletedCalciteBlockEntity(BlockPos pos, BlockState state) {
-		super(ModBlockEntities.DEPLETED_CALCITE, pos, state);
+		super(ModBlockEntities.DEPLETED_CALCITE.get(), pos, state);
 	}
 
 	public static void serverTick(Level level, BlockPos pos, BlockState state, DepletedCalciteBlockEntity depleted) {
@@ -42,7 +42,7 @@ public class DepletedCalciteBlockEntity extends BlockEntity {
 		depleted.rainExposureTicks++;
 
 		if (depleted.rainExposureTicks >= depleted.restoreDelayTicks) {
-			level.setBlock(pos, ModBlocks.MOUNTAIN_CALCITE.defaultBlockState(), 3);
+			level.setBlock(pos, ModBlocks.MOUNTAIN_CALCITE.get().defaultBlockState(), 3);
 			return;
 		}
 

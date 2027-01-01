@@ -2,7 +2,7 @@ package com.justgoatthings.advancement;
 
 import com.justgoatthings.JustGoatThings;
 import com.justgoatthings.taming.GoatTaming;
-import net.minecraft.core.Registry;
+import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,6 +11,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,18 +24,22 @@ import java.util.UUID;
 public final class GoatAdvancements {
 	private static final int RAM_KILL_WINDOW_TICKS = 100;
 	private static final Map<UUID, RamMark> RECENT_RAMS = new HashMap<>();
-	public static final GoatActionTrigger GOAT_ACTION = Registry.register(
+	private static final DeferredRegister<CriterionTrigger<?>> TRIGGER_TYPES = DeferredRegister.create(
 		BuiltInRegistries.TRIGGER_TYPES,
-		JustGoatThings.id("goat_action"),
-		GoatActionTrigger.INSTANCE
+		JustGoatThings.MOD_ID
 	);
+	public static final GoatActionTrigger GOAT_ACTION = GoatActionTrigger.INSTANCE;
+
+	static {
+		TRIGGER_TYPES.register("goat_action", () -> GOAT_ACTION);
+	}
 
 	private GoatAdvancements() {
 	}
 
-	public static void register() {
-		// The trigger is registered by the static initializer above. Calling this method loads the class during mod
-		// initialization, before advancement JSON is parsed.
+	public static void register(IEventBus modEventBus) {
+		// Calling this method loads the class during mod initialization, before advancement JSON is parsed.
+		TRIGGER_TYPES.register(modEventBus);
 	}
 
 	public static void award(Player player, String action) {

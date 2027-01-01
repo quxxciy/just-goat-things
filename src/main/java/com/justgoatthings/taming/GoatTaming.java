@@ -129,7 +129,7 @@ public final class GoatTaming {
 	}
 
 	public static boolean isSalt(ItemStack stack) {
-		return stack.is(ModTags.SALT_DUSTS) || stack.is(ModItems.ROCK_SALT);
+		return stack.is(ModTags.SALT_DUSTS) || stack.is(ModItems.ROCK_SALT.get());
 	}
 
 	public static boolean holdsSalt(Player player) {
@@ -750,7 +750,7 @@ public final class GoatTaming {
 	}
 
 	public static void onSaltBlockPlaced(ServerLevel level, Player player, BlockPos pos, BlockState state) {
-		if (!state.is(ModBlocks.ROCK_SALT)) {
+		if (!state.is(ModBlocks.ROCK_SALT.get())) {
 			return;
 		}
 
@@ -1049,7 +1049,7 @@ public final class GoatTaming {
 
 		BlockState state = level.getBlockState(blockPos);
 
-		if (!state.is(ModBlocks.ROCK_SALT)) {
+		if (!state.is(ModBlocks.ROCK_SALT.get())) {
 			fail(level, goat, data, player, now, "block is no longer rock_salt");
 			return;
 		}

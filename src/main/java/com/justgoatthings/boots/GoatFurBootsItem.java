@@ -18,11 +18,11 @@ public final class GoatFurBootsItem extends Item {
 	}
 
 	public static boolean isBoots(ItemStack stack) {
-		return !stack.isEmpty() && stack.is(ModItems.GOAT_FUR_BOOTS);
+		return !stack.isEmpty() && stack.is(ModItems.GOAT_FUR_BOOTS.get());
 	}
 
 	public static boolean isDipped(ItemStack stack) {
-		return isBoots(stack) && Boolean.TRUE.equals(stack.get(ModDataComponents.DIPPED));
+		return isBoots(stack) && Boolean.TRUE.equals(stack.get(ModDataComponents.DIPPED.get()));
 	}
 
 	/**
@@ -30,8 +30,8 @@ public final class GoatFurBootsItem extends Item {
 	 * dipped pair, only the component combination that selects the dipped model and behaviour.
 	 */
 	public static ItemStack createDippedStack() {
-		ItemStack stack = new ItemStack(ModItems.GOAT_FUR_BOOTS);
-		stack.set(ModDataComponents.DIPPED, true);
+		ItemStack stack = new ItemStack(ModItems.GOAT_FUR_BOOTS.get());
+		stack.set(ModDataComponents.DIPPED.get(), true);
 		return stack;
 	}
 
@@ -40,13 +40,13 @@ public final class GoatFurBootsItem extends Item {
 	 * pair of goat fur boots or is already dipped. The caller owns logging.
 	 */
 	public static @Nullable UUID dip(ItemStack stack) {
-		if (!stack.is(ModItems.GOAT_FUR_BOOTS) || isDipped(stack)) {
+		if (!stack.is(ModItems.GOAT_FUR_BOOTS.get()) || isDipped(stack)) {
 			return null;
 		}
 
 		UUID id = UUID.randomUUID();
-		stack.set(ModDataComponents.DIPPED, true);
-		stack.set(ModDataComponents.BOOTS_ID, id);
+		stack.set(ModDataComponents.DIPPED.get(), true);
+		stack.set(ModDataComponents.BOOTS_ID.get(), id);
 		return id;
 	}
 }

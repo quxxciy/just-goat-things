@@ -75,7 +75,7 @@ public abstract class PointedDripstoneBlockMixin {
 			cursor.move(Direction.DOWN);
 			BlockState state = level.getBlockState(cursor);
 
-			if (state.is(ModBlocks.ROCK_SALT)) {
+			if (state.is(ModBlocks.ROCK_SALT.get())) {
 				return cursor.immutable();
 			}
 

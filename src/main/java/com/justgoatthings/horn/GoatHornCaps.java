@@ -57,7 +57,7 @@ public final class GoatHornCaps {
 
 	/** Replaces the stored stack and mirrors its presence to clients for the render layer. */
 	public static void setCaps(Goat goat, ItemStack stack) {
-		ItemStack normalized = stack == null || stack.isEmpty() || !stack.is(ModItems.GOAT_HORN_CAPS)
+		ItemStack normalized = stack == null || stack.isEmpty() || !stack.is(ModItems.GOAT_HORN_CAPS.get())
 			? ItemStack.EMPTY
 			: stack.copyWithCount(1);
 		data(goat).setCaps(normalized);
@@ -182,7 +182,7 @@ public final class GoatHornCaps {
 
 		// Keep a real saved item even if the goat currently has no horn: placement is restricted, but loaded equipment
 		// must not silently disappear. A foreign item in this field is ignored.
-		if (!caps.is(ModItems.GOAT_HORN_CAPS)) {
+		if (!caps.is(ModItems.GOAT_HORN_CAPS.get())) {
 			caps = ItemStack.EMPTY;
 		}
 

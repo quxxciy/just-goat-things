@@ -183,7 +183,7 @@ public final class GoatForage {
 			BlockPos found = findNearestTarget(level, goat, data, now);
 
 			if (found != null) {
-				int lickLimit = level.getBlockState(found).is(ModBlocks.ROCK_SALT)
+				int lickLimit = level.getBlockState(found).is(ModBlocks.ROCK_SALT.get())
 					? Mth.nextInt(
 						level.getRandom(),
 						JustGoatThingsConfig.forageSaltLicksMin(),
@@ -259,7 +259,7 @@ public final class GoatForage {
 
 			BlockState state = level.getBlockState(pos);
 
-			if (!state.is(ModBlocks.MOUNTAIN_CALCITE) && !state.is(ModBlocks.ROCK_SALT)) {
+			if (!state.is(ModBlocks.MOUNTAIN_CALCITE.get()) && !state.is(ModBlocks.ROCK_SALT.get())) {
 				continue;
 			}
 
@@ -297,11 +297,11 @@ public final class GoatForage {
 			return false;
 		}
 
-		if (state.is(ModBlocks.MOUNTAIN_CALCITE)) {
+		if (state.is(ModBlocks.MOUNTAIN_CALCITE.get())) {
 			return isAccessible(level, pos);
 		}
 
-		if (!state.is(ModBlocks.ROCK_SALT)) {
+		if (!state.is(ModBlocks.ROCK_SALT.get())) {
 			return false;
 		}
 
@@ -513,7 +513,7 @@ public final class GoatForage {
 		BlockState state = level.getBlockState(pos);
 		boolean visitEnded = false;
 
-		if (state.is(ModBlocks.ROCK_SALT)) {
+		if (state.is(ModBlocks.ROCK_SALT.get())) {
 			int stage = state.getValue(RockSaltBlock.STAGE);
 			int minStage = JustGoatThingsConfig.forageSaltMinStage();
 
@@ -536,11 +536,11 @@ public final class GoatForage {
 			if (nextStage <= minStage) {
 				visitEnded = true;
 			}
-		} else if (state.is(ModBlocks.MOUNTAIN_CALCITE)) {
+		} else if (state.is(ModBlocks.MOUNTAIN_CALCITE.get())) {
 			boolean depleted = level.getRandom().nextDouble() < JustGoatThingsConfig.calciteDepleteChance();
 
 			if (depleted) {
-				level.setBlock(pos, ModBlocks.DEPLETED_CALCITE.defaultBlockState(), 3);
+				level.setBlock(pos, ModBlocks.DEPLETED_CALCITE.get().defaultBlockState(), 3);
 				log("LICK mountain_calcite goat=" + GoatTaming.goatDesc(goat)
 					+ " block=" + pos.toShortString()
 					+ " depleted=true");
@@ -629,10 +629,10 @@ public final class GoatForage {
 		double fightChance;
 		String reason;
 
-		if (targetState.is(ModBlocks.ROCK_SALT)) {
+		if (targetState.is(ModBlocks.ROCK_SALT.get())) {
 			fightChance = JustGoatThingsConfig.conflictFightChance();
 			reason = "salt contest";
-		} else if (targetState.is(ModBlocks.MOUNTAIN_CALCITE)) {
+		} else if (targetState.is(ModBlocks.MOUNTAIN_CALCITE.get())) {
 			fightChance = JustGoatThingsConfig.calciteConflictFightChance();
 			reason = "calcite contest";
 		} else {
@@ -714,8 +714,8 @@ public final class GoatForage {
 	}
 
 	private static boolean sameForageResource(ServerLevel level, BlockPos first, BlockPos second) {
-		boolean firstIsSalt = level.getBlockState(first).is(ModBlocks.ROCK_SALT);
-		boolean secondIsSalt = level.getBlockState(second).is(ModBlocks.ROCK_SALT);
+		boolean firstIsSalt = level.getBlockState(first).is(ModBlocks.ROCK_SALT.get());
+		boolean secondIsSalt = level.getBlockState(second).is(ModBlocks.ROCK_SALT.get());
 		return firstIsSalt == secondIsSalt;
 	}
 
@@ -931,7 +931,7 @@ public final class GoatForage {
 			return false;
 		}
 
-		int lickLimit = level.getBlockState(pos).is(ModBlocks.ROCK_SALT)
+		int lickLimit = level.getBlockState(pos).is(ModBlocks.ROCK_SALT.get())
 			? Mth.nextInt(
 				level.getRandom(),
 				JustGoatThingsConfig.forageSaltLicksMin(),

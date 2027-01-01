@@ -1,6 +1,6 @@
 # Just Goat Things
 
-Мод для Minecraft Java Edition **26.1.2** на **Fabric**. Mod ID: `justgoatthings`; пакет: `com.justgoatthings`. Версия: **0.8-beta+26.1.2**.
+Мод для Minecraft Java Edition **26.1.2** на **NeoForge**. Mod ID: `justgoatthings`; пакет: `com.justgoatthings`. Версия: **0.8-beta+26.1.2**.
 
 ## О чём мод
 
@@ -15,10 +15,10 @@ Just Goat Things превращает ванильных коз в горных 
 
 ## Требования и сборка
 
-- Minecraft Java Edition **26.1.2**, Fabric Loader **0.20.1+**, Java **25**.
-- Обязательные зависимости: **Fabric API 0.155.5+26.1.2** и **Cloth Config API 26.1.170+fabric**.
-- Опционально: **Mod Menu 18.0.2** (экран настроек), **Jade 26.1.11+fabric** и **JEI 29.54.0.123** (подсказки и рецепты). Для JEI 29.54.0.123 нужны его собственные обязательные библиотеки **MezzConfig 0.7.6** и **MezzConfig GUI mc26.1.2-0.8.1** (обе есть для 26.1.2).
-- Для интеграции с Fresh Animations/EMF: **Fresh Animations 1.11.3**, **Entity Model Features (EMF) 3.3.17-fabric-26.1** и **Entity Texture Features (ETF) 7.2.11-fabric-26.1**.
+- Minecraft Java Edition **26.1.2**, NeoForge **26.1.2.130+**, Java **25**.
+- Обязательные зависимости: **Cloth Config API 26.1.170+neoforge** (включая AutoConfig).
+- Опционально: **Jade 26.1.12+neoforge** (подсказки) и **JEI 29.54.0.123** (рецепты). NeoForge-сборка JEI 29.54.0.123 объявляет обязательную зависимость от **MezzConfig 0.7.6** для NeoForge; **MezzConfig GUI** на этом загрузчике опционален.
+- Для интеграции с Fresh Animations/EMF: **Fresh Animations 1.11.3**, **Entity Model Features (EMF) 3.3.17-neoforge-26.1** и **Entity Texture Features (ETF) 7.2.11-neoforge-26.1**.
 - Сборка через Gradle wrapper. На Windows используйте `gradlew.bat`, на Linux/macOS — `./gradlew`.
 
 ```powershell
@@ -29,7 +29,7 @@ Just Goat Things превращает ванильных коз в горных 
 
 Готовый jar после сборки: `build/libs/justgoatthings-0.8-beta+26.1.2.jar`. Исходники: `build/libs/justgoatthings-0.8-beta+26.1.2-sources.jar`; в папку `mods` его класть не нужно. Для игры в своей сборке положите jar мода и обязательные зависимости в `mods`.
 
-Jade и JEI — мягкие зависимости: мод работает и без них, а классы интеграций загружаются только при наличии соответствующих модов. Mod Menu тоже необязателен: без него механики работают, но экрана настроек в игре нет.
+Jade и JEI — мягкие зависимости: мод работает и без них, а классы интеграций загружаются только при наличии соответствующих модов. Экран настроек открывается из списка модов NeoForge (кнопка конфигурации Cloth Config); механики работают и без открытия экрана.
 
 ## Игровые механики
 
@@ -153,7 +153,7 @@ Jade и JEI — мягкие зависимости: мод работает и 
 
 ### Интеграции Jade и JEI (опционально)
 
-Jade и JEI — мягкие зависимости: мод грузится и работает без них. Классы интеграций не попадают в обязательные зависимости, а entrypoint'ы `jade` и `jei_mod_plugin` вызываются только самими модами.
+Jade и JEI — мягкие зависимости: мод грузится и работает без них. Классы интеграций не попадают в обязательные зависимости: Jade находит класс с аннотацией `@WailaPlugin`, а JEI — класс с аннотацией `@JeiPlugin` сканированием аннотаций, и только когда загружается соответствующий мод.
 
 **Jade.** Поведение тултипов:
 
@@ -193,7 +193,7 @@ Jade и JEI — мягкие зависимости: мод грузится и 
 - Генерация выполняется на шаге `TOP_LAYER_MODIFICATION`, после `freeze_top_layer`, по `MOTION_BLOCKING`. Берётся верхний непустой блок; если это камень, снег или лёд, он заменяется на `rock_salt`. Поэтому над вкраплением остаётся воздух, а не свежий снег/лёд.
 - Кластеры маленькие и сидят у поверхности/на склонах; коза может до них добраться.
 - Старые чанки не перегенерируются; новые жилы появляются только в новых чанках.
-- Параметры — в `src/main/resources/data/justgoatthings/worldgen/feature/rock_salt_ore.json` и `placed_feature/rock_salt_ore.json`.
+- Параметры — в `src/main/resources/data/justgoatthings/worldgen/configured_feature/rock_salt_ore.json` и `placed_feature/rock_salt_ore.json`; привязка к биомам — в `data/justgoatthings/neoforge/biome_modifier/rock_salt_ore.json`.
 
 ### Приручение
 
@@ -476,11 +476,11 @@ G.O.A.T. учитывает и верховой таран игрока, и ва
 
 Файл: `config/justgoatthings.json` (в dev-запуске — `run/config/justgoatthings.json`). Все значения серверные, читаются при старте сервера и после успешного `/reload`. Файл ведёт Cloth Config AutoConfig: класс `JustGoatThingsConfig` реализует `ConfigData`, размечен `@Config(name = "justgoatthings")` и зарегистрирован через `AutoConfig.register(JustGoatThingsConfig.class, GsonConfigSerializer::new)`.
 
-Экран настроек открывается через Mod Menu: список модов → Just Goat Things → Configure. Подписи, подсказки и ограничения — из аннотаций AutoConfig и локализаций `en_us`/`ru_ru`. Целые поля показываются текстовыми полями с проверкой нижней границы (слайдер на диапазоне до `Integer.MAX_VALUE` неудобен), дробные — обычными полями с подсказкой о границах. Ограничения из `validatePostLoad()` — источник истины; они применяются при загрузке и `/reload`.
+Экран настроек открывается из списка модов NeoForge: Моды → Just Goat Things → Config. Подписи, подсказки и ограничения — из аннотаций AutoConfig и локализаций `en_us`/`ru_ru`. Целые поля показываются текстовыми полями с проверкой нижней границы (слайдер на диапазоне до `Integer.MAX_VALUE` неудобен), дробные — обычными полями с подсказкой о границах. Ограничения из `validatePostLoad()` — источник истины; они применяются при загрузке и `/reload`.
 
-**Важно:** экран Mod Menu клиентский. В одиночной игре/интегрированном сервере клиент и сервер — один процесс, поэтому изменения сразу видны локальному серверу. На выделенном (dedicated) сервере экран меняет только `config/justgoatthings.json` клиента и не влияет на сервер: там конфиг нужно править на сервере, после чего выполнить `/reload` или перезапуск.
+**Важно:** экран настроек клиентский. В одиночной игре/интегрированном сервере клиент и сервер — один процесс, поэтому изменения сразу видны локальному серверу. На выделенном (dedicated) сервере экран меняет только `config/justgoatthings.json` клиента и не влияет на сервер: там конфиг нужно править на сервере, после чего выполнить `/reload` или перезапуск.
 
-**Режим разработчика.** По умолчанию экран Mod Menu показывает только «обычные» поля из белого списка `JustGoatThingsConfigScreen`: `rainRestoreIntervalTicks`, `stoneRestoreDelayTicks`, `tamingWindowTicks`, `tamingInterestRadius`, `hornCallRadius`, `hornMaxSharpness`, `herdMaxSize`, `herdMotherSpawnChance`, `rideSpeedMultiplier`, `goatFurBootsAbsorbPercent`, `startleChance`. Остальные параметры в экран не попадают и правятся через файл. Поле `developerMode` (по умолчанию `false`) в GUI не показывается: чтобы открыть полный экран со всеми полями, выставьте `"developerMode": true` в `config/justgoatthings.json` и перезапустите игру или выполните `/reload`. Это UI-замок, а не защита: у кого есть доступ к файлу конфига, тот может включить флаг сам.
+**Режим разработчика.** По умолчанию экран настроек показывает только «обычные» поля из белого списка `JustGoatThingsConfigScreen`: `rainRestoreIntervalTicks`, `stoneRestoreDelayTicks`, `tamingWindowTicks`, `tamingInterestRadius`, `hornCallRadius`, `hornMaxSharpness`, `herdMaxSize`, `herdMotherSpawnChance`, `rideSpeedMultiplier`, `goatFurBootsAbsorbPercent`, `startleChance`. Остальные параметры в экран не попадают и правятся через файл. Поле `developerMode` (по умолчанию `false`) в GUI не показывается: чтобы открыть полный экран со всеми полями, выставьте `"developerMode": true` в `config/justgoatthings.json` и перезапустите игру или выполните `/reload`. Это UI-замок, а не защита: у кого есть доступ к файлу конфига, тот может включить флаг сам.
 
 **Логирование.** Поле `logging` (по умолчанию `false`) в обычный белый список экрана не входит; его можно задать в файле конфига вручную, а в полном экране режима разработчика оно показывается с подсказкой. Пока флаг выключен, мод не пишет свои диагностические строки (`[taming]`, `[forage]`, `[herd]`, `[boots]` и т. п.) в лог игры. Чтобы включить их для отладки, выставьте `"logging": true` в `config/justgoatthings.json` и перезапустите сервер/игру или выполните `/reload`; после проверки верните `false`.
 
@@ -654,8 +654,8 @@ G.O.A.T. учитывает и верховой таран игрока, и ва
 
 ## Устройство проекта
 
-- `src/main/java/com/justgoatthings` — общая и серверная логика. Пакеты разделены по механикам: `taming` (приручение, состояния, следование и поводок), `forage` (поиск и лиз соли/кальцита, драки), `climb` (лазанье и маршруты), `herd` (стада), `patience` (терпение), `startle` (испуг), `curse` (проклятый рог и охота), `riding` (езда), `boots` (меховые ботинки), `horn` (рога, острота, колпачки), `fur` (стрижка), `crowd` (драки толпы), `block` (соль, кальцит, точило), `world` (worldgen), `config`, `registry` и `compat` (Jade/JEI).
-- `src/client/java/com/justgoatthings` — клиентская часть: рендеры и слои козы, манжеты ботинок, колпачки, слой рогов игрока, экран инвентаря козы, камера езды и экран настроек.
+- `src/main/java/com/justgoatthings` — общая и серверная логика, а также клиентские классы в том же source set (NeoForge загружает их только через клиентский gated-setup). Пакеты разделены по механикам: `taming` (приручение, состояния, следование и поводок), `forage` (поиск и лиз соли/кальцита, драки), `climb` (лазанье и маршруты), `herd` (стада), `patience` (терпение), `startle` (испуг), `curse` (проклятый рог и охота), `riding` (езда), `boots` (меховые ботинки), `horn` (рога, острота, колпачки), `fur` (стрижка), `crowd` (драки толпы), `block` (соль, кальцит, точило), `config`, `registry` и `compat` (Jade/JEI).
+- Клиентские классы лежат в `client`, `boots/client`, `fur/client`, `horn/client` и `mixin/client`: рендеры и слои козы, манжеты ботинок, колпачки, слой рогов игрока, экран инвентаря козы, камера езды и экран настроек.
 - `src/main/resources` — рецепты, теги, лут-таблицы, worldgen, модели, текстуры и локализации. Данные подготовлены вручную, без datagen.
 - Клиент отвечает только за визуал и ввод. Игровая логика, состояния и таймеры находятся на сервере; серверный конфиг читается из `config/justgoatthings.json` и перечитывается после успешного `/reload`.
 

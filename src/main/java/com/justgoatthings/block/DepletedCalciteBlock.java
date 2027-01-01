@@ -39,7 +39,7 @@ public class DepletedCalciteBlock extends BaseEntityBlock {
 	) {
 		return level.isClientSide()
 			? null
-			: createTickerHelper(type, ModBlockEntities.DEPLETED_CALCITE, DepletedCalciteBlockEntity::serverTick);
+			: createTickerHelper(type, ModBlockEntities.DEPLETED_CALCITE.get(), DepletedCalciteBlockEntity::serverTick);
 	}
 
 	/**

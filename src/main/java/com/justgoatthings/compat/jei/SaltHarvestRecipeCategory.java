@@ -13,22 +13,23 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+
+import java.util.List;
 
 /**
- * JEI category for shearing a goat with shears. The catalyst is shears, the input is a goat (shown as its spawn
- * egg because this JEI version has no entity ingredient), and the result is goat fur.
+ * JEI category for harvesting salt by right-clicking a block with a pickaxe.
  */
-public class GoatShearingRecipeCategory extends AbstractRecipeCategory<GoatShearingRecipe> {
-	public static final IRecipeType<GoatShearingRecipe> RECIPE_TYPE = IRecipeType.create(
-		JustGoatThings.id("goat_shearing"),
-		GoatShearingRecipe.class
+public class SaltHarvestRecipeCategory extends AbstractRecipeCategory<SaltHarvestRecipe> {
+	public static final IRecipeType<SaltHarvestRecipe> RECIPE_TYPE = IRecipeType.create(
+		JustGoatThings.id("salt_harvest"),
+		SaltHarvestRecipe.class
 	);
 
-	private static final String TITLE_KEY = "jei.justgoatthings.goat_shearing";
+	private static final String TITLE_KEY = "jei.justgoatthings.salt_harvest";
 	private static final int WIDTH = 100;
 	private static final int HEIGHT = 46;
 	private static final int SLOT_Y = 8;
@@ -39,16 +40,19 @@ public class GoatShearingRecipeCategory extends AbstractRecipeCategory<GoatShear
 	private static final int OUTPUT_X = 79;
 	private static final int RIGHT_CLICK_ICON_X = 48;
 	private static final int RIGHT_CLICK_ICON_Y = 27;
+
+	private final List<ItemStack> pickaxes;
 	private final IDrawable rightClickIcon;
 
-	public GoatShearingRecipeCategory(IGuiHelper guiHelper) {
+	public SaltHarvestRecipeCategory(IGuiHelper guiHelper, List<ItemStack> pickaxes) {
 		super(
 			RECIPE_TYPE,
 			Component.translatable(TITLE_KEY),
-			guiHelper.createDrawableItemStack(new ItemStack(ModItems.GOAT_FUR)),
+			guiHelper.createDrawableItemStack(new ItemStack(ModItems.SALT_DUST.get())),
 			WIDTH,
 			HEIGHT
 		);
+		this.pickaxes = List.copyOf(pickaxes);
 		this.rightClickIcon = guiHelper.drawableBuilder(
 			JustGoatThings.id("textures/gui/right_click.png"),
 			0,
@@ -59,10 +63,10 @@ public class GoatShearingRecipeCategory extends AbstractRecipeCategory<GoatShear
 	}
 
 	@Override
-	public void setRecipe(IRecipeLayoutBuilder builder, GoatShearingRecipe recipe, IFocusGroup focuses) {
+	public void setRecipe(IRecipeLayoutBuilder builder, SaltHarvestRecipe recipe, IFocusGroup focuses) {
 		IRecipeSlotBuilder catalyst = builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, CATALYST_X, SLOT_Y);
 		catalyst.setStandardSlotBackground();
-		catalyst.add(new ItemStack(Items.SHEARS));
+		catalyst.addItemStacks(this.pickaxes);
 
 		builder.addInputSlot(INPUT_X, SLOT_Y)
 			.setStandardSlotBackground()
@@ -73,13 +77,13 @@ public class GoatShearingRecipeCategory extends AbstractRecipeCategory<GoatShear
 	}
 
 	@Override
-	public void createRecipeExtras(IRecipeExtrasBuilder builder, GoatShearingRecipe recipe, IFocusGroup focuses) {
+	public void createRecipeExtras(IRecipeExtrasBuilder builder, SaltHarvestRecipe recipe, IFocusGroup focuses) {
 		builder.addRecipeArrowWidget().setPosition(ARROW_X, ARROW_Y);
 	}
 
 	@Override
 	public void draw(
-		GoatShearingRecipe recipe,
+		SaltHarvestRecipe recipe,
 		IRecipeSlotsView recipeSlotsView,
 		GuiGraphicsExtractor guiGraphics,
 		double mouseX,
@@ -89,7 +93,7 @@ public class GoatShearingRecipeCategory extends AbstractRecipeCategory<GoatShear
 	}
 
 	@Override
-	public Identifier getIdentifier(GoatShearingRecipe recipe) {
-		return JustGoatThings.id("goat_shearing");
+	public Identifier getIdentifier(SaltHarvestRecipe recipe) {
+		return BuiltInRegistries.BLOCK.getKey(recipe.input());
 	}
 }

@@ -21,7 +21,7 @@ public final class PlayerGoatHornsItem extends Item {
 	}
 
 	public static boolean isWearing(ItemStack stack) {
-		return !stack.isEmpty() && stack.is(ModItems.GOAT_HORNS);
+		return !stack.isEmpty() && stack.is(ModItems.GOAT_HORNS.get());
 	}
 
 	public static boolean isWearing(Player player) {

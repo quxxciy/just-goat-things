@@ -28,7 +28,7 @@ public enum SaltVeinServerDataProvider implements IServerDataProvider<BlockAcces
 	public void appendServerData(CompoundTag data, BlockAccessor accessor) {
 		Block block = accessor.getBlock();
 
-		if (block == ModBlocks.ROCK_SALT) {
+		if (block == ModBlocks.ROCK_SALT.get()) {
 			BlockState state = accessor.getBlockState();
 			int stage = state.getValue(RockSaltBlock.STAGE);
 
@@ -38,14 +38,14 @@ public enum SaltVeinServerDataProvider implements IServerDataProvider<BlockAcces
 			return;
 		}
 
-		if (block == ModBlocks.MOUNTAIN_CALCITE) {
+		if (block == ModBlocks.MOUNTAIN_CALCITE.get()) {
 			data.putInt(SaltVeinJadeData.SALT, MOUNTAIN_CALCITE_SALT);
 			data.putInt(SaltVeinJadeData.MAX_SALT, MOUNTAIN_CALCITE_SALT);
 			data.putInt(SaltVeinJadeData.REGEN_PERCENT, 100);
 			return;
 		}
 
-		if (block == ModBlocks.DEPLETED_CALCITE) {
+		if (block == ModBlocks.DEPLETED_CALCITE.get()) {
 			int regenPercent = 0;
 
 			if (accessor.getBlockEntity() instanceof DepletedCalciteBlockEntity depleted) {
@@ -61,9 +61,9 @@ public enum SaltVeinServerDataProvider implements IServerDataProvider<BlockAcces
 	@Override
 	public boolean shouldRequestData(BlockAccessor accessor) {
 		Block block = accessor.getBlock();
-		return block == ModBlocks.ROCK_SALT
-			|| block == ModBlocks.MOUNTAIN_CALCITE
-			|| block == ModBlocks.DEPLETED_CALCITE;
+		return block == ModBlocks.ROCK_SALT.get()
+			|| block == ModBlocks.MOUNTAIN_CALCITE.get()
+			|| block == ModBlocks.DEPLETED_CALCITE.get();
 	}
 
 	@Override

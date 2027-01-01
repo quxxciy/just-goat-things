@@ -45,12 +45,12 @@ public class JustGoatThingsJeiPlugin implements IModPlugin {
 	public void registerRecipes(IRecipeRegistration registration) {
 		List<SaltHarvestRecipe> recipes = BuiltInRegistries.BLOCK.stream()
 			.filter(JustGoatThingsJeiPlugin::isSaltSource)
-			.map(block -> new SaltHarvestRecipe(block, new ItemStack(ModItems.SALT_DUST)))
+			.map(block -> new SaltHarvestRecipe(block, new ItemStack(ModItems.SALT_DUST.get())))
 			.toList();
 		registration.addRecipes(SaltHarvestRecipeCategory.RECIPE_TYPE, recipes);
 		registration.addRecipes(
 			GoatShearingRecipeCategory.RECIPE_TYPE,
-			List.of(new GoatShearingRecipe(Items.GOAT_SPAWN_EGG, new ItemStack(ModItems.GOAT_FUR)))
+			List.of(new GoatShearingRecipe(Items.GOAT_SPAWN_EGG, new ItemStack(ModItems.GOAT_FUR.get())))
 		);
 		// JEI 31.25 has a built-in ingredient info page (plain text, no input -> output grid). Registering the dipped
 		// stack here makes the dipped variant its own card and keeps the page focused on the interaction instruction.
@@ -76,7 +76,7 @@ public class JustGoatThingsJeiPlugin implements IModPlugin {
 	}
 
 	private static boolean isSaltSource(Block block) {
-		return block == ModBlocks.MOUNTAIN_CALCITE || block instanceof RockSaltBlock;
+		return block == ModBlocks.MOUNTAIN_CALCITE.get() || block instanceof RockSaltBlock;
 	}
 
 	private static List<ItemStack> pickaxes() {

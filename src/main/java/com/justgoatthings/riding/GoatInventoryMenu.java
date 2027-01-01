@@ -34,7 +34,7 @@ public final class GoatInventoryMenu extends AbstractContainerMenu {
 	private final @Nullable Goat goat;
 
 	public GoatInventoryMenu(int containerId, Inventory playerInventory, Goat goat) {
-		super(com.justgoatthings.registry.ModMenus.GOAT_INVENTORY, containerId);
+		super(com.justgoatthings.registry.ModMenus.GOAT_INVENTORY.get(), containerId);
 		this.goat = goat;
 		Container saddleContainer;
 		Container bootsContainer;
@@ -56,7 +56,7 @@ public final class GoatInventoryMenu extends AbstractContainerMenu {
 		this.addSlot(new Slot(saddleContainer, 0, 8, 18) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return stack.is(ModItems.GOAT_SADDLE);
+				return stack.is(ModItems.GOAT_SADDLE.get());
 			}
 
 			@Override
@@ -78,7 +78,7 @@ public final class GoatInventoryMenu extends AbstractContainerMenu {
 		this.addSlot(new Slot(capsContainer, 0, 8, 54) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				if (stack == null || !stack.is(ModItems.GOAT_HORN_CAPS) || goat == null) {
+				if (stack == null || !stack.is(ModItems.GOAT_HORN_CAPS.get()) || goat == null) {
 					return false;
 				}
 
@@ -161,7 +161,7 @@ public final class GoatInventoryMenu extends AbstractContainerMenu {
 			if (!this.moveItemStackTo(stack, MAIN_START, HOTBAR_END, true)) {
 				return ItemStack.EMPTY;
 			}
-		} else if (stack.is(ModItems.GOAT_SADDLE) && !this.slots.get(SADDLE_SLOT).hasItem()) {
+		} else if (stack.is(ModItems.GOAT_SADDLE.get()) && !this.slots.get(SADDLE_SLOT).hasItem()) {
 			if (!this.moveItemStackTo(stack, SADDLE_SLOT, SADDLE_SLOT + 1, false)) {
 				return ItemStack.EMPTY;
 			}
@@ -169,7 +169,7 @@ public final class GoatInventoryMenu extends AbstractContainerMenu {
 			if (!this.moveItemStackTo(stack, BOOTS_SLOT, BOOTS_SLOT + 1, false)) {
 				return ItemStack.EMPTY;
 			}
-		} else if (stack.is(ModItems.GOAT_HORN_CAPS) && !this.slots.get(CAPS_SLOT).hasItem()) {
+		} else if (stack.is(ModItems.GOAT_HORN_CAPS.get()) && !this.slots.get(CAPS_SLOT).hasItem()) {
 			if (!this.moveItemStackTo(stack, CAPS_SLOT, CAPS_SLOT + 1, false)) {
 				return ItemStack.EMPTY;
 			}
