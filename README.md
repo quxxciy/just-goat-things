@@ -1,6 +1,6 @@
-# Just Goat Things
+﻿# Just Goat Things
 
-A mod for Minecraft Java Edition **26.1.2** on **NeoForge**. Mod ID: `justgoatthings`; package: `com.justgoatthings`. Version: **0.8-beta+26.1.2**.
+A mod for Minecraft Java Edition **26.1.2** on **NeoForge**. Mod ID: `justgoatthings`; package: `com.justgoatthings`. Version: **0.8.1-beta+26.1.2**.
 
 ## About
 
@@ -27,7 +27,7 @@ Just Goat Things turns vanilla goats into mountain animals: they search for and 
 .\gradlew.bat runClient
 ```
 
-The built jar is `build/libs/justgoatthings-0.8-beta+26.1.2.jar`. Sources: `build/libs/justgoatthings-0.8-beta+26.1.2-sources.jar`; do not put the sources jar in the `mods` folder. To play in your own instance, put the mod jar and the required dependencies in `mods`.
+The built jar is `build/libs/justgoatthings-0.8.1-beta+26.1.2.jar`. Sources: `build/libs/justgoatthings-0.8.1-beta+26.1.2-sources.jar`; do not put the sources jar in the `mods` folder. To play in your own instance, put the mod jar and the required dependencies in `mods`.
 
 Jade and JEI are soft dependencies: the mod works without them, and integration classes are loaded only when the corresponding mods are present. The settings screen is provided through NeoForge's mod list (Cloth Config's config button); mechanics work without opening it.
 

@@ -2339,6 +2339,23 @@
 - Jar скопирован в PrismLauncher-инстанс `26.3` вместо предыдущего.
 - Игровая проверка сообщений (включая вариант с «Изгоем горы» и оба языка) остаётся за владельцем: `runClient` не запускался.
 
+## 84. Релиз 0.8.1-beta: иконка, описание и перевод
+
+Дата: 2027-01-01.
+
+### 84.1. Что изменено
+
+- Версия мода поднята с `0.8-beta+26.1.2` до `0.8.1-beta+26.1.2` (`gradle.properties`, README, заголовок экрана настроек в `en_us.json`/`ru_ru.json`).
+- Иконка мода заменена на новую: `src/main/resources/icon.png` (корневой `justgoatthings.png` удалён), в `neoforge.mods.toml` `iconFile="icon.png"`; копия `assets/justgoatthings/icon.png` также заменена.
+- Описание мода в `neoforge.mods.toml` заменено на новое английское. Перевод добавлен в `en_us.json`/`ru_ru.json`: `fml.menu.mods.info.description.justgoatthings` (NeoForge) и `modmenu.descriptionTranslation.justgoatthings` (Mod Menu/Fabric).
+- README/README_RU: версия и имена jar обновлены.
+
+### 84.2. Проверка
+
+- `.\gradlew.bat build --console=plain` — успешно; jar `build/libs/justgoatthings-0.8.1-beta+26.1.2.jar`.
+- В jar подтверждены `icon.png`, `neoforge.mods.toml` с новым описанием и `iconFile`, оба файла локализации.
+- Визуальная проверка иконки и описания в клиенте остаётся за владельцем.
+
 ## 83. Релиз 0.8-beta: логирование и текстура обеднённого кальцита
 
 Дата: 2027-01-01.

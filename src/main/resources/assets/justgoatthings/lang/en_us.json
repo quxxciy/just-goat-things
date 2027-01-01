@@ -1,5 +1,7 @@
 {
   "itemGroup.justgoatthings": "Just Goat Things",
+  "modmenu.descriptionTranslation.justgoatthings": "Goats with real personality: they climb walls for salt, live in herds, faint when startled, hold grudges, and let you ride them headfirst into battle.",
+  "fml.menu.mods.info.description.justgoatthings": "Goats with real personality: they climb walls for salt, live in herds, faint when startled, hold grudges, and let you ride them headfirst into battle.",
   "item.justgoatthings.salt_dust": "Salt",
   "item.justgoatthings.salted_wheat": "Salted Wheat",
   "item.justgoatthings.salted_bread": "Salted Bread",
@@ -40,7 +42,7 @@
   "jei.justgoatthings.goat_fur_boots.dip": "Dip the goat fur boots in powder snow.",
   "jei.justgoatthings.goat_fur_boots.dip.details": "Right-click a powder snow block with the boots. Do not drop them (Q) and do not craft them in a crafting table.",
 
-  "text.autoconfig.justgoatthings.title": "Just Goat Things Settings 0.8-beta",
+  "text.autoconfig.justgoatthings.title": "Just Goat Things Settings 0.8.1-beta",
   "text.autoconfig.justgoatthings.category.default": "Settings",
   "text.autoconfig.justgoatthings.description.basic": "Basic settings. Advanced settings are available after setting \"developerMode\": true in config/justgoatthings.json.",
   "text.autoconfig.justgoatthings.option.logging": "Logging",
