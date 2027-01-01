@@ -1,6 +1,6 @@
-# Just Goat Things
+﻿# Just Goat Things
 
-Мод для Minecraft Java Edition **26.3** на **Fabric**. Mod ID: `justgoatthings`; пакет: `com.justgoatthings`. Версия: **0.8-beta**.
+Мод для Minecraft Java Edition **26.3** на **Fabric**. Mod ID: `justgoatthings`; пакет: `com.justgoatthings`. Версия: **0.8.1-beta**.
 
 ## О чём мод
 
@@ -26,7 +26,7 @@ Just Goat Things превращает ванильных коз в горных 
 .\gradlew.bat runClient
 ```
 
-Готовый jar после сборки: `build/libs/justgoatthings-0.8-beta.jar`. Исходники: `build/libs/justgoatthings-0.8-beta-sources.jar`; в папку `mods` его класть не нужно. Для игры в своей сборке положите jar мода и обязательные зависимости в `mods`.
+Готовый jar после сборки: `build/libs/justgoatthings-0.8.1-beta.jar`. Исходники: `build/libs/justgoatthings-0.8.1-beta-sources.jar`; в папку `mods` его класть не нужно. Для игры в своей сборке положите jar мода и обязательные зависимости в `mods`.
 
 Jade и JEI — мягкие зависимости: мод работает и без них, а классы интеграций загружаются только при наличии соответствующих модов. Mod Menu тоже необязателен: без него механики работают, но экрана настроек в игре нет.
 

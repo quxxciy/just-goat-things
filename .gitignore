@@ -2,6 +2,9 @@
 
 .gradle/
 build/
+
+# собранные версии для загрузки на Modrinth
+modrinth/
 out/
 classes/
 
