@@ -1504,7 +1504,7 @@ public final class GoatForage {
 			direction = direction.normalize();
 			double force = goat.isBaby() ? 1.0 : 2.5;
 			knockback = factor * speedFactor * force;
-			target.knockback(knockback, direction.x, direction.z, knockbackSource, damage);
+			target.knockback(knockback, direction.x, direction.z);
 		}
 
 		SoundEvent sound = goat.isScreamingGoat()

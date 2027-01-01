@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -436,7 +436,7 @@ public final class GoatHerd {
 				continue;
 			}
 
-			Goat child = EntityTypes.GOAT.spawn(level, childPos, EntitySpawnReason.MOB_SUMMONED);
+			Goat child = EntityType.GOAT.spawn(level, childPos, EntitySpawnReason.MOB_SUMMONED);
 
 			if (child == null) {
 				continue;

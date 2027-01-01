@@ -1,6 +1,6 @@
 # Just Goat Things
 
-A mod for Minecraft Java Edition **26.3** on **Fabric**. Mod ID: `justgoatthings`; package: `com.justgoatthings`. Version: **0.8-beta**.
+A mod for Minecraft Java Edition **26.1.2** on **Fabric**. Mod ID: `justgoatthings`; package: `com.justgoatthings`. Version: **0.8-beta+26.1.2**.
 
 ## About
 
@@ -15,9 +15,10 @@ Just Goat Things turns vanilla goats into mountain animals: they search for and 
 
 ## Requirements and building
 
-- Minecraft Java Edition **26.3**, Fabric Loader **0.20.1+**, Java **25**.
-- Required dependencies: **Fabric API 0.170.0+26.3** and **Cloth Config API 26.3.161+fabric**.
-- Optional: **Mod Menu 21.0.3+** (settings screen), **Jade 26.3.5+fabric** and **JEI 31.25.0.136** (tooltips and recipes).
+- Minecraft Java Edition **26.1.2**, Fabric Loader **0.20.1+**, Java **25**.
+- Required dependencies: **Fabric API 0.155.5+26.1.2** and **Cloth Config API 26.1.170+fabric**.
+- Optional: **Mod Menu 18.0.2** (settings screen), **Jade 26.1.11+fabric** and **JEI 29.54.0.123** (tooltips and recipes). JEI 29.54.0.123 needs its own required libraries, **MezzConfig 0.7.6** and **MezzConfig GUI mc26.1.2-0.8.1** (both available for 26.1.2).
+- For the Fresh Animations/EMF integration: **Fresh Animations 1.11.3**, **Entity Model Features (EMF) 3.3.17-fabric-26.1** and **Entity Texture Features (ETF) 7.2.11-fabric-26.1**.
 - Build with the Gradle wrapper. On Windows use `gradlew.bat`; on Linux/macOS use `./gradlew`.
 
 ```powershell
@@ -26,7 +27,7 @@ Just Goat Things turns vanilla goats into mountain animals: they search for and 
 .\gradlew.bat runClient
 ```
 
-The built jar is `build/libs/justgoatthings-0.8-beta.jar`. Sources: `build/libs/justgoatthings-0.8-beta-sources.jar`; do not put the sources jar in the `mods` folder. To play in your own instance, put the mod jar and the required dependencies in `mods`.
+The built jar is `build/libs/justgoatthings-0.8-beta+26.1.2.jar`. Sources: `build/libs/justgoatthings-0.8-beta+26.1.2-sources.jar`; do not put the sources jar in the `mods` folder. To play in your own instance, put the mod jar and the required dependencies in `mods`.
 
 Jade and JEI are soft dependencies: the mod works without them, and integration classes are loaded only when the corresponding mods are present. Mod Menu is optional too: mechanics work without it, but there is no in-game settings screen.
 
@@ -105,7 +106,7 @@ Jade and JEI are soft dependencies: the mod works without them, and integration 
 ### Goat fur boots `goat_fur_boots`
 
 - A single item `justgoatthings:goat_fur_boots`; there is no separate Item for the dipped state. The recipe is like leather boots but made of `goat_fur`: `F F / F F`, 4 items. The mod's creative tab shows only the undipped variant.
-- Regular foot armor on the level of leather boots: durability **65** (a constant, not a config option), 1 armor, standard enchantments/repair/trimming. Class `ArmorItem` does not exist in 26.3, so armor is defined via `Item.Properties.humanoidArmor(...)` with a custom `ArmorMaterial` and equipment asset; the item is in the vanilla `#minecraft:foot_armor` tag. Behaviorally it is vanilla armor.
+- Regular foot armor on the level of leather boots: durability **65** (a constant, not a config option), 1 armor, standard enchantments/repair/trimming. Class `ArmorItem` does not exist in 26.1.2 either, so armor is defined via `Item.Properties.humanoidArmor(...)` with a custom `ArmorMaterial` and equipment asset; the item is in the vanilla `#minecraft:foot_armor` tag. Behaviorally it is vanilla armor.
 - The “dipped” state is a boolean data component `justgoatthings:dipped`, which is **absent** on regular boots and `true` on dipped boots. Different components mean dipped and regular stacks do not merge. The item model switches via `minecraft:has_component` on this component.
 - **Dipping:** right-click the `minecraft:powder_snow` block with the boots. The block is not replaced, broken, or consumed. A repeated right-click on already dipped boots is a no-op. The method was chosen as block interaction, so there is no bucket recipe.
 - For the `DIP` log, a service UUID component `justgoatthings:boots_id` is created alongside `dipped`; it does not affect gameplay logic.
@@ -364,7 +365,7 @@ When startled, a goat falls onto its side, freezes, and lies still for `startleD
 
 ### Climbing vertical surfaces
 
-- A goat climbs only blocks in `#minecraft:goats_spawnable_on`. In 26.3 the tag contains `#minecraft:animals_spawnable_on` (only `grass_block` there), `minecraft:stone`, `minecraft:snow`, `minecraft:snow_block`, `minecraft:packed_ice`, and `minecraft:gravel`. There is no own block tag; calcite, diorite, regular `ice`, and `rock_salt` itself are not in the tag and are not used as climbing walls.
+- A goat climbs only blocks in `#minecraft:goats_spawnable_on`. In 26.1.2 the tag contains `#minecraft:animals_spawnable_on` (only `grass_block` there), `minecraft:stone`, `minecraft:snow`, `minecraft:snow_block`, `minecraft:packed_ice`, and `minecraft:gravel`. There is no own block tag; calcite, diorite, regular `ice`, and `rock_salt` itself are not in the tag and are not used as climbing walls.
 - Climbing is enabled in three cases: (1) the goat is searching for salt/calcite and the approach point is above the goat, and ordinary pathfinding could not reach it (three failed path checks in a row); (2) a tamed goat in `CLIMB_WANDER` with no forage target picks a support above itself; (3) a tamed goat in `FOLLOW_DISTANCE`/`FOLLOW_PUSH` cannot reach the owner by an ordinary path and the owner is above the goat. Ordinary wandering in `WANDER`, ramming, fights, taming, and licking from reachable ground use the previous paths and are unchanged.
 - The route is built by a custom local A* over a 3D grid (`climb`): ordinary stand cells (`STAND`) and hanging cells next to a tag wall (`HANG`). Horizontal walking and stepping up one block remain normal; vertical ascent goes along the tag wall. A `HANG` node is an air cell next to a tag block; the goat grabs it.
 - Movement is in bursts: a short vertical jump to the next hanging cell, then a pause `climbBurstIntervalTicks` (default 10 ticks), then the next burst. There is no continuous “spider” climb. From a hanging cell the goat pulls itself onto a solid top/ledge within `climbMaxJumpBlocks` (default 3 blocks).
@@ -671,18 +672,19 @@ The settings screen opens through Mod Menu: mod list → Just Goat Things → Co
 - Separate client mixins handle the climbing pose, riding camera, horn cap layer, boot cuffs, and player horn layer. Fresh Animations/EMF are supported through the live renderer model: poses and part bounds are taken from the current model, without a new EMF dependency.
 - There are no custom fluids or salt block tags; the only new calcite texture is the separate `depleted_calcite` texture, while `mountain_calcite` uses the vanilla one. Salt is found via `#c:dusts/salt`, climbing via `#minecraft:goats_spawnable_on`, and horn loss via `#minecraft:snaps_goat_horn`.
 
-### Minecraft 26.3 specifics
+### Minecraft 26.1.2 specifics
 
-- Goats have no `GoalSelector`: behavior is built on Brain and custom Activity (`taming`, `foraging`, `fighting`, `climbing`, `herding`, `startled`, `outcast_hunt`, `justgoatthings:following`, `riding`).
+- Goats already have no `GoalSelector` in 26.1.2: behavior is built on Brain and custom Activity (`taming`, `foraging`, `fighting`, `climbing`, `herding`, `startled`, `outcast_hunt`, `justgoatthings:following`, `riding`). The AI layer is the same Brain/Activity design as the 26.3 version, not a Goal rewrite.
 - Entity and block saving goes through `ValueInput`/`ValueOutput`, not `CompoundTag`.
-- Class `ArmorItem` does not exist in 26.3: boot armor is defined via `Item.Properties.humanoidArmor` and a custom `ArmorMaterial`.
+- Class `ArmorItem` does not exist in 26.1.2: boot armor is defined via `Item.Properties.humanoidArmor` and a custom `ArmorMaterial`.
 - Vanilla goat ram searches for a target at 4–7 blocks; custom fights and triggers use the shared server combat system.
-- Generation of `rock_salt` and mountain calcite is done by custom configured/placed features; old chunks are not regenerated.
+- Generation of `rock_salt` and mountain calcite is done by custom configured/placed features; old chunks are not regenerated. 26.1.2 uses the `data/<namespace>/worldgen/configured_feature/` path with a `config` object, and its older loot-table/advancement JSON schema compared with 26.3; the port data files use the 26.1.2 schema. Details and API differences are recorded in [DOCS/PORT_26.1.2.md](DOCS/PORT_26.1.2.md).
 
 ## Documentation
 
 - `DOCS/SPEC.md` — design specification of mechanics and change boundaries.
-- `TECH_NOTES.md` — detailed technical notes on the 26.3 API and actual implementation.
+- `DOCS/PORT_26.1.2.md` — the 26.1.2 downport log: versions, API/data differences, conversions, and verification.
+- `TECH_NOTES.md` — detailed technical notes on the original 26.3 API and implementation (see the port note for 26.1.2).
 
 ## License
 

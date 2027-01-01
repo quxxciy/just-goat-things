@@ -2,6 +2,7 @@ package com.justgoatthings.block;
 
 import com.justgoatthings.registry.ModBlockEntities;
 import com.justgoatthings.taming.GoatTaming;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,12 +21,18 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jspecify.annotations.Nullable;
 
 public class RockSaltBlock extends BaseEntityBlock {
+	private static final MapCodec<RockSaltBlock> CODEC = simpleCodec(RockSaltBlock::new);
 	public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 4);
 	public static final BooleanProperty TAMING_USED = BooleanProperty.create("taming_used");
 
 	public RockSaltBlock(Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.stateDefinition.any().setValue(STAGE, 4).setValue(TAMING_USED, false));
+	}
+
+	@Override
+	protected MapCodec<? extends BaseEntityBlock> codec() {
+		return CODEC;
 	}
 
 	@Override

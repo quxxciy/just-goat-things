@@ -8,30 +8,48 @@
           "children": [
             {
               "type": "minecraft:item",
-              "condition": "minecraft:tool/can_silk_touch",
-              "modifier": [
+              "name": "justgoatthings:rock_salt",
+              "conditions": [
                 {
-                  "type": "minecraft:copy_state",
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantments": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "functions": [
+                {
+                  "function": "minecraft:copy_state",
                   "block": "justgoatthings:rock_salt",
                   "properties": [
                     "stage",
                     "taming_used"
                   ]
                 }
-              ],
-              "name": "justgoatthings:rock_salt"
+              ]
             },
             {
               "type": "minecraft:item",
-              "condition": {
-                "type": "minecraft:survives_explosion"
-              },
-              "name": "minecraft:stone"
+              "name": "minecraft:stone",
+              "conditions": [
+                {
+                  "condition": "minecraft:survives_explosion"
+                }
+              ]
             }
           ]
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "justgoatthings:blocks/rock_salt"

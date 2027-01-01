@@ -79,7 +79,8 @@ public final class GoatFurBootsLayer extends RenderLayer<GoatRenderState, GoatMo
 			LivingEntityRenderer.getOverlayCoords(state, 0.0F),
 			-1,
 			null,
-			state.outlineColor
+			state.outlineColor,
+			null
 		);
 	}
 
@@ -110,7 +111,8 @@ public final class GoatFurBootsLayer extends RenderLayer<GoatRenderState, GoatMo
 			LivingEntityRenderer.getOverlayCoords(state, 0.0F),
 			-1,
 			null,
-			state.outlineColor
+			state.outlineColor,
+			null
 		);
 	}
 

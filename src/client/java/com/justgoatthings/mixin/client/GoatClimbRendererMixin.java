@@ -33,20 +33,20 @@ public abstract class GoatClimbRendererMixin {
 		if (state.hasPose(GoatClimb.CLIMB_POSE)) {
 			// The client-side body yaw lags while the goat is stationary on a wall. The head yaw is what the server
 			// turns toward the wall, so use it as the body yaw as well.
-			poseStack.rotateDegrees(Axis.YP, -state.yRot);
+			poseStack.mulPose(Axis.YP.rotationDegrees(-state.yRot));
 			float tilt = state.xRot;
 
 			if (tilt != 0.0F) {
 				float center = state.boundingBoxHeight * 0.5F;
 				poseStack.translate(0.0F, center, 0.0F);
-				poseStack.rotateDegrees(Axis.XP, tilt);
+				poseStack.mulPose(Axis.XP.rotationDegrees(tilt));
 				poseStack.translate(0.0F, -center, 0.0F);
 			}
 		} else if (state.hasPose(GoatStartle.STARTLE_POSE)) {
 			// Lying on the side: roll the whole model around its forward axis. No new texture or animation is used.
 			float center = state.boundingBoxHeight * 0.5F;
 			poseStack.translate(0.0F, center, 0.0F);
-			poseStack.rotateDegrees(Axis.ZP, 90.0F);
+			poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
 			poseStack.translate(0.0F, -center, 0.0F);
 		}
 	}

@@ -18,20 +18,23 @@
         "item": {
           "items": "minecraft:spyglass"
         },
-        "player": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:type_specific/player": {
-              "looking_at": {
-                "minecraft:entity_type": "minecraft:goat",
-                "minecraft:flags": {
-                  "is_on_ground": false
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "looking_at": {
+                  "type": "minecraft:goat",
+                  "flags": {
+                    "is_on_ground": false
+                  }
                 }
               }
             }
           }
-        }
+        ]
       }
     }
   },

@@ -2,10 +2,9 @@ package com.justgoatthings.advancement;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
-import net.minecraft.core.Holder;
+import net.minecraft.advancements.criterion.ContextAwarePredicate;
+import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 import java.util.Optional;
 
@@ -34,7 +33,7 @@ public final class GoatActionTrigger extends SimpleCriterionTrigger<GoatActionTr
 		).apply(instance, TriggerInstance::new));
 
 		@Override
-		public Optional<Holder<LootItemCondition>> player() {
+		public Optional<ContextAwarePredicate> player() {
 			return Optional.empty();
 		}
 	}

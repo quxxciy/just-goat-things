@@ -162,7 +162,8 @@ public final class WildGoatLeash {
 		Vec3 motion = player.getDeltaMovement();
 		player.setDeltaMovement(motion.x, launchVelocity, motion.z);
 		// ServerEntity sends this velocity to tracking players and to the player themselves.
-		player.syncVelocity = true;
+		// In 26.1.2 the flag is called hurtMarked; it was renamed to syncVelocity in 26.3.
+		player.hurtMarked = true;
 		data.setWildLeashPlayerLaunched(true);
 		GoatLeash.log("WILD player launch player=" + GoatTaming.playerDesc(player)
 			+ " velocity=" + launchVelocity);

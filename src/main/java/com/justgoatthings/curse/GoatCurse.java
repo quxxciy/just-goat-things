@@ -15,7 +15,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -112,7 +112,7 @@ public final class GoatCurse {
 		Set<UUID> groundOwners = new HashSet<>();
 
 		for (ServerLevel level : server.getAllLevels()) {
-			for (ItemEntity item : level.getEntities(EntityTypes.ITEM, entity -> isCursedHorn(entity.getItem()))) {
+			for (ItemEntity item : level.getEntities(EntityType.ITEM, entity -> isCursedHorn(entity.getItem()))) {
 				getOwner(item.getItem()).ifPresent(groundOwners::add);
 			}
 		}

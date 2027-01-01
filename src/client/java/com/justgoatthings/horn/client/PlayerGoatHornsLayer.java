@@ -71,7 +71,8 @@ public final class PlayerGoatHornsLayer extends RenderLayer<AvatarRenderState, P
 			LivingEntityRenderer.getOverlayCoords(state, 0.0F),
 			-1,
 			null,
-			state.outlineColor
+			state.outlineColor,
+			null
 		);
 	}
 

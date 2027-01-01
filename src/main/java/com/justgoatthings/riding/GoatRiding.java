@@ -186,7 +186,7 @@ public final class GoatRiding {
 		ItemStack placed = saddleStack.copyWithCount(1);
 		saddleStack.consume(1, player);
 		setSaddleStack(goat, placed);
-		level.playSound(null, goat, SoundEvents.HORSE_SADDLE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+		level.playSound(null, goat, SoundEvents.HORSE_SADDLE.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
 		log("SADDLE goat=" + GoatTaming.goatDesc(goat)
 			+ " player=" + GoatTaming.playerDesc(player)
 			+ " remaining=" + saddleStack.getCount());
@@ -580,7 +580,7 @@ public final class GoatRiding {
 			// the speed factor instead of the possibly stale server-side getSpeed().
 			float speedFactor = Mth.clamp(getRiddenSpeed(goat) * 1.65F, 0.2F, 3.0F);
 			knockback = factor * speedFactor * JustGoatThingsConfig.rideRamKnockback();
-			target.knockback(knockback, direction.x, direction.z, ramSource, damage);
+			target.knockback(knockback, direction.x, direction.z);
 		}
 
 		level.playSound(

@@ -1,6 +1,7 @@
 package com.justgoatthings.block;
 
 import com.justgoatthings.horn.GoatHorns;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -29,6 +30,7 @@ import org.jspecify.annotations.Nullable;
  * drop when the durability is gone.
  */
 public class GoatWhetstoneBlock extends BaseEntityBlock {
+	private static final MapCodec<GoatWhetstoneBlock> CODEC = simpleCodec(GoatWhetstoneBlock::new);
 	/** Visual damage stage: 0 whole, 1 chipped, 2 heavily chipped. */
 	public static final IntegerProperty WEAR = IntegerProperty.create("wear", 0, 2);
 
@@ -48,6 +50,11 @@ public class GoatWhetstoneBlock extends BaseEntityBlock {
 	public GoatWhetstoneBlock(Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.stateDefinition.any().setValue(WEAR, 0));
+	}
+
+	@Override
+	protected MapCodec<? extends BaseEntityBlock> codec() {
+		return CODEC;
 	}
 
 	@Override
