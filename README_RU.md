@@ -1,4 +1,4 @@
-﻿# Just Goat Things
+# Just Goat Things
 
 Мод для Minecraft Java Edition **26.1.2** на **NeoForge**. Mod ID: `justgoatthings`; пакет: `com.justgoatthings`. Версия: **0.8.1-beta+26.1.2**.
 
@@ -688,4 +688,4 @@ G.O.A.T. учитывает и верховой таран игрока, и ва
 
 ## Лицензия
 
-Проект распространяется под лицензией MIT; текст — в `LICENSE`.
+Автор: `quxxciy`. Проект распространяется под лицензией MIT; текст — в `LICENSE`.

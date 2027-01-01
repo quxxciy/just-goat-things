@@ -2349,6 +2349,7 @@
 - Иконка мода заменена на новую: `src/main/resources/icon.png` (корневой `justgoatthings.png` удалён), в `neoforge.mods.toml` `iconFile="icon.png"`; копия `assets/justgoatthings/icon.png` также заменена.
 - Описание мода в `neoforge.mods.toml` заменено на новое английское. Перевод добавлен в `en_us.json`/`ru_ru.json`: `fml.menu.mods.info.description.justgoatthings` (NeoForge) и `modmenu.descriptionTranslation.justgoatthings` (Mod Menu/Fabric).
 - README/README_RU: версия и имена jar обновлены.
+- Автор мода в `neoforge.mods.toml` — только `quxxciy`; правило закреплено в `AGENTS.md`, автор также указан рядом с лицензией в `DOCS/ENVIRONMENT.md` и в разделе лицензии README.
 
 ### 84.2. Проверка
 

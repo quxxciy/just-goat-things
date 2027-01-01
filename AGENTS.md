@@ -27,6 +27,7 @@
 ## Границы проекта
 
 - Mod ID: `justgoatthings`. Пакет: `com.justgoatthings`. Не менять.
+- Автор мода — `quxxciy`. В метаданных (`authors` в `fabric.mod.json` / `neoforge.mods.toml`) указывать только его. Лицензия — MIT (`LICENSE`).
 - Зависимости: Fabric API (обязательна), Cloth Config API (AutoConfig, обязательна), ModMenu (клиентская, опциональная — только для экрана настроек). Новые зависимости без явной необходимости не добавлять.
 - Вся игровая логика — на сервере; клиент — визуал/ввод. Конфиг серверный.
 - Использовать теги `#c:dusts/salt` и `#minecraft:goats_spawnable_on`, не хардкодить чужие ID.
